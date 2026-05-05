@@ -1,0 +1,61 @@
+[gd_scene format=3 uid="uid://dln4ttu45i23a"]
+
+[ext_resource type="Shader" uid="uid://bkrf4s6hvynyu" path="res://menu.gdshader" id="1_lti8b"]
+[ext_resource type="Script" uid="uid://2vbgim5grqnp" path="res://menu.gd" id="1_ouk20"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lti8b"]
+shader = ExtResource("1_lti8b")
+
+[node name="Control" type="Control" unique_id=1312165739]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ouk20")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1769678832]
+layout_mode = 0
+offset_left = -572.0
+offset_top = -328.0
+offset_right = 608.0
+offset_bottom = 330.0
+color = Color(0, 0, 0, 1)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=565735477]
+position = Vector2(68, 21)
+
+[node name="CanvasGroup" type="CanvasGroup" parent="." unique_id=93821656]
+material = SubResource("ShaderMaterial_lti8b")
+
+[node name="Label" type="Label" parent="CanvasGroup" unique_id=2124928569]
+offset_left = -146.0
+offset_top = 19.0
+offset_right = -51.0
+offset_bottom = 42.0
+text = "ANNACRAFT"
+
+[node name="SINGLEPLAYER" type="Button" parent="CanvasGroup" unique_id=1432438576]
+offset_left = 6.0
+offset_top = -61.0
+offset_right = 128.0
+offset_bottom = -30.0
+text = "SINGLEPLAYER"
+
+[node name="GOODBYE" type="Button" parent="CanvasGroup" unique_id=870775759]
+offset_left = 8.0
+offset_top = 149.0
+offset_right = 94.0
+offset_bottom = 180.0
+text = "GOODBYE"
+
+[node name="ASK OPTION" type="Button" parent="CanvasGroup" unique_id=1378758631]
+offset_left = 4.0
+offset_top = 57.0
+offset_right = 288.0
+offset_bottom = 88.0
+text = "ASK ANNA TO CHANGE SOMETHING"
+
+[connection signal="pressed" from="CanvasGroup/SINGLEPLAYER" to="." method="_on_singleplayer_pressed"]
+[connection signal="pressed" from="CanvasGroup/GOODBYE" to="." method="_on_goodbye_pressed"]

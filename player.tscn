@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://dycxwu1n31c2o"]
+
+[ext_resource type="Script" uid="uid://cwumukhdmqde6" path="res://player.gd" id="1_onrkg"]
+[ext_resource type="Texture2D" uid="uid://lb044r2k71al" path="res://icon.svg" id="2_i3pqv"]
+[ext_resource type="Environment" uid="uid://c5kobhahqyl3p" path="res://world.tres" id="3_i3pqv"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_hqtel"]
+radius = 0.76292044
+
+[node name="CharacterBody3D" type="CharacterBody3D" unique_id=754067624 node_paths=PackedStringArray("camera")]
+script = ExtResource("1_onrkg")
+camera = NodePath("Camera3D")
+
+[node name="Sprite3D" type="Sprite3D" parent="." unique_id=1120107235]
+texture = ExtResource("2_i3pqv")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2140226717]
+shape = SubResource("SphereShape3D_hqtel")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1587712450]
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1334655673]
+environment = ExtResource("3_i3pqv")
+current = true
