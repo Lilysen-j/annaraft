@@ -65,5 +65,5 @@ class WorldGen:
 		for x in chunkSize.x:
 			for z in chunkSize.x:
 				gridMap.set_cell_item(Vector3(x,1,z),1)
-    loadedChunkDick.get_or_add(Chunk.new(), player.playerChunkCords)
+    loadedChunkDict.get_or_add(Chunk.new(), player.playerChunkCords)
     
