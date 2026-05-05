@@ -11,13 +11,15 @@ var loadedChunks:Dictionary[Vector3i,Chunk] = {}
 func _ready() -> void:
 	tickTimer.timeout.connect(tick)
 	tickTimer.wait_time = 1
+ tickTimer.start()
 	add_child(tickTimer)
 	makeFlatPlatform()
 
 func tick() -> void:
 	SignalBus.tickEmitted.emit()
 	print("tick")
-	player.playerChunkCords = playerChunkCheck(player.playerChunkCords)
+ tickTimer.start()
+	player.playerChunkCords = playerChunkCheck(player.position)
 	chunkLoading(player.playerChunkCords)
 
 func playerChunkCheck(playerChunk:Vector3i) -> Vector3i:
@@ -32,9 +34,9 @@ func playerChunkCheck(playerChunk:Vector3i) -> Vector3i:
 func chunkLoading(playerChunkPos:Vector3i) -> void:
 	for i in loadedChunks:
 		if playerChunkPos == loadedChunks.get(i).coords:
-			for x in chunkSize.x:
+			for x in range(chunkSize.x):
 				await get_tree().process_frame
-				for z in chunkSize.z:
+				for z in range(chunkSize.z):
 					gridMap.set_cell_item(Vector3(x,1,z),1)
 
 func makeFlatPlatform() -> void:
@@ -59,7 +61,9 @@ class Chunk:
 	
 class WorldGen:
 	## gridmap to place blocks, chunkSize of chunks
-	func makeChunk(gridMap:GridMap,chunkSize:Vector3i) -> void:
+	func makeChunk(gridMap:GridMap,player:Player,chunkSize:Vector3i,loadedChunkDict:Dictionary) -> void:
 		for x in chunkSize.x:
 			for z in chunkSize.x:
 				gridMap.set_cell_item(Vector3(x,1,z),1)
+    loadedChunkDick.get_or_add(Chunk.new(), player.playerChunkCords)
+    
