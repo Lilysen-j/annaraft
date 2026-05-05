@@ -16,8 +16,8 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("move_left") || Input.is_action_just_pressed("move_right") || Input.is_action_just_pressed("move_up") || Input.is_action_just_pressed("move_down") || Input.is_action_just_pressed("move_jump") || Input.is_action_just_pressed("move_interact"):
 		if direction:
 			velocity =  direction * SPEED
-		if Input.is_action_just_pressed("move_jump"):
-			velocity.y *= SPEED * delta
+		if Input.is_action_just_pressed("move_jump") && is_on_floor():
+			velocity.y = SPEED * delta
 	else:
 		velocity = velocity.move_toward(Vector3(0,0,0),delta * SPEED) 
 	move_and_slide()
