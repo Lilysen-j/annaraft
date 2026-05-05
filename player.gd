@@ -12,8 +12,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	
 	var inputVector:Vector2 = Input.get_vector("move_left","move_right","move_up","move_down")
+	var inputAxis:float = Input.get_axis("move_jump","move_interact")
 	var direction:Vector3 = transform.basis * Vector3(inputVector.x,0,inputVector.y).normalized()
-	if Input.is_action_just_pressed("move_left") || Input.is_action_just_pressed("move_right") || Input.is_action_just_pressed("move_up") || Input.is_action_just_pressed("move_down") || Input.is_action_just_pressed("move_jump") || Input.is_action_just_pressed("move_interact"):
+	if inputVector || inputAxis:
 		if direction:
 			velocity =  direction * SPEED
 		if Input.is_action_just_pressed("move_jump") && is_on_floor():

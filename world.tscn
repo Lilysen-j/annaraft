@@ -7,8 +7,9 @@
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_tlwt5"]
 rough = true
 
-[node name="Node3D" type="Node3D" unique_id=700744177 node_paths=PackedStringArray("gridMap")]
+[node name="Node3D" type="Node3D" unique_id=700744177 node_paths=PackedStringArray("player", "gridMap")]
 script = ExtResource("1_fj7yv")
+player = NodePath("CharacterBody3D")
 gridMap = NodePath("GridMap")
 
 [node name="GridMap" type="GridMap" parent="." unique_id=138464282]
