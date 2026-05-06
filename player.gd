@@ -3,7 +3,7 @@ class_name Player
 
 @export var camera:Camera3D
 @export var sensitivity:int = 40
-var playerChunkCords:Vector3i = Vector3i.ZERO
+var playerChunkCords:Vector3 = Vector3.ZERO
 const SPEED:int = 10
 const JUMP:int = 5
 
@@ -14,7 +14,7 @@ func _process(delta: float) -> void:
 	
 	var inputVector:Vector2 = Input.get_vector("move_left","move_right","move_up","move_down")
 	var inputAxis:float = Input.get_axis("move_jump","move_interact")
-	if !is_on_floor():
+	if !is_on_floor() && motion_mode != MotionMode.MOTION_MODE_FLOATING:
 			velocity += get_gravity() * delta
 	var direction:Vector3 = transform.basis * Vector3(inputVector.x,0,inputVector.y).normalized()
 	if inputVector || inputAxis:
