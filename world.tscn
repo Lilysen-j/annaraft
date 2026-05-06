@@ -3,6 +3,7 @@
 [ext_resource type="MeshLibrary" uid="uid://bnyymku2rovty" path="res://block.tres" id="1_f3sb7"]
 [ext_resource type="Script" uid="uid://n3notxp1t8d5" path="res://world.gd" id="1_fj7yv"]
 [ext_resource type="PackedScene" uid="uid://dycxwu1n31c2o" path="res://player.tscn" id="3_tlwt5"]
+[ext_resource type="Script" uid="uid://dffh4gsxqs1o8" path="res://runningnumber.gd" id="4_aqk2v"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_tlwt5"]
 rough = true
@@ -15,7 +16,10 @@ gridMap = NodePath("GridMap")
 [node name="GridMap" type="GridMap" parent="." unique_id=138464282]
 mesh_library = ExtResource("1_f3sb7")
 physics_material = SubResource("PhysicsMaterial_tlwt5")
-cell_size = Vector3(0.5, 2, 0.5)
+cell_size = Vector3(0.25, 0.25, 0.25)
 
 [node name="CharacterBody3D" parent="." unique_id=754067624 instance=ExtResource("3_tlwt5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5196619, 1.1569889)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.91996, 0)
+
+[node name="Node" type="Node" parent="." unique_id=2026006202]
+script = ExtResource("4_aqk2v")
