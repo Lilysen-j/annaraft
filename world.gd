@@ -29,19 +29,10 @@ func _ready():
 
 
 func tick():
-	@warning_ignore("narrowing_conversion")
-	player.position.x = posmod(player.position.x, WORLD_LIMIT)
-	@warning_ignore("narrowing_conversion")
-	player.position.z = posmod(player.position.z, WORLD_LIMIT)
 
 	player.playerChunkCords = (player.position / (chunkSize * 0.25)).floor()
 	var p_pos = Vector3i(floor(player.position.x / (chunkSize.x * 0.25)),0,floor(player.position.z / (chunkSize.z * 0.25)))
 
-# wrap chunk coords instead of player
-	p_pos.x = posmod(p_pos.x, int(WORLDSIZE.x))
-	p_pos.z = posmod(p_pos.z, int(WORLDSIZE.y))
-
-	player.playerChunkCords = p_pos
 	for x in range(-renderDistance, renderDistance + 1):
 		for z in range(-renderDistance, renderDistance + 1):
 			var v_pos = p_pos + Vector3i(x, 0, z)
@@ -82,7 +73,6 @@ func create_chunk_task(v_pos: Vector3i):
 	call_deferred("finalize_chunk", v_pos, data)
 
 func finalize_chunk(v_pos: Vector3i, data: PackedInt32Array):
-func finalize_chunk(v_pos: Vector3i, data: PackedInt32Array):
 
 	var st = SurfaceTool.new()
 
@@ -102,11 +92,8 @@ func finalize_chunk(v_pos: Vector3i, data: PackedInt32Array):
 				if data[idx] == 0:
 					continue
 
-				draw_visible_faces(
-					st,
-					data,
-					Vector3i(x, y, z)
-				)
+				@warning_ignore("narrowing_conversion")
+				draw_visible_faces(st,data,Vector3(x, y, z))
 
 	st.generate_normals()
 
@@ -141,12 +128,12 @@ func get_block(data, x, y, z):
 func draw_visible_faces(st, data, pos):
 
 	var dirs = [
-		Vector3i(0,1,0),
-		Vector3i(0,-1,0),
-		Vector3i(0,0,1),
-		Vector3i(0,0,-1),
-		Vector3i(-1,0,0),
-		Vector3i(1,0,0)
+		Vector3(0,1,0),
+		Vector3(0,-1,0),
+		Vector3(0,0,1),
+		Vector3(0,0,-1),
+		Vector3(-1,0,0),
+		Vector3(1,0,0)
 	]
 
 	var faces = [
@@ -200,6 +187,7 @@ func set_block(world_pos: Vector3, new_id: int):
 		# Better yet, let's keep it simple: rebuild the chunk at that position.
 		update_chunk_at(v_chunk_pos, local_pos, new_id)
 
+@warning_ignore("unused_parameter")
 func update_chunk_at(v_pos: Vector3i, local_pos: Vector3i, new_id: int):
 	# This part is tricky with threading. To keep it "Your Style" and simple:
 	# We find the chunk, change one number in its data, and tell it to re-draw.
