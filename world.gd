@@ -19,9 +19,9 @@ func _ready() -> void:
 	tickTimer.wait_time = 1
 	add_child(tickTimer)
 	tickTimer.start()
+	
 	if !loadedChunks.is_empty():
 		player.motion_mode = CharacterBody3D.MOTION_MODE_GROUNDED
-		
 
 func tick() -> void:
 	SignalBus.tickEmitted.emit()
