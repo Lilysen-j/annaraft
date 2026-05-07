@@ -1,9 +1,9 @@
 [gd_resource type="Environment" format=3 uid="uid://c5kobhahqyl3p"]
 
-[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_kko2o"]
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_kko2o"]
 
 [sub_resource type="Sky" id="Sky_dbpwn"]
-sky_material = SubResource("PanoramaSkyMaterial_kko2o")
+sky_material = SubResource("ProceduralSkyMaterial_kko2o")
 
 [resource]
 background_mode = 2

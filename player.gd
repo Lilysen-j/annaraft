@@ -3,10 +3,11 @@ class_name Player
 
 @export var camera:Camera3D
 @export var sensitivity:int = 40
+@export var world:World
 var playerChunkCords:Vector3 = Vector3.ZERO
-const SPEED:int = 10
-const JUMP:int = 5
-
+@export var SPEED:int = 1
+@export var JUMP:int = 2
+@onready var raycast:RayCast3D = camera.get_node("RayCast3D")
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -34,3 +35,17 @@ func _input(event: InputEvent) -> void:
 			rotation.y -= event.relative.x / sensitivity
 			camera.rotation.x -= event.relative.y / sensitivity
 			camera.rotation.x = clamp(camera.rotation.x,deg_to_rad(-90),deg_to_rad(90))
+	if event is InputEventMouseButton and event.pressed:
+		if raycast.is_colliding():
+			var hit_pos = raycast.get_collision_point()
+			var hit_normal = raycast.get_collision_normal()
+			
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				# BREAKING: Move slightly INSIDE the block so we hit the data
+				var break_pos = hit_pos - (hit_normal * 0.1)
+				world.set_block(break_pos, 0) # 0 = Air
+				
+			elif event.button_index == MOUSE_BUTTON_RIGHT:
+				# PLACING: Move slightly OUTSIDE the block into empty space
+				var place_pos = hit_pos + (hit_normal * 0.1)
+				world.set_block(place_pos, 1) # 1 = Stone (or your active block)
