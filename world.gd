@@ -6,41 +6,14 @@ class_name World
 ## size of each chunk
 @export var chunkSize: Vector3 = Vector3(12, 48, 12)
 ## amount of world per world, the size of the world.
-@export var worldSize: Vector2i = Vector2(12, 12)
-## render distance of gameWorld
-@export var renderDistance: int = 2
-## seed
-@export var worldSeed: String = "ANNARAFT"
+const WORLDSIZE: Vector2i = Vector2(256, 256)
 
-# Optional: Add a material for your blocks so they aren't flat white
-@export var blockMaterial: StandardMaterial3D
-
-var noise: FastNoiseLite = FastNoiseLite.new()
 var tickTimer: Timer = Timer.new() 
 var loadedChunks: Dictionary[Vector3, Chunk] = {}
-var pastPlayerChunk: Vector3i = Vector3i.MIN
-var isGenerating: bool = false
+var pastPlayerChunk: Vector3 = Vector3i.MIN
 
-# --- Voxel Cube Constants ---
-const VERTICES = [
-	Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(1, 1, 0), Vector3(0, 1, 0), # Front face vertices (0-3)
-	Vector3(0, 0, 1), Vector3(1, 0, 1), Vector3(1, 1, 1), Vector3(0, 1, 1)  # Back face vertices (4-7)
-]
-# Array of vertex indices making up each face of a cube
-const FACES = [
-	[3, 2, 6, 7], # Top
-	[0, 4, 5, 1], # Bottom
-	[0, 3, 7, 4], # Left
-	[1, 5, 6, 2], # Right
-	[4, 7, 6, 5], # Front
-	[0, 1, 2, 3]  # Back
-]
 
 func _ready() -> void:
-	noise.seed = worldSeed.hash()
-	noise.frequency = 0.2
-	while loadedChunks.is_empty():
-		await worldgenTick()
 		
 	tickTimer.timeout.connect(tick)
 	tickTimer.wait_time = 1
@@ -54,23 +27,8 @@ func tick() -> void:
 	SignalBus.tickEmitted.emit()
 	tickTimer.start()
 	player.playerChunkCords = playerChunkCheck(player.position)
-	worldgenTick()
-	
-func worldgenTick() -> void:
-	if isGenerating:
-		return
-	isGenerating = true
-	for x in range(-renderDistance, renderDistance + 1):
-		for z in range(-renderDistance, renderDistance + 1):
-			var targetCoord: Vector3 = Vector3(player.playerChunkCords) + Vector3(x, 0, z)
-			if !loadedChunks.has(targetCoord):
-				await makeChunk(targetCoord)
-			
-	isGenerating = false
-	
-	for coord in loadedChunks.keys():
-		if abs(coord.x - player.playerChunkCords.x) > renderDistance || abs(coord.z - player.playerChunkCords.z) > renderDistance:
-			removeChunk(coord)
+	if pastPlayerChunk != player.playerChunkCords:
+		pastPlayerChunk  = player.playerChunkCords
 
 func playerChunkCheck(playerPos: Vector3) -> Vector3i:
 	var chunkX = floor(playerPos.x / chunkSize.x)
@@ -85,69 +43,3 @@ class Chunk:
 	var biome: String
 	var height: int
 	var coords: Vector3i
-
-func makeChunk(pos: Vector3) -> void:
-	var currentChunk = Chunk.new()
-	currentChunk.coords = pos
-	loadedChunks[pos] = currentChunk
-	
-	# 1. Setup the MeshInstance3D for this chunk
-	var mesh_instance = MeshInstance3D.new()
-	var startX = pos.x * chunkSize.x
-	var startZ = pos.z * chunkSize.z
-	
-	# Position the whole chunk relative to the world
-	mesh_instance.position = Vector3(startX, 0, startZ) 
-	currentChunk.mesh_instance = mesh_instance
-	add_child(mesh_instance) # Add it to the tree
-	
-	# 2. Initialize the SurfaceTool
-	var st = SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	if blockMaterial:
-		st.set_material(blockMaterial)
-	
-	for x in range(chunkSize.x):
-		await get_tree().process_frame # Yielding to prevent game freezing
-		for z in range(chunkSize.z):
-			var worldX = startX + x
-			var worldZ = startZ + z
-			var noiseVal = noise.get_noise_2d(worldX, worldZ)
-			var height = int((noiseVal + 1) * 5)
-			
-			for y in range(-3, height):
-				# 3. Draw a block using LOCAL coordinates (x, y, z)
-				draw_block(st, Vector3(x, y, z))
-				
-	# 4. Generate normals so lighting works, and commit to mesh
-	st.generate_normals()
-	st.generate_tangents()
-	mesh_instance.mesh = st.commit()
-	
-	# Optional: Create a collision shape here if you need collision!
-	mesh_instance.create_trimesh_collision()
-
-func draw_block(st: SurfaceTool, local_pos: Vector3) -> void:
-	# Loops through the 6 faces of a cube
-	for face in FACES:
-		var v1 = VERTICES[face[0]] + local_pos
-		var v2 = VERTICES[face[1]] + local_pos
-		var v3 = VERTICES[face[2]] + local_pos
-		var v4 = VERTICES[face[3]] + local_pos
-		
-		# Triangle 1
-		st.set_uv(Vector2(0, 0)); st.add_vertex(v1)
-		st.set_uv(Vector2(1, 0)); st.add_vertex(v2)
-		st.set_uv(Vector2(1, 1)); st.add_vertex(v3)
-		# Triangle 2
-		st.set_uv(Vector2(0, 0)); st.add_vertex(v1)
-		st.set_uv(Vector2(1, 1)); st.add_vertex(v3)
-		st.set_uv(Vector2(0, 1)); st.add_vertex(v4)
-
-func removeChunk(pos: Vector3) -> void:
-	# Massive performance improvement: Just delete the mesh!
-	if loadedChunks.has(pos):
-		var chunk = loadedChunks[pos]
-		if is_instance_valid(chunk.mesh_instance):
-			chunk.mesh_instance.queue_free()
-		loadedChunks.erase(pos)
