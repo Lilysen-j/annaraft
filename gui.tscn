@@ -1,0 +1,69 @@
+[gd_scene format=3 uid="uid://che1newfss1qv"]
+
+[ext_resource type="Texture2D" uid="uid://lb044r2k71al" path="res://icon.svg" id="1_80edf"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_80edf"]
+radius = 374.91
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6lon5"]
+size = Vector2(100, 100)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cor1f"]
+size = Vector2(100, 100)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_u77ya"]
+size = Vector2(100, 100)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_q8o8l"]
+size = Vector2(100, 100)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jf511"]
+size = Vector2(100, 100)
+
+[node name="CanvasLayer" type="CanvasLayer" unique_id=507351209]
+
+[node name="Interact" type="TouchScreenButton" parent="." unique_id=539188507]
+position = Vector2(463, -52)
+texture_normal = ExtResource("1_80edf")
+shape = SubResource("CircleShape2D_80edf")
+visibility_mode = 1
+
+[node name="Left" type="TouchScreenButton" parent="." unique_id=56820106]
+position = Vector2(-315, -13)
+texture_normal = ExtResource("1_80edf")
+shape = SubResource("RectangleShape2D_6lon5")
+passby_press = true
+action = "move_left"
+visibility_mode = 1
+
+[node name="Up" type="TouchScreenButton" parent="." unique_id=1830945645]
+position = Vector2(-198, -135)
+texture_normal = ExtResource("1_80edf")
+shape = SubResource("RectangleShape2D_cor1f")
+passby_press = true
+action = "move_up"
+visibility_mode = 1
+
+[node name="Down" type="TouchScreenButton" parent="." unique_id=27620190]
+position = Vector2(-192, 103)
+texture_normal = ExtResource("1_80edf")
+shape = SubResource("RectangleShape2D_u77ya")
+passby_press = true
+action = "move_down"
+visibility_mode = 1
+
+[node name="Right" type="TouchScreenButton" parent="." unique_id=366967698]
+position = Vector2(-71, -15)
+texture_normal = ExtResource("1_80edf")
+shape = SubResource("RectangleShape2D_q8o8l")
+passby_press = true
+action = "move_right"
+visibility_mode = 1
+
+[node name="Jump" type="TouchScreenButton" parent="." unique_id=1033389587]
+position = Vector2(935.0001, -35)
+scale = Vector2(1.5758811, 1.5635324)
+texture_normal = ExtResource("1_80edf")
+shape = SubResource("RectangleShape2D_jf511")
+action = "move_jump"
+visibility_mode = 1
