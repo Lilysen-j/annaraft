@@ -5,8 +5,8 @@ class_name Player
 @export var sensitivity:int = 40
 @export var world:World
 var playerChunkCords:Vector3 = Vector3.ZERO
-@export var SPEED:int = 1
-@export var JUMP:int = 2
+@export var SPEED:int = 2
+@export var JUMP:int = 5
 @onready var raycast:RayCast3D = camera.get_node("RayCast3D")
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
