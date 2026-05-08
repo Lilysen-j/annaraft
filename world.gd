@@ -26,9 +26,9 @@ func tick():
 	snap_player_chunk_coords()
 
 func snap_player_chunk_coords():
-	player.playerChunkCords.x = snappedi(player.playerChunkCords.x, chunkSize.x)
-	player.playerChunkCords.y = snappedi(player.playerChunkCords.y, chunkSize.y)
-	player.playerChunkCords.z = snappedi(player.playerChunkCords.z, chunkSize.z)
+	player.playerChunkCords.x =  snappedi(player.position.x / chunkSize.x, chunkSize.x )
+	player.playerChunkCords.y = snappedi(player.position.y  / chunkSize.y, chunkSize.y)
+	player.playerChunkCords.z = snappedi(player.position.z  / chunkSize.z , chunkSize.z)
 	
 func _on_character_body_3d_changed_player_chunk_coords() -> void:
 	var iterator:int = 0;
@@ -52,25 +52,16 @@ func make_chunk(pos:Vector3,noise:FastNoiseLite) -> void:
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	var chunk:Chunk = Chunk.new()
 	var meshInstance:MultiMeshInstance3D = MultiMeshInstance3D.new()
-	var static_body := StaticBody3D.new()
-	meshInstance.add_child(static_body)
-	var box_shape := BoxShape3D.new()
-	box_shape.size = Vector3.ONE
 	for z in range(chunkSize.z):
 		for y in range(chunkSize.y):
 			for x in range(chunkSize.x):
 				var noise_pos = noise.get_noise_3d(x,y,z)
 				if noise_pos > 0.1:
 					chunk.blocks[Vector3(x + pos.x + noise_pos,y +pos.y+noise_pos , z + pos.z +noise_pos)] = 0
-					var col_shape := CollisionShape3D.new()
-					col_shape.shape = box_shape
-					col_shape.position = Vector3(x + pos.x + noise_pos,y +pos.y+noise_pos , z + pos.z +noise_pos)
-					static_body.add_child(col_shape)
 	multimesh.instance_count = chunk.blocks.size()
 	for i in range(chunk.blocks.size()):
 		multimesh.set_instance_transform(i,Transform3D(Basis(),chunk.blocks.keys().get(i)))
 		multimesh.set_instance_color(i,Color( floorf(chunk.blocks.keys().get(i).x),floorf(chunk.blocks.keys().get(i).y),floorf(chunk.blocks.keys().get(i).z)))
-	
 	meshInstance.multimesh = multimesh
 	meshInstance.material_override = material
 	add_child(meshInstance)
