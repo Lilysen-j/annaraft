@@ -5,24 +5,62 @@
 [ext_resource type="Script" uid="uid://c0lfq1xqw4pei" path="res://sun.gd" id="3_aqk2v"]
 [ext_resource type="PackedScene" uid="uid://dycxwu1n31c2o" path="res://player.tscn" id="3_tlwt5"]
 [ext_resource type="Script" uid="uid://dffh4gsxqs1o8" path="res://runningnumber.gd" id="5_036b0"]
+[ext_resource type="VoxelGeneratorScript" uid="uid://tr0k5f5fk5at" path="res://feaas.tres" id="6_dwbse"]
 
-[node name="Node3D" type="Node3D" unique_id=700744177 node_paths=PackedStringArray("player")]
+[sub_resource type="VoxelBlockyModelEmpty" id="VoxelBlockyModelEmpty_tlwt5"]
+
+[sub_resource type="VoxelBlockyModelCube" id="VoxelBlockyModelCube_pkg7o"]
+color = Color(0, 0.55902386, 0.014279816, 1)
+
+[sub_resource type="VoxelBlockyModelCube" id="VoxelBlockyModelCube_aqk2v"]
+color = Color(0.4605304, 0.2363244, 1.4439226e-07, 1)
+
+[sub_resource type="VoxelBlockyModelCube" id="VoxelBlockyModelCube_dwbse"]
+color = Color(0.51621205, 0.48949695, 0.456487, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gbfbk"]
+transparency = 1
+vertex_color_use_as_albedo = true
+albedo_color = Color(0, 0.39215687, 1, 0.69411767)
+
+[sub_resource type="VoxelBlockyFluid" id="VoxelBlockyFluid_ioo17"]
+material = SubResource("StandardMaterial3D_gbfbk")
+dip_when_flowing_down = true
+
+[sub_resource type="VoxelBlockyModelFluid" id="VoxelBlockyModelFluid_wse8f"]
+fluid = SubResource("VoxelBlockyFluid_ioo17")
+level = 10
+color = Color(0.011764706, 0.03529412, 1, 0.3372549)
+
+[sub_resource type="VoxelBlockyModelCube" id="VoxelBlockyModelCube_ic0uy"]
+color = Color(0.89411765, 0.8862745, 0, 1)
+
+[sub_resource type="VoxelBlockyLibrary" id="VoxelBlockyLibrary_036b0"]
+models = Array[VoxelBlockyModel]([SubResource("VoxelBlockyModelEmpty_tlwt5"), SubResource("VoxelBlockyModelCube_pkg7o"), SubResource("VoxelBlockyModelCube_aqk2v"), SubResource("VoxelBlockyModelCube_dwbse"), SubResource("VoxelBlockyModelFluid_wse8f"), SubResource("VoxelBlockyModelCube_ic0uy")])
+
+[sub_resource type="VoxelMesherBlocky" id="VoxelMesherBlocky_dwbse"]
+library = SubResource("VoxelBlockyLibrary_036b0")
+
+[node name="Node3D" type="Node3D" unique_id=700744177 node_paths=PackedStringArray("player", "terrain")]
 script = ExtResource("1_fj7yv")
 player = NodePath("CharacterBody3D")
 material = ExtResource("2_aqk2v")
-tileSize = Vector2(1, 16)
+terrain = NodePath("VoxelTerrain")
 
 [node name="CharacterBody3D" parent="." unique_id=754067624 instance=ExtResource("3_tlwt5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 134.8, 0)
-SPEED = 2
-JUMP = 3
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.485256, 0)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2104152498]
-transform = Transform3D(1, 0, 0, 0, -0.07663202, 0.9970596, 0, -0.9970596, -0.07663202, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, -0.076632015, 0.99705946, 0, -0.99705946, -0.07663202, 0, 53.01483, 0)
 shadow_enabled = true
 script = ExtResource("3_aqk2v")
 
-[node name="Node" type="Node" parent="." unique_id=1028498756]
+[node name="BuildCounter" type="Node" parent="." unique_id=1028498756]
 script = ExtResource("5_036b0")
+
+[node name="VoxelTerrain" type="VoxelTerrain" parent="." unique_id=445740578]
+run_stream_in_editor = false
+generator = ExtResource("6_dwbse")
+mesher = SubResource("VoxelMesherBlocky_dwbse")
 
 [connection signal="changed_player_chunk_coords" from="CharacterBody3D" to="." method="_on_character_body_3d_changed_player_chunk_coords"]

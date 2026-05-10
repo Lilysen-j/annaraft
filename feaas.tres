@@ -1,0 +1,6 @@
+[gd_resource type="VoxelGeneratorScript" format=3 uid="uid://tr0k5f5fk5at"]
+
+[ext_resource type="Script" uid="uid://c71yexnjlypff" path="res://randomworldstream.gd" id="1_i1r7a"]
+
+[resource]
+script = ExtResource("1_i1r7a")

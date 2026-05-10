@@ -11,7 +11,9 @@ config_version=5
 [application]
 
 config/name="ANNARAFT"
-config/description="hay minecraf but girloe"
+config/description="hay minecraf but girloe
+THIS PROJECT REQUIRES VOXEL TOOLS TO EDIT github.com/Zylann/godot_voxel/releases"
+config/tags=PackedStringArray("game", "public")
 run/main_scene="uid://dln4ttu45i23a"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"
@@ -20,9 +22,9 @@ config/icon="res://icon.svg"
 
 SignalBus="*uid://jyo5r702wqyy"
 
-[display]
+[dotnet]
 
-window/size/viewport_height=1152
+project/assembly_name="ANNARAFT"
 
 [input]
 
