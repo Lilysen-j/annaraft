@@ -1,18 +1,12 @@
 extends CharacterBody3D
 class_name Player
-signal changed_player_chunk_coords
+
 @export var camera:Camera3D
 @export var sensitivity:int = 40
 
-var playerChunkCords:Vector3 = Vector3.ZERO:
-	set(value):
-		if playerChunkCords != value:
-			changed_player_chunk_coords.emit()
-		playerChunkCords = value
-		
 
-@export var SPEED:int = 1
-@export var JUMP:int = 2
+@export var SPEED:int = 5
+@export var JUMP:int = 5
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -30,10 +24,12 @@ func _process(delta: float) -> void:
 			velocity.z =  direction.z * SPEED
 		if Input.is_action_just_pressed("move_jump") && is_on_floor():
 			velocity.y = JUMP
+			camera.create_tween().tween_method(rotate_x,rotation.x,rotation.x + 15,1)
+		elif  is_on_floor():
+			camera.create_tween().tween_method(rotate_x,rotation.x,rotation.x - 15,1)
 	else:
 		velocity.x = move_toward(velocity.x,0,delta * SPEED)
 		velocity.z = move_toward(velocity.z,0,delta * SPEED)
-		
 	move_and_slide()
 
 func _input(event: InputEvent) -> void:

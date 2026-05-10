@@ -26,6 +26,10 @@ SignalBus="*uid://jyo5r702wqyy"
 
 project/assembly_name="ANNARAFT"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/GitGodot/plugin.cfg", "res://addons/ridiculous_coding/plugin.cfg")
+
 [input]
 
 move_left={
