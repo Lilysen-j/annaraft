@@ -18,10 +18,6 @@ run/main_scene="uid://dln4ttu45i23a"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"
 
-[autoload]
-
-SignalBus="*uid://jyo5r702wqyy"
-
 [dotnet]
 
 project/assembly_name="ANNARAFT"

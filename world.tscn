@@ -7,9 +7,17 @@
 [ext_resource type="Script" uid="uid://dffh4gsxqs1o8" path="res://runningnumber.gd" id="5_036b0"]
 [ext_resource type="Script" uid="uid://6umfqt5op2q8" path="res://chunk_maker.gd" id="5_dwbse"]
 
-[node name="Node3D" type="Node3D" unique_id=700744177 node_paths=PackedStringArray("chunkMaker")]
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_dwbse"]
+noise_type = 4
+frequency = 0.045
+fractal_lacunarity = 3.72
+fractal_gain = 0.194
+fractal_weighted_strength = 1.0
+
+[node name="Node3D" type="Node3D" unique_id=700744177 node_paths=PackedStringArray("chunkMaker", "player")]
 script = ExtResource("1_fj7yv")
 chunkMaker = NodePath("ChunkMaker")
+player = NodePath("CharacterBody3D")
 
 [node name="CharacterBody3D" parent="." unique_id=754067624 instance=ExtResource("3_tlwt5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -21.365, 0)
@@ -29,3 +37,4 @@ script = ExtResource("5_036b0")
 script = ExtResource("5_dwbse")
 container = NodePath("../ChunkContainer")
 chunkMaterial = ExtResource("2_aqk2v")
+noise = SubResource("FastNoiseLite_dwbse")
