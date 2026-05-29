@@ -15,32 +15,12 @@ var data:Dictionary[Vector3i,Array] = {}
 ## this is the data genreator of the chunk
 func make_chunk_data():
 	noise.noise_type = [noise.TYPE_CELLULAR,noise.TYPE_PERLIN].pick_random()
+	noise.frequency = 0.24
 	for z in range(chunkSize.z):
 		for x in range(chunkSize.x):
 			for y in range(chunkSize.y):
 				var noisePos = noise.get_noise_3d(x,y,z)
-				var direction:int = 0
-				var directionArray =  [Vector3.BACK,Vector3.FORWARD,Vector3.LEFT,Vector3.RIGHT,Vector3.UP,Vector3.DOWN]
-				for i in directionArray:
-					if data.get( i * floori(noisePos),[0,0])[0] == 0:
-						match  direction:
-							Vector3.BACK:
-								direction = 5
-							Vector3.FORWARD:
-								direction = 4
-							Vector3.LEFT:
-								direction = 3
-							Vector3.RIGHT:
-								direction = 2
-							Vector3.DOWN:
-								direction = 1
-							Vector3.UP:
-								direction = 0
-							_:
-								direction = 7
-						data.get_or_add(floori(noisePos),[1,direction])
-					else: 
-						data.get_or_add(floori(noisePos),[-1,direction])
+				data.get_or_add(Vector3i(x,y,z),noisePos)
 					
 	print("made chunk data")
 ## makes a chunk from a position, usually based off chunksize
@@ -57,7 +37,7 @@ func make_chunk(pos:Vector3i) -> Node3D:
 
 	chunk.position = pos
 	for i in data:
-			make_block(st,i,data.get(i)[1],data.get(i)[0])
+			make_block(st,i,data.get(i)[0])
 
 	st.generate_normals()
 	var mesh:ArrayMesh = st.commit()
@@ -68,14 +48,15 @@ func make_chunk(pos:Vector3i) -> Node3D:
 	print("<adee made chunk")
 	return chunk
 ## makes a block
-func make_block(st:SurfaceTool, pos:Vector3,face:int,color:int) -> void:
+func make_block(st:SurfaceTool, pos:Vector3,color:int) -> void:
 	var blockColor:Color
 	match color:
 		0:
 			blockColor = Color.WHEAT
 		1:
 			blockColor = Color.ALICE_BLUE
-	make_face(st,pos,face,blockColor)
+	for i in 5:
+		make_face(st,pos,i,blockColor)
 	#print("made block at " + str(pos))
 	
 ## makes a face from passed in surfacetool
