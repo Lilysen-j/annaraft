@@ -22,12 +22,10 @@ func get_chunk_block_data_position(index:int) -> Vector3i:
 	return Vector3i(bx,by,bz)
 func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 	dataGlobal.resize(4096)
-	noise.noise_type = [noise.TYPE_PERLIN].pick_random()
-	noise.frequency = 0.2
 	for z in range(World.chunkSize.z):
 		for y in range(World.chunkSize.y):
 			for x in range(World.chunkSize.x):
-				var noisePos = noise.get_noise_3d(x,y,z)
+				var noisePos = noise.get_noise_3d(x + chunkPos.x,y + chunkPos.y,z + + chunkPos.z)
 				if noisePos > 0.4:
 					set_chunk_data_index(x,y,z,0)
 				else:
@@ -47,18 +45,20 @@ func make_chunk(pos:Vector3i) -> Node3D:
 	var st:SurfaceTool = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 
-	chunk.position = pos * World.chunkSize.x
+	chunk.position = Vector3i(pos) * 16
 	for i in range(dataGlobal.size()):
-		var blockPosition = get_chunk_block_data_position(dataGlobal[i])
-		make_block(st,pos + blockPosition)
-			
+		if dataGlobal[i] == 1:
+			var blockPosition = get_chunk_block_data_position(i)
+			make_block(st,blockPosition)
+		elif dataGlobal[i] == 0:
+			pass
 	st.generate_normals()
 	var mesh:ArrayMesh = st.commit()
 	meshInstance.position = pos
 	meshInstance.mesh = mesh
 	container.add_child(chunk)
 	chunk.add_child(meshInstance)
-	print("<adee made chunk")
+	print("<adee made chunk at" + str(pos))
 	return chunk
 ## makes a block
 func make_block(st:SurfaceTool, pos:Vector3) -> void:
@@ -94,8 +94,8 @@ func make_face(st:SurfaceTool,pos:Vector3, face:int, color:Color) -> void:
 		# right
 		2:
 			st.add_vertex(pos + Vector3(1,0,0))
-			st.add_vertex(pos + Vector3(1,1,0))
 			st.add_vertex(pos + Vector3(1,1,1))
+			st.add_vertex(pos + Vector3(1,1,0))
 			st.add_vertex(pos + Vector3(1,0,0))
 			st.add_vertex(pos + Vector3(1,1,1))
 			st.add_vertex(pos + Vector3(1,0,1))
@@ -118,8 +118,8 @@ func make_face(st:SurfaceTool,pos:Vector3, face:int, color:Color) -> void:
 		# back??
 		5:
 			st.add_vertex(pos + Vector3(0,0,0))
-			st.add_vertex(pos + Vector3(1,1,0))
 			st.add_vertex(pos + Vector3(0,1,0))
-			st.add_vertex(pos + Vector3(0,0,0))
-			st.add_vertex(pos + Vector3(1,0,0))
 			st.add_vertex(pos + Vector3(1,1,0))
+			st.add_vertex(pos + Vector3(0,0,0))
+			st.add_vertex(pos + Vector3(1,1,0))
+			st.add_vertex(pos + Vector3(1,0,0))

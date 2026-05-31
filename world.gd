@@ -20,8 +20,11 @@ func _ready():
 
 
 func _on_tick_timer_timeout() -> void:
+
 	var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / 16),floori(player.position.y / 16),floori(player.position.z /16))
 	if previousChunkPosition != playerChunkPosition:
+		chunkMaker.noise.frequency = 0.12
+		chunkMaker.noise.noise_type = FastNoiseLite.TYPE_CELLULAR
 		previousChunkPosition = playerChunkPosition
 		print(playerChunkPosition)
 		for x in range(-renderDistance,renderDistance + 1):
