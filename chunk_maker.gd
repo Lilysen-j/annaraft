@@ -8,16 +8,20 @@ class_name ChunkMaker
 ## size of chunks in blocks to determine what a chunk is dimensionallu
 
 @export var noise:FastNoiseLite = FastNoiseLite.new()
-## chunkposition of chunk
-## first in array is type of block in it, that determines color / texture
-## second in array is face direction
 
+var dataGlobal:Array[int]
 ## this is the data genreator of the chunk
-func set_chunk_data_index(data:Array[int],x:int,y:int,z:int,type:int) -> void:
-	data.set(x + (z * 16 ) + (y * 16 * 16),type)
+func set_chunk_data_index(x:int,y:int,z:int,type:int) -> void:
+	dataGlobal[x + (z * 16 ) + (y * 16 * 16)] =type
+func get_chunk_block_data_position(index:int) -> Vector3i:
+	var bx = index % 16
+	@warning_ignore("integer_division")
+	var by = (index / 16 / 16)
+	@warning_ignore("integer_division")
+	var bz = (index / 16 ) % 16
+	return Vector3i(bx,by,bz)
 func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
-	var data:Array[int] = []
-	data.resize(4096)
+	dataGlobal.resize(4096)
 	noise.noise_type = [noise.TYPE_PERLIN].pick_random()
 	noise.frequency = 0.2
 	for z in range(World.chunkSize.z):
@@ -25,17 +29,17 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 			for x in range(World.chunkSize.x):
 				var noisePos = noise.get_noise_3d(x,y,z)
 				if noisePos > 0.4:
-					set_chunk_data_index(data,x,y,z,0)
+					set_chunk_data_index(x,y,z,0)
 				else:
-					set_chunk_data_index(data,x,y,z,1)
+					set_chunk_data_index(x,y,z,1)
 
-	world.get_or_add(chunkPos,data)
+	world.get_or_add(chunkPos,dataGlobal)
 		
 
 ## makes a chunk from a position, usually based off chunksize
 ## returns node that contains chunk so you can delete it once it goes out of scope
 ## this is the visual of the chunk
-func make_chunk(world:Dictionary,pos:Vector3i) -> Node3D:
+func make_chunk(pos:Vector3i) -> Node3D:
 	## node that contains the data for the chunk
 	var chunk:Node3D = Node3D.new()
 	## the mesh instance, what allows you to see the chunks
@@ -44,9 +48,9 @@ func make_chunk(world:Dictionary,pos:Vector3i) -> Node3D:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 
 	chunk.position = pos * World.chunkSize.x
-	for i in world:
-		for j in world[i]:
-			make_block(st,pos,j)
+	for i in range(dataGlobal.size()):
+		var blockPosition = get_chunk_block_data_position(dataGlobal[i])
+		make_block(st,pos + blockPosition)
 			
 	st.generate_normals()
 	var mesh:ArrayMesh = st.commit()
@@ -60,7 +64,7 @@ func make_chunk(world:Dictionary,pos:Vector3i) -> Node3D:
 func make_block(st:SurfaceTool, pos:Vector3) -> void:
 	var blockColor:Color
 	blockColor = Color.ALICE_BLUE
-	for i in 5:
+	for i in 6:
 		make_face(st,pos,i,blockColor)
 	#print("made block at " + str(pos))
 	
@@ -73,12 +77,12 @@ func make_face(st:SurfaceTool,pos:Vector3, face:int, color:Color) -> void:
 	match face:
 		# top
 		0:
-			st.add_vertex(pos + Vector3(0,0,0))
-			st.add_vertex(pos + Vector3(1,0,0))
-			st.add_vertex(pos + Vector3(1,0,1))
-			st.add_vertex(pos + Vector3(0,0,0))
-			st.add_vertex(pos + Vector3(1,0,1))
-			st.add_vertex(pos + Vector3(0,0,1))
+			st.add_vertex(pos + Vector3(0,1,0))
+			st.add_vertex(pos + Vector3(1,1,0))
+			st.add_vertex(pos + Vector3(1,1,1))
+			st.add_vertex(pos + Vector3(0,1,0))
+			st.add_vertex(pos + Vector3(1,1,1))
+			st.add_vertex(pos + Vector3(0,1,1))
 		# bottom
 		1:
 			st.add_vertex(pos + Vector3(0,0,0))
