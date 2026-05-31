@@ -9,14 +9,12 @@ class_name ChunkMaker
 
 @export var noise:FastNoiseLite = FastNoiseLite.new()
 
-var dataGlobal:Array[int]
-
 ## gets index of where data will be, the chunk
 func get_chunk_data_index(x:int,y:int,z:int) -> int:
 	return x + (z * 16 ) + (y * 16 * 16)
 ## sets where a block and it's data will be if calculated
-func set_chunk_data_index(x:int,y:int,z:int,type:int) -> void:
-	dataGlobal[x + (z * 16 ) + (y * 16 * 16)] =type
+func set_chunk_data_index(data:Array[int],x:int,y:int,z:int,type:int) -> void:
+	data[x + (z * 16 ) + (y * 16 * 16)] =type
 ## get block vector3i from index
 func get_chunk_block_data_position(index:int) -> Vector3i:
 	var bx = index % 16
@@ -27,23 +25,23 @@ func get_chunk_block_data_position(index:int) -> Vector3i:
 	return Vector3i(bx,by,bz)
 ## makes chunk data out of ints, many ints into a 1d array
 func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
-	dataGlobal.resize(4096)
+	var data:Array[int]
+	data.resize(4096)
 	for z in range(World.chunkSize.z):
 		for y in range(World.chunkSize.y):
 			for x in range(World.chunkSize.x):
-				var noisePos = noise.get_noise_3d(x + chunkPos.x,y + chunkPos.y,z + + chunkPos.z)
-				if noisePos > 0.4:
-					set_chunk_data_index(x,y,z,0)
+				var noisePos = noise.get_noise_3d(x + chunkPos.x * 16,y + chunkPos.y * 16,z + chunkPos.z * 16)
+				if noisePos > 0.01:
+					set_chunk_data_index(data,x,y,z,0)
 				else:
-					set_chunk_data_index(x,y,z,1)
-
-	world.get_or_add(chunkPos,dataGlobal)
+					set_chunk_data_index(data,x,y,z,1)
+	world.get_or_add(chunkPos,data)
 		
 
 ## makes a chunk from a position, usually based off chunksize
 ## returns node that contains chunk so you can delete it once it goes out of scope
 ## this is the visual of the chunk
-func make_chunk(pos:Vector3i) -> Node3D:
+func make_chunk(chunkData:Array[int],pos:Vector3i) -> Node3D:
 	## node that contains the data for the chunk
 	var chunk:Node3D = Node3D.new()
 	## the mesh instance, what allows you to see the chunks
@@ -52,41 +50,41 @@ func make_chunk(pos:Vector3i) -> Node3D:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 
 	chunk.position = Vector3i(pos) * 16
-	for i in range(dataGlobal.size()):
-		if dataGlobal[i] == 1:
+	print("made chunk at " + str(chunk.position))
+	for i in range(chunkData.size()):
+		if chunkData[i] == 1:
 			var blockPosition = get_chunk_block_data_position(i)
-			make_block(st,blockPosition)
-		elif dataGlobal[i] == 0:
+			make_block(chunkData,st,blockPosition)
+		elif chunkData[i] == 0:
 			pass
 	st.generate_normals()
 	var mesh:ArrayMesh = st.commit()
-	meshInstance.position = pos
+	meshInstance.position = Vector3.ZERO
 	meshInstance.mesh = mesh
 	container.add_child(chunk)
 	chunk.add_child(meshInstance)
-	print("<adee made chunk at" + str(pos))
 	return chunk
 	
 
 ## makes a block
-func make_block(st:SurfaceTool, pos:Vector3) -> void:
+func make_block(chunkData:Array[int],st:SurfaceTool, pos:Vector3) -> void:
 	var blockColor:Color
 	blockColor = Color.ALICE_BLUE
 	var directionsSurrounding:Array[Vector3i] = [Vector3i.RIGHT,Vector3i.UP,Vector3i.DOWN,Vector3i.FORWARD,Vector3i.LEFT,Vector3i.BACK]
 	for i in directionsSurrounding:
 		## prevent out of bounds
 		if i.x + pos.x < 0 || i.x + pos.x > 15:
-			return
+			continue
 		if i.y + pos.y < 0 || i.y + pos.y > 15:
-			return
+			continue
 		if i.z + pos.z < 0 || i.z + pos.z > 15:
-			return
+			continue
 		@warning_ignore("narrowing_conversion")
-		var neighborBlockData = dataGlobal[get_chunk_data_index(i.x + pos.x, i.y  + pos.y, i.z  + pos.z)]
+		var neighborBlockData = chunkData[get_chunk_data_index(i.x + pos.x, i.y  + pos.y, i.z  + pos.z)]
 
 		if neighborBlockData == 0:
 			make_face(st,pos,convert_vector3_to_face(i),blockColor)
-			print("made block at " + str(pos))
+			#print("made block touch air at " + str(pos) + " " + str(convert_vector3_to_face(i)))
 		elif neighborBlockData == 1:
 			pass
 

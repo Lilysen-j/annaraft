@@ -12,7 +12,7 @@ config_version=5
 
 config/name="ANNARAFT"
 config/description="hay minecraf but girloe
-THIS PROJECT REQUIRES VOXEL TOOLS TO EDIT github.com/Zylann/godot_voxel/releases"
+"
 config/tags=PackedStringArray("game", "public")
 run/main_scene="uid://dln4ttu45i23a"
 config/features=PackedStringArray("4.6", "GL Compatibility")

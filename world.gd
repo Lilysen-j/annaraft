@@ -11,6 +11,7 @@ const worldSize:Vector3i = Vector3i(2,1,2)
 var world:Dictionary[Vector3i,Array]
 var chunkVisuals:Dictionary[Vector3i,Node3D]
 var previousChunkPosition = Vector3i.MAX
+@export var chunkOffset:Vector3i = Vector3i(0,4,0)
 func _ready():
 	print_rich("[wave][color=green]World gen start[color=green][wave]")
 	print(world.keys())
@@ -24,18 +25,19 @@ func _on_tick_timer_timeout() -> void:
 	var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / 16),floori(player.position.y / 16),floori(player.position.z /16))
 	if previousChunkPosition != playerChunkPosition:
 		chunkMaker.noise.frequency = 0.01
-		chunkMaker.noise.noise_type = FastNoiseLite.TYPE_CELLULAR
+		chunkMaker.noise.noise_type = FastNoiseLite.TYPE_PERLIN
 		previousChunkPosition = playerChunkPosition
 		print(playerChunkPosition)
 		for x in range(-renderDistance,renderDistance + 1):
 			for z in range(-renderDistance,renderDistance + 1):
-				var chunk:Node3D
-				#for y in range(-renderDistance,renderDistance):
-				if world.keys().has(Vector3i(x,0,z) + playerChunkPosition):
-					pass
-				else:
-					chunkMaker.make_chunk_data(world, Vector3i(x,0,z) + playerChunkPosition)
-					chunk = chunkMaker.make_chunk(Vector3i(x,0,z) + playerChunkPosition)
-					print("laoded chunk")
-					chunkVisuals.get_or_add(Vector3i(x,0,z) + playerChunkPosition,chunk)
-	tickTimer.start()
+				for y in range(-renderDistance,renderDistance + 1):
+					var chunk:Node3D
+					var combinedChunkPosition = Vector3i(x,y,z) + playerChunkPosition + chunkOffset
+					if world.has(combinedChunkPosition ):
+						pass
+					else:
+						chunkMaker.make_chunk_data(world, combinedChunkPosition)
+						var data = world[combinedChunkPosition]
+						chunk = chunkMaker.make_chunk(data,combinedChunkPosition)
+						
+						chunkVisuals.get_or_add(combinedChunkPosition,chunk)
