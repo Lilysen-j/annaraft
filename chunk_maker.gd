@@ -11,18 +11,13 @@ class_name ChunkMaker
 
 var dataGlobal:Array[int]
 
-## returns the neighbors positions
-func get_surrounding_blocks(index:int) -> Array[int]:
-	var neighbors:Array[int]
-	var center = get_chunk_block_data_position(index)
-	for i in [Vector3i.RIGHT,Vector3i.UP,Vector3i.DOWN,Vector3i.FORWARD,Vector3i.LEFT,Vector3i.BACK]:
-		neighbors.append(center + i)
-	return neighbors
-	
-## this is the data genreator of the chunk
+## gets index of where data will be, the chunk
+func get_chunk_data_index(x:int,y:int,z:int) -> int:
+	return x + (z * 16 ) + (y * 16 * 16)
+## sets where a block and it's data will be if calculated
 func set_chunk_data_index(x:int,y:int,z:int,type:int) -> void:
 	dataGlobal[x + (z * 16 ) + (y * 16 * 16)] =type
-
+## get block vector3i from index
 func get_chunk_block_data_position(index:int) -> Vector3i:
 	var bx = index % 16
 	@warning_ignore("integer_division")
@@ -30,7 +25,7 @@ func get_chunk_block_data_position(index:int) -> Vector3i:
 	@warning_ignore("integer_division")
 	var bz = (index / 16 ) % 16
 	return Vector3i(bx,by,bz)
-
+## makes chunk data out of ints, many ints into a 1d array
 func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 	dataGlobal.resize(4096)
 	for z in range(World.chunkSize.z):
@@ -77,10 +72,40 @@ func make_chunk(pos:Vector3i) -> Node3D:
 func make_block(st:SurfaceTool, pos:Vector3) -> void:
 	var blockColor:Color
 	blockColor = Color.ALICE_BLUE
-	for i in 6:
-		make_face(st,pos,i,blockColor)
-	#print("made block at " + str(pos))
-	
+	var directionsSurrounding:Array[Vector3i] = [Vector3i.RIGHT,Vector3i.UP,Vector3i.DOWN,Vector3i.FORWARD,Vector3i.LEFT,Vector3i.BACK]
+	for i in directionsSurrounding:
+		## prevent out of bounds
+		if i.x + pos.x < 0 || i.x + pos.x > 15:
+			return
+		if i.y + pos.y < 0 || i.y + pos.y > 15:
+			return
+		if i.z + pos.z < 0 || i.z + pos.z > 15:
+			return
+		@warning_ignore("narrowing_conversion")
+		var neighborBlockData = dataGlobal[get_chunk_data_index(i.x + pos.x, i.y  + pos.y, i.z  + pos.z)]
+
+		if neighborBlockData == 0:
+			make_face(st,pos,convert_vector3_to_face(i),blockColor)
+			print("made block at " + str(pos))
+		elif neighborBlockData == 1:
+			pass
+
+func convert_vector3_to_face(direction:Vector3i) -> int:
+	match direction:
+		Vector3i.RIGHT:
+			return 2
+		Vector3i.UP:
+			return 0
+		Vector3i.DOWN:
+			return 1
+		Vector3i.BACK:
+			return 4
+		Vector3i.LEFT:
+			return 3
+		Vector3i.FORWARD:
+			return 5
+		_:
+			return -1
 ## makes a face from passed in surfacetool
 ## NOTE: 0 is top, 1 is bottom, 2 is right, 3 is left, 4 is front, 5 is back
 func make_face(st:SurfaceTool,pos:Vector3, face:int, color:Color) -> void:
