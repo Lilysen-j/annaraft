@@ -45,7 +45,8 @@ func make_chunk(world:Dictionary,pos:Vector3i) -> Node3D:
 
 	chunk.position = pos * World.chunkSize.x
 	for i in world:
-			make_block(st,world[i]["position"],i["color"])
+		for j in world[i]:
+			make_block(st,pos,j)
 			
 	st.generate_normals()
 	var mesh:ArrayMesh = st.commit()
@@ -56,13 +57,9 @@ func make_chunk(world:Dictionary,pos:Vector3i) -> Node3D:
 	print("<adee made chunk")
 	return chunk
 ## makes a block
-func make_block(st:SurfaceTool, pos:Vector3,color:int) -> void:
+func make_block(st:SurfaceTool, pos:Vector3) -> void:
 	var blockColor:Color
-	match color:
-		0:
-			blockColor = Color.WHEAT
-		1:
-			blockColor = Color.ALICE_BLUE
+	blockColor = Color.ALICE_BLUE
 	for i in 5:
 		make_face(st,pos,i,blockColor)
 	#print("made block at " + str(pos))

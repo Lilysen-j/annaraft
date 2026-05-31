@@ -2,11 +2,12 @@
 
 [ext_resource type="Shader" uid="uid://bkrf4s6hvynyu" path="res://menu.gdshader" id="1_lti8b"]
 [ext_resource type="Script" uid="uid://2vbgim5grqnp" path="res://menu.gd" id="1_ouk20"]
+[ext_resource type="AudioStream" uid="uid://dpkfg6agk1nyg" path="res://music/duck-al.ogg" id="3_mae5d"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lti8b"]
 shader = ExtResource("1_lti8b")
 
-[node name="Control" type="Control" unique_id=1312165739]
+[node name="Control" type="Control" unique_id=1312165739 node_paths=PackedStringArray("versionlabel", "musicPlayer")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -14,6 +15,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ouk20")
+versionlabel = NodePath("CanvasGroup/VersionLabel")
+musicPlayer = NodePath("MusicAudioStreamPlayer")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1769678832]
 layout_mode = 0
@@ -55,7 +58,23 @@ offset_left = 4.0
 offset_top = 57.0
 offset_right = 288.0
 offset_bottom = 88.0
-text = "ASK ANNA TO CHANGE SOMETHING"
+disabled = true
+text = "DONT ASK ANNA TO CHANGE SOMETHING"
+
+[node name="VersionLabel" type="RichTextLabel" parent="CanvasGroup" unique_id=2121810097]
+offset_left = 271.0
+offset_top = 25.999992
+offset_right = 429.0
+offset_bottom = 48.999992
+rotation = -0.7839732
+bbcode_enabled = true
+text = "[wave]ALICEBLUE VERISIPN[/wave]"
+fit_content = true
+
+[node name="MusicAudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1187932093]
+stream = ExtResource("3_mae5d")
+autoplay = true
 
 [connection signal="pressed" from="CanvasGroup/SINGLEPLAYER" to="." method="_on_singleplayer_pressed"]
 [connection signal="pressed" from="CanvasGroup/GOODBYE" to="." method="_on_goodbye_pressed"]
+[connection signal="finished" from="MusicAudioStreamPlayer" to="." method="_on_audio_stream_player_finished"]
