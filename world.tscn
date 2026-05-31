@@ -6,7 +6,14 @@
 [ext_resource type="Script" uid="uid://dffh4gsxqs1o8" path="res://runningnumber.gd" id="5_036b0"]
 [ext_resource type="Script" uid="uid://6umfqt5op2q8" path="res://chunk_maker.gd" id="5_dwbse"]
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_036b0"]
+shading_mode = 2
+vertex_color_use_as_albedo = true
+proximity_fade_distance = 20.0
+distance_fade_min_distance = 67.88
+
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_036b0"]
+noise_type = 3
 
 [node name="Node3D" type="Node3D" unique_id=700744177 node_paths=PackedStringArray("chunkMaker", "player", "tickTimer")]
 script = ExtResource("1_fj7yv")
@@ -30,6 +37,7 @@ script = ExtResource("5_036b0")
 [node name="ChunkMaker" type="Node" parent="." unique_id=446707884 node_paths=PackedStringArray("container")]
 script = ExtResource("5_dwbse")
 container = NodePath("../ChunkContainer")
+chunkMaterial = SubResource("StandardMaterial3D_036b0")
 noise = SubResource("FastNoiseLite_036b0")
 
 [node name="TickTimer" type="Timer" parent="." unique_id=1962548634]

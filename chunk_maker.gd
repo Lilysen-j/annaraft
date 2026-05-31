@@ -83,11 +83,14 @@ func make_face(st:SurfaceTool,pos:Vector3, face:int, color:Color) -> void:
 			st.add_vertex(pos + Vector3(0,1,0))
 			st.add_vertex(pos + Vector3(1,1,1))
 			st.add_vertex(pos + Vector3(0,1,1))
+
+			
 		# bottom
 		1:
 			st.add_vertex(pos + Vector3(0,0,0))
 			st.add_vertex(pos + Vector3(1,0,1))
 			st.add_vertex(pos + Vector3(1,0,0))
+
 			st.add_vertex(pos + Vector3(0,0,0))
 			st.add_vertex(pos + Vector3(0,0,1))
 			st.add_vertex(pos + Vector3(1,0,1))
@@ -97,8 +100,9 @@ func make_face(st:SurfaceTool,pos:Vector3, face:int, color:Color) -> void:
 			st.add_vertex(pos + Vector3(1,1,1))
 			st.add_vertex(pos + Vector3(1,1,0))
 			st.add_vertex(pos + Vector3(1,0,0))
-			st.add_vertex(pos + Vector3(1,1,1))
 			st.add_vertex(pos + Vector3(1,0,1))
+			st.add_vertex(pos + Vector3(1,1,1))
+
 		# left
 		3:
 			st.add_vertex(pos + Vector3(0,0,0))
