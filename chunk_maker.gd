@@ -46,10 +46,7 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 				#else:
 						#set_chunk_data_index(data,x,y,z,0)
 				#noise
-				if noisePos < 0.7:
-					if gY > 40:
-						set_chunk_data_index(data,x,y,z,0)
-					else:
+				if noisePos > 0.34:
 						set_chunk_data_index(data,x,y,z,1)
 				else:
 					set_chunk_data_index(data,x,y,z,0)

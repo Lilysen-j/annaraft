@@ -21,7 +21,6 @@ func _ready():
 
 
 func _on_tick_timer_timeout() -> void:
-
 	var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / 16),floori(player.position.y / 16),floori(player.position.z /16))
 	if previousChunkPosition != playerChunkPosition:
 		chunkMaker.noise.frequency = 0.01
@@ -33,7 +32,7 @@ func _on_tick_timer_timeout() -> void:
 				for y in range(-renderDistance,renderDistance + 1):
 					var chunk:Node3D
 					var combinedChunkPosition = Vector3i(x,y,z) + playerChunkPosition + chunkOffset
-					if world.has(combinedChunkPosition ):
+					if world.has(combinedChunkPosition):
 						pass
 					else:
 						chunkMaker.make_chunk_data(world, combinedChunkPosition)
@@ -41,3 +40,9 @@ func _on_tick_timer_timeout() -> void:
 						chunk = chunkMaker.make_chunk(data,combinedChunkPosition)
 						
 						chunkVisuals.get_or_add(combinedChunkPosition,chunk)
+		for i in chunkVisuals.keys():
+			if i.distance_to(playerChunkPosition) > renderDistance:
+				if chunkVisuals.has(i):
+					chunkVisuals[i].queue_free()
+					chunkVisuals.erase(i)
+				#world.erase(i)
