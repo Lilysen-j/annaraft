@@ -10,9 +10,19 @@ class_name ChunkMaker
 @export var noise:FastNoiseLite = FastNoiseLite.new()
 
 var dataGlobal:Array[int]
+
+## returns the neighbors positions
+func get_surrounding_blocks(index:int) -> Array[int]:
+	var neighbors:Array[int]
+	var center = get_chunk_block_data_position(index)
+	for i in [Vector3i.RIGHT,Vector3i.UP,Vector3i.DOWN,Vector3i.FORWARD,Vector3i.LEFT,Vector3i.BACK]:
+		neighbors.append(center + i)
+	return neighbors
+	
 ## this is the data genreator of the chunk
 func set_chunk_data_index(x:int,y:int,z:int,type:int) -> void:
 	dataGlobal[x + (z * 16 ) + (y * 16 * 16)] =type
+
 func get_chunk_block_data_position(index:int) -> Vector3i:
 	var bx = index % 16
 	@warning_ignore("integer_division")
@@ -20,6 +30,7 @@ func get_chunk_block_data_position(index:int) -> Vector3i:
 	@warning_ignore("integer_division")
 	var bz = (index / 16 ) % 16
 	return Vector3i(bx,by,bz)
+
 func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 	dataGlobal.resize(4096)
 	for z in range(World.chunkSize.z):
@@ -60,6 +71,8 @@ func make_chunk(pos:Vector3i) -> Node3D:
 	chunk.add_child(meshInstance)
 	print("<adee made chunk at" + str(pos))
 	return chunk
+	
+
 ## makes a block
 func make_block(st:SurfaceTool, pos:Vector3) -> void:
 	var blockColor:Color
