@@ -68,7 +68,7 @@ offset_right = 429.0
 offset_bottom = 48.999992
 rotation = -0.7839732
 bbcode_enabled = true
-text = "[wave]ALICEBLUE VERISIPN[/wave]"
+text = "[wave]ALICEBLUE P 2 R 444VERISIPN[/wave]"
 fit_content = true
 
 [node name="MusicAudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1187932093]

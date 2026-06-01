@@ -9,29 +9,30 @@ class_name ChunkMaker
 
 @export var noise:FastNoiseLite = FastNoiseLite.new()
 
+signal chunk_done
 ## gets index of where data will be, the chunk
 func get_chunk_data_index(x:int,y:int,z:int) -> int:
-	return x + (y * 16 ) + (z * 16 * 16)
+	return x + (y * World.chunkSize.x ) + (z * World.chunkSize.x * World.chunkSize.y)
 ## sets where a block and it's data will be if calculated
 func set_chunk_data_index(data:Array[int],x:int,y:int,z:int,type:int) -> void:
-	data[ x + (y * 16 ) + (z * 16 * 16)] =type
+	data[ x + (y * World.chunkSize.x ) + (z * World.chunkSize.x * World.chunkSize.y)] =type
 ## get block vector3i from index
 func get_chunk_block_data_position(index:int) -> Vector3i:
-	var bx = index % 16
+	var bx = index % World.chunkSize.x
 	@warning_ignore("integer_division")
-	var by = (index / 16 ) % 16
+	var by = (index / World.chunkSize.x ) % World.chunkSize.y
 	@warning_ignore("integer_division")
-	var bz = index / 256
+	var bz = index / (World.chunkSize.x * World.chunkSize.y)
 	return Vector3i(bx,by,bz)
 ## makes chunk data out of ints, many ints into a 1d array
 func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 	var data:Array[int]
-	data.resize(4096)
+	data.resize( World.chunkSize.x  *  World.chunkSize.y  *  World.chunkSize.z )
 	for z in range(World.chunkSize.z):
 		for x in range(World.chunkSize.x):
-			var gX = x + (chunkPos.x * 16)
-			var gZ = z + (chunkPos.z * 16)
-			var height = noise.get_noise_2d(gX,gZ) * 8 + 4
+			var gX = x + (chunkPos.x * World.chunkSize.x)
+			var gZ = z + (chunkPos.z * World.chunkSize.z)
+			var height = noise.get_noise_2d(gX,gZ) * 8 + 4 
 				#flat
 				#if gY <= 0:
 					#set_chunk_data_index(data,x,y,z,1)
@@ -45,7 +46,7 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 						#set_chunk_data_index(data,x,y,z,0)
 				#noise
 			for y in range(World.chunkSize.y):
-				var gY = y + (chunkPos.y * 16)
+				var gY = y + (chunkPos.y * World.chunkSize.y)
 				if gY <= height:
 					set_chunk_data_index(data,x,y,z,1)
 				#elif gY <= height - 3:
@@ -68,8 +69,8 @@ func make_chunk(chunkData:Array[int],pos:Vector3i) -> Node3D:
 	var st:SurfaceTool = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 
-	chunk.position = Vector3i(pos) * 16
-	print("made chunk at " + str(chunk.position))
+	chunk.position = Vector3i(pos) * World.chunkSize
+	print("made chunk at " + str(pos))
 	for i in range(chunkData.size()):
 		if chunkData[i] == 1:
 			var blockPosition = get_chunk_block_data_position(i)
@@ -87,6 +88,7 @@ func make_chunk(chunkData:Array[int],pos:Vector3i) -> Node3D:
 	container.add_child(chunk)
 	chunk.add_child(meshInstance)
 	chunk.add_child(staticBody)
+	chunk_done.emit()
 	return chunk
 	
 
@@ -97,13 +99,13 @@ func make_block(chunkData:Array[int],st:SurfaceTool, pos:Vector3i) -> void:
 	var directionsSurrounding:Array[Vector3i] = [Vector3i.RIGHT,Vector3i.UP,Vector3i.DOWN,Vector3i.FORWARD,Vector3i.LEFT,Vector3i.BACK]
 	for i:Vector3i in directionsSurrounding:
 		## prevent out of bounds
-		if i.x + pos.x < 0 || i.x + pos.x > 15:
+		if i.x + pos.x < 0 || i.x + pos.x > World.chunkSize.x - 1:
 			make_face(st,pos,convert_vector3_to_face(i),blockColor)
 			continue
-		if i.y + pos.y < 0 || i.y + pos.y > 15:
+		if i.y + pos.y < 0 || i.y + pos.y > World.chunkSize.y - 1:
 			make_face(st,pos,convert_vector3_to_face(i),blockColor)
 			continue
-		if i.z + pos.z < 0 || i.z + pos.z > 15:
+		if i.z + pos.z < 0 || i.z + pos.z > World.chunkSize.z - 1:
 			make_face(st,pos,convert_vector3_to_face(i),blockColor)
 			continue
 		@warning_ignore("narrowing_conversion")

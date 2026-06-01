@@ -1,6 +1,9 @@
 [gd_resource type="Environment" format=3 uid="uid://c5kobhahqyl3p"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_kko2o"]
+sky_top_color = Color(0.832421, 0.86373055, 0.9971034, 1)
+sky_horizon_color = Color(0.85900146, 0.91958225, 0.9941022, 1)
+ground_horizon_color = Color(0.85882354, 0.91764706, 0.99215686, 1)
 
 [sub_resource type="Sky" id="Sky_dbpwn"]
 sky_material = SubResource("ProceduralSkyMaterial_kko2o")
@@ -9,11 +12,11 @@ sky_material = SubResource("ProceduralSkyMaterial_kko2o")
 background_mode = 2
 background_color = Color(1, 0.40392157, 0.44313726, 1)
 sky = SubResource("Sky_dbpwn")
-ambient_light_source = 2
-ambient_light_color = Color(0.7647059, 0.78431374, 0.8, 1)
+ambient_light_source = 3
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.99215686, 0.99215686, 0.99215686, 1)
+fog_light_color = Color(0.85882354, 0.91764706, 0.99215686, 1)
+fog_density = 1.0
 fog_sky_affect = 0.2
 fog_depth_begin = 40.0
 fog_depth_end = 300.0
