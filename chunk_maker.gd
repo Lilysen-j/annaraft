@@ -48,6 +48,10 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 				var gY = y + (chunkPos.y * 16)
 				if gY <= height:
 					set_chunk_data_index(data,x,y,z,1)
+				#elif gY <= height - 3:
+					#set_chunk_data_index(data,x,y,z,2)
+				#elif gY >= height - 8:
+					#set_chunk_data_index(data,x,y,z,[0,3].pick_random())
 				else:
 					set_chunk_data_index(data,x,y,z,0)
 	world.get_or_add(chunkPos,data)
@@ -74,10 +78,15 @@ func make_chunk(chunkData:Array[int],pos:Vector3i) -> Node3D:
 			pass
 	st.generate_normals()
 	var mesh:ArrayMesh = st.commit()
+	var staticBody:StaticBody3D = StaticBody3D.new()
+	var collisionShape:CollisionShape3D = CollisionShape3D.new()
 	meshInstance.position = Vector3.ZERO
 	meshInstance.mesh = mesh
+	collisionShape.shape = mesh.create_trimesh_shape()
+	staticBody.add_child(collisionShape)
 	container.add_child(chunk)
 	chunk.add_child(meshInstance)
+	chunk.add_child(staticBody)
 	return chunk
 	
 
@@ -134,57 +143,46 @@ func make_face(st:SurfaceTool,pos:Vector3, face:int, color:Color) -> void:
 			st.add_vertex(pos + Vector3(1, 1, 1))
 			st.add_vertex(pos + Vector3(0, 1, 1))
 			st.add_vertex(pos + Vector3(0, 1, 0))
-			
 			st.add_vertex(pos + Vector3(1, 1, 0))
 			st.add_vertex(pos + Vector3(1, 1, 1))
 			st.add_vertex(pos + Vector3(0, 1, 0))
-
 		# 1: BOTTOM (-Y)
 		1:
 			st.add_vertex(pos + Vector3(1, 0, 0))
 			st.add_vertex(pos + Vector3(0, 0, 0))
 			st.add_vertex(pos + Vector3(0, 0, 1))
-			
 			st.add_vertex(pos + Vector3(1, 0, 1))
 			st.add_vertex(pos + Vector3(1, 0, 0))
 			st.add_vertex(pos + Vector3(0, 0, 1))
-
 		# 2: RIGHT (+X)
 		2:
 			st.add_vertex(pos + Vector3(1, 1, 1))
 			st.add_vertex(pos + Vector3(1, 1, 0))
 			st.add_vertex(pos + Vector3(1, 0, 0))
-			
 			st.add_vertex(pos + Vector3(1, 0, 1))
 			st.add_vertex(pos + Vector3(1, 1, 1))
 			st.add_vertex(pos + Vector3(1, 0, 0))
-
 		# 3: LEFT (-X)
 		3:
 			st.add_vertex(pos + Vector3(0, 1, 0))
 			st.add_vertex(pos + Vector3(0, 1, 1))
 			st.add_vertex(pos + Vector3(0, 0, 1))
-			
 			st.add_vertex(pos + Vector3(0, 0, 0))
 			st.add_vertex(pos + Vector3(0, 1, 0))
 			st.add_vertex(pos + Vector3(0, 0, 1))
-
 		# 4: BACK (+Z)
 		4:
 			st.add_vertex(pos + Vector3(0, 1, 1))
 			st.add_vertex(pos + Vector3(1, 1, 1))
 			st.add_vertex(pos + Vector3(1, 0, 1))
-			
 			st.add_vertex(pos + Vector3(0, 0, 1))
 			st.add_vertex(pos + Vector3(0, 1, 1))
 			st.add_vertex(pos + Vector3(1, 0, 1))
-
 		# 5: FRONT (-Z)
 		5:
 			st.add_vertex(pos + Vector3(1, 1, 0))
 			st.add_vertex(pos + Vector3(0, 1, 0))
 			st.add_vertex(pos + Vector3(0, 0, 0))
-			
 			st.add_vertex(pos + Vector3(1, 0, 0))
 			st.add_vertex(pos + Vector3(1, 1, 0))
 			st.add_vertex(pos + Vector3(0, 0, 0))

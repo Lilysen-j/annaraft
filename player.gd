@@ -24,9 +24,6 @@ func _process(delta: float) -> void:
 			velocity.z =  direction.z * SPEED
 		if Input.is_action_just_pressed("move_jump") && is_on_floor():
 			velocity.y = JUMP
-			camera.create_tween().tween_method(rotate_x,rotation.x,rotation.x + 15,1)
-		elif  is_on_floor():
-			camera.create_tween().tween_method(rotate_x,rotation.x,rotation.x - 15,1)
 	else:
 		velocity.x = move_toward(velocity.x,0,delta * SPEED)
 		velocity.z = move_toward(velocity.z,0,delta * SPEED)

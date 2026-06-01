@@ -7,8 +7,13 @@ sky_material = SubResource("ProceduralSkyMaterial_kko2o")
 
 [resource]
 background_mode = 2
-background_color = Color(1, 0.8784366, 0.93542266, 1)
+background_color = Color(1, 0.40392157, 0.44313726, 1)
 sky = SubResource("Sky_dbpwn")
 ambient_light_source = 2
-ambient_light_color = Color(1, 1, 1, 1)
-fog_depth_end = 525.3
+ambient_light_color = Color(0.7647059, 0.78431374, 0.8, 1)
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.99215686, 0.99215686, 0.99215686, 1)
+fog_sky_affect = 0.2
+fog_depth_begin = 40.0
+fog_depth_end = 300.0
