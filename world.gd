@@ -12,19 +12,26 @@ var world:Dictionary[Vector3i,Array]
 var chunkVisuals:Dictionary[Vector3i,Node3D]
 var previousChunkPosition = Vector3i.MAX
 @export var chunkOffset:Vector3i = Vector3i(0,4,0)
+@export var worldSeed:String = "ANNARAFT"
+@export var useLocalTime:bool
 func _ready():
 	print_rich("[wave][color=green]World gen start[color=green][wave]")
 	print(world.keys())
+
 	tickTimer.autostart = true
 	tickTimer.start()
-
-
+	if useLocalTime == true:
+		chunkMaker.noise.seed  = worldSeed.hash() + Time.get_datetime_string_from_system(true,false).hash()
+	else:
+		chunkMaker.noise.seed = worldSeed.hash()
+	chunkMaker.noise.noise_type = FastNoiseLite.TYPE_PERLIN
 
 func _on_tick_timer_timeout() -> void:
 	var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / 16),floori(player.position.y / 16),floori(player.position.z /16))
 	if previousChunkPosition != playerChunkPosition:
 		chunkMaker.noise.frequency = 0.01
-		chunkMaker.noise.noise_type = FastNoiseLite.TYPE_PERLIN
+	
+
 		previousChunkPosition = playerChunkPosition
 		print(playerChunkPosition)
 		for x in range(-renderDistance,renderDistance + 1):

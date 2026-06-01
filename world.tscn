@@ -6,11 +6,28 @@
 [ext_resource type="Script" uid="uid://dffh4gsxqs1o8" path="res://runningnumber.gd" id="5_036b0"]
 [ext_resource type="Script" uid="uid://6umfqt5op2q8" path="res://chunk_maker.gd" id="5_dwbse"]
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dwbse"]
+render_priority = 1
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0, 0, 0, 1)
+grow = true
+grow_amount = 0.01
+stencil_mode = 3
+stencil_flags = 1
+stencil_compare = 5
+metadata/_stencil_owned = true
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_036b0"]
-shading_mode = 2
+next_pass = SubResource("StandardMaterial3D_dwbse")
+transparency = 1
 vertex_color_use_as_albedo = true
-proximity_fade_distance = 20.0
-distance_fade_min_distance = 67.88
+texture_filter = 0
+proximity_fade_distance = 42.35
+distance_fade_min_distance = 500.0
+distance_fade_max_distance = 0.0
+stencil_mode = 1
+stencil_flags = 2
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_036b0"]
 noise_type = 3
@@ -20,8 +37,10 @@ script = ExtResource("1_fj7yv")
 chunkMaker = NodePath("ChunkMaker")
 player = NodePath("CharacterBody3D")
 tickTimer = NodePath("TickTimer")
+useLocalTime = true
 
 [node name="CharacterBody3D" parent="." unique_id=754067624 instance=ExtResource("3_tlwt5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 0)
 motion_mode = 1
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2104152498]
