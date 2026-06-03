@@ -15,16 +15,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ouk20")
-versionlabel = NodePath("CanvasGroup/VersionLabel")
+versionlabel = NodePath("VersionLabel")
 musicPlayer = NodePath("MusicAudioStreamPlayer")
 sfxPlayer = NodePath("SfxAudio")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1769678832]
 layout_mode = 0
-offset_left = -572.0
-offset_top = -328.0
-offset_right = 608.0
-offset_bottom = 330.0
+offset_left = -645.0
+offset_top = -585.0
+offset_right = 859.0
+offset_bottom = 478.0
 color = Color(0, 0, 0, 1)
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=565735477]
@@ -34,10 +34,10 @@ position = Vector2(68, 21)
 material = SubResource("ShaderMaterial_lti8b")
 
 [node name="Label" type="Label" parent="CanvasGroup" unique_id=2124928569]
-offset_left = -146.0
-offset_top = 19.0
-offset_right = -51.0
-offset_bottom = 42.0
+offset_left = -227.0
+offset_top = 54.0
+offset_right = -132.0
+offset_bottom = 77.0
 text = "ANNACRAFT"
 
 [node name="SINGLEPLAYER" type="Button" parent="CanvasGroup" unique_id=1432438576]
@@ -62,21 +62,22 @@ offset_bottom = 88.0
 disabled = true
 text = "DONT ASK ANNA TO CHANGE SOMETHING"
 
-[node name="VersionLabel" type="RichTextLabel" parent="CanvasGroup" unique_id=2121810097]
-offset_left = 271.0
-offset_top = 25.999992
-offset_right = 429.0
-offset_bottom = 48.999992
-rotation = -0.7839732
-bbcode_enabled = true
-text = "[wave]PALE_GREEN PATCH 1 RUN 500 VERISIPN[/wave]"
-fit_content = true
-
 [node name="MusicAudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1187932093]
 stream = ExtResource("3_mae5d")
 autoplay = true
 
 [node name="SfxAudio" type="AudioStreamPlayer" parent="." unique_id=2042755097]
+
+[node name="VersionLabel" type="RichTextLabel" parent="." unique_id=2121810097]
+layout_mode = 0
+offset_left = -178.00002
+offset_top = -19.000004
+offset_right = -20.000015
+offset_bottom = 26.999996
+rotation = -0.018385649
+bbcode_enabled = true
+text = "[wave]PALE_GREEN PATCH 1 RUN 505 VERISIPN[/wave]"
+fit_content = true
 
 [connection signal="pressed" from="CanvasGroup/SINGLEPLAYER" to="." method="_on_singleplayer_pressed"]
 [connection signal="pressed" from="CanvasGroup/GOODBYE" to="." method="_on_goodbye_pressed"]

@@ -54,5 +54,5 @@ func is_menu_or_inventory_closed() -> void:
 func play_sound(sfx:AudioStream,pitchRandom:bool = false) -> void:
 	sfxPlayer.stream = sfx
 	if pitchRandom == true:
-		sfxPlayer.pitch_scale = randf_range(2.0,5.0)
+		sfxPlayer.pitch_scale = randf_range(0.8,2.0)
 	sfxPlayer.play()
