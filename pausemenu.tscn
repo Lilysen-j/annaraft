@@ -2,17 +2,17 @@
 
 [ext_resource type="Script" uid="uid://bloyqc45ehp7v" path="res://pausemenu.gd" id="1_0mw5b"]
 
-[node name="PauseMenuCanvasLayer2" type="CanvasLayer" unique_id=1808624968 node_paths=PackedStringArray("blurRect", "container")]
+[node name="PauseMenuCanvasLayer2" type="CanvasLayer" unique_id=1808624968 node_paths=PackedStringArray("blurRect")]
+process_mode = 3
 script = ExtResource("1_0mw5b")
 blurRect = NodePath("BlurRect")
-container = NodePath("HFlowContainer")
 
 [node name="BlurRect" type="ColorRect" parent="." unique_id=1539237202]
-offset_left = 709.2764
-offset_top = 371.9713
-offset_right = 709.2764
-offset_bottom = 402.9713
-color = Color(0.64705884, 0.64705884, 0.64705884, 0)
+modulate = Color(1, 1, 1, 0)
+offset_left = -23.0
+offset_top = -20.0
+offset_right = 1171.0
+offset_bottom = 676.0
 
 [node name="HFlowContainer" type="HFlowContainer" parent="." unique_id=152969116]
 anchors_preset = 8
