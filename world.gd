@@ -32,7 +32,6 @@ func _on_tick_timer_timeout() -> void:
 	print("tick")
 	var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),floori(player.position.y / float(chunkSize.y)),floori(player.position.z /float(chunkSize.z)))
 	if previousChunkPosition != playerChunkPosition:
-
 		previousChunkPosition = playerChunkPosition
 		print(playerChunkPosition)
 		for x in range(-renderDistance,renderDistance + 1):

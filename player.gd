@@ -7,7 +7,7 @@ class_name Player
 @export var sfxPlayer:AudioStreamPlayer2D
 @export var SPEED:int = 5
 @export var JUMP:int = 5
-
+@export var raycast:RayCast3D
 func _ready() -> void:
 	GlobalUI.closed_inventory.connect(is_menu_or_inventory_closed)
 	GlobalUI.closed_menu.connect(is_menu_or_inventory_closed)
@@ -42,6 +42,10 @@ func _input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CONFINED
 		play_sound(load("res://sfx/Blip4.wav"))
 		GlobalUI.showed_inventory.emit()
+	if event.is_action_pressed("move_break"):
+		print(raycast.get_collision_point())
+	if event.is_action_pressed("move_interact"):
+		print(raycast.get_collision_point())
 	if event is InputEventMouseMotion:
 			rotation.y -= event.relative.x / sensitivity
 			camera.rotation.x -= event.relative.y / sensitivity
