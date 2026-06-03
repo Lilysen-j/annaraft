@@ -47,14 +47,14 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 				#noise
 			for y in range(World.chunkSize.y):
 				var gY = y + (chunkPos.y * World.chunkSize.y)
-				if gY <= height:
-					set_chunk_data_index(data,x,y,z,[1,2,3].pick_random())
-				elif !gY <= height:
-					set_chunk_data_index(data,x,y,z,0)
-				elif gY >= 4 || 80:
+				if gY >= height + 120 && gY <= height + 135:
+					set_chunk_data_index(data,x,y,z,[4,0].pick_random())
+				elif gY <= height &&  gY >= height - 6:
+					set_chunk_data_index(data,x,y,z,[3,3,3,3,5,5,5,6,6,7].pick_random())
+				elif gY <= height - 7 &&  gY >= height - 60:
+					set_chunk_data_index(data,x,y,z,8)
+				elif gY <= height - 60 && gY >= height - 30:
 					set_chunk_data_index(data,x,y,z,2)
-				elif gY <= 8:
-					set_chunk_data_index(data,x,y,z,[1,2,3].pick_random())
 				else:
 					set_chunk_data_index(data,x,y,z,0)
 	world.get_or_add(chunkPos,data)
@@ -99,18 +99,19 @@ func make_block(chunkData:Array[int],st:SurfaceTool, pos:Vector3i) -> void:
 	var directionsSurrounding:Array[Vector3i] = [Vector3i.RIGHT,Vector3i.UP,Vector3i.DOWN,Vector3i.FORWARD,Vector3i.LEFT,Vector3i.BACK]
 	for i:Vector3i in directionsSurrounding:
 		## prevent out of bounds
+		var blockData:int = chunkData[get_chunk_data_index(pos.x,pos.y,pos.z)]
 		if i.x + pos.x < 0 || i.x + pos.x > World.chunkSize.x - 1:
-			#make_face(st,pos,convert_vector3_to_face(i),blockColor)
+			make_face(st,pos,convert_vector3_to_face(i),GlobalData.blockDatabase[blockData].get("color",Color.ALICE_BLUE))
 			continue
 		if i.y + pos.y < 0 || i.y + pos.y > World.chunkSize.y - 1:
-			#make_face(st,pos,convert_vector3_to_face(i),blockColor)
+			make_face(st,pos,convert_vector3_to_face(i),GlobalData.blockDatabase[blockData].get("color",Color.ALICE_BLUE))
 			continue
 		if i.z + pos.z < 0 || i.z + pos.z > World.chunkSize.z - 1:
-			#make_face(st,pos,convert_vector3_to_face(i),blockColor)
+			make_face(st,pos,convert_vector3_to_face(i),GlobalData.blockDatabase[blockData].get("color",Color.ALICE_BLUE))
 			continue
 		@warning_ignore("narrowing_conversion")
 		var neighborBlockData = chunkData[get_chunk_data_index(i.x + pos.x, i.y  + pos.y, i.z  + pos.z)]
-		var blockData:int = chunkData[get_chunk_data_index(pos.x,pos.y,pos.z)]
+		
 		if neighborBlockData == 0:
 			make_face(st,pos,convert_vector3_to_face(i),GlobalData.blockDatabase[blockData].get("color",Color.ALICE_BLUE))
 			#print("made block touch air at " + str(pos) + " " + str(convert_vector3_to_face(i)))

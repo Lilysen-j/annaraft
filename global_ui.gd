@@ -1,0 +1,5 @@
+extends Node
+signal showed_menu
+signal closed_menu
+signal showed_inventory
+signal closed_inventory
