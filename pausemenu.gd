@@ -4,6 +4,9 @@ extends CanvasLayer
 func _ready() -> void:
 	GlobalUI.showed_menu.connect(on_open_pause_menu)
 	GlobalUI.closed_menu.connect(on_close_pause_menu)
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("move_interact") || event.is_action_pressed("move_break") || event.is_action_pressed("open_menu"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 func on_open_pause_menu() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true

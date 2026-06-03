@@ -34,17 +34,24 @@ func _process(delta: float) -> void:
 	move_and_slide()
 
 func _input(event: InputEvent) -> void:
+	
 	if event.is_action_pressed("open_menu"):
 		play_sound(load("res://sfx/LongBlip.wav"))
 		GlobalUI.showed_menu.emit()
+		
 	if event.is_action_pressed("open_inventory"):
 		Input.mouse_mode = Input.MOUSE_MODE_CONFINED
 		play_sound(load("res://sfx/Blip4.wav"))
 		GlobalUI.showed_inventory.emit()
+	
 	if event.is_action_pressed("move_break"):
-		print(raycast.get_collision_point())
+		if raycast.is_colliding():
+			print(raycast.get_collision_point())
+			print(raycast.get_collision_normal())
+		
 	if event.is_action_pressed("move_interact"):
 		print(raycast.get_collision_point())
+	
 	if event is InputEventMouseMotion:
 			rotation.y -= event.relative.x / sensitivity
 			camera.rotation.x -= event.relative.y / sensitivity
@@ -52,7 +59,6 @@ func _input(event: InputEvent) -> void:
 
 func is_menu_or_inventory_closed() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
 
 func play_sound(sfx:AudioStream,pitchRandom:bool = false) -> void:
 	sfxPlayer.stream = sfx

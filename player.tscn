@@ -30,10 +30,10 @@ current = true
 [node name="RayCast3D" type="RayCast3D" parent="." unique_id=1791196618]
 target_position = Vector3(0, -5, 0)
 
-[node name="CanvasLayer" parent="." unique_id=507351209 instance=ExtResource("4_hqtel")]
+[node name="Mobile" parent="." unique_id=507351209 instance=ExtResource("4_hqtel")]
 visible = false
 
 [node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=321330528]
 
-[node name="CanvasLayer2" parent="." unique_id=1808624968 instance=ExtResource("5_sweqy")]
+[node name="Pause" parent="." unique_id=1808624968 instance=ExtResource("5_sweqy")]
 visible = false
