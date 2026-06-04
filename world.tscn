@@ -23,7 +23,6 @@ chunkMaker = NodePath("ChunkMaker")
 player = NodePath("CharacterBody3D")
 renderDistance = 4
 tickTimer = NodePath("TickTimer")
-useLocalTime = false
 
 [node name="CharacterBody3D" parent="." unique_id=754067624 instance=ExtResource("3_tlwt5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.966, 0)

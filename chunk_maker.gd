@@ -63,7 +63,7 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 ## makes a chunk from a position, usually based off chunksize
 ## returns node that contains chunk so you can delete it once it goes out of scope
 ## this is the visual of the chunk
-func make_chunk(chunkData:Array[int],pos:Vector3i) -> Node3D:
+func make_chunk_visual(chunkData:Array[int],pos:Vector3i) -> Node3D:
 	## node that contains the data for the chunk
 	var chunk:Node3D = Node3D.new()
 	## the mesh instance, what allows you to see the chunks

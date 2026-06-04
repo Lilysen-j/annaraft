@@ -27,7 +27,6 @@ func _ready():
 	chunkMaker.chunk_done.connect(on_chunk_done)
 	chunkMaker.noise.frequency = 0.01
 	chunkMaker.noise.noise_type = FastNoiseLite.TYPE_PERLIN
-
 func _on_tick_timer_timeout() -> void:
 	print("tick")
 	var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),floori(player.position.y / float(chunkSize.y)),floori(player.position.z /float(chunkSize.z)))
@@ -41,12 +40,12 @@ func _on_tick_timer_timeout() -> void:
 					if world.has(combinedChunkPosition):
 						if not chunkVisuals.has(combinedChunkPosition):
 							var data = world[combinedChunkPosition]
-							chunk = chunkMaker.make_chunk(data,combinedChunkPosition)
+							chunk = chunkMaker.make_chunk_visual(data,combinedChunkPosition)
 							chunkVisuals.get_or_add(combinedChunkPosition,chunk)
 					elif combinedChunkPosition.x >= -worldSize.x && combinedChunkPosition.x <= worldSize.x && combinedChunkPosition.z >= -worldSize.z && combinedChunkPosition.z <= worldSize.z:
 						chunkMaker.make_chunk_data(world, combinedChunkPosition)
 						var data = world[combinedChunkPosition]
-						chunk = chunkMaker.make_chunk(data,combinedChunkPosition)
+						chunk = chunkMaker.make_chunk_visual(data,combinedChunkPosition)
 						
 						chunkVisuals.get_or_add(combinedChunkPosition,chunk)
 		var chunkRemove:Array[Vector3i]
