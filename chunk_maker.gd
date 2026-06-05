@@ -10,20 +10,7 @@ class_name ChunkMaker
 @export var noise:FastNoiseLite = FastNoiseLite.new()
 
 signal chunk_done
-## gets index of where data will be, the chunk
-func get_chunk_data_index(x:int,y:int,z:int) -> int:
-	return x + (y * World.chunkSize.x ) + (z * World.chunkSize.x * World.chunkSize.y)
-## sets where a block and it's data will be if calculated
-func set_chunk_data_index(data:Array[int],x:int,y:int,z:int,type:int) -> void:
-	data[ x + (y * World.chunkSize.x ) + (z * World.chunkSize.x * World.chunkSize.y)] =type
-## get block vector3i from index
-func get_chunk_block_data_position(index:int) -> Vector3i:
-	var bx = index % World.chunkSize.x
-	@warning_ignore("integer_division")
-	var by = (index / World.chunkSize.x ) % World.chunkSize.y
-	@warning_ignore("integer_division")
-	var bz = index / (World.chunkSize.x * World.chunkSize.y)
-	return Vector3i(bx,by,bz)
+
 ## makes chunk data out of ints, many ints into a 1d array
 func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 	var data:Array[int]
@@ -63,7 +50,7 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 ## makes a chunk from a position, usually based off chunksize
 ## returns node that contains chunk so you can delete it once it goes out of scope
 ## this is the visual of the chunk
-func make_chunk_visual(chunkData:Array[int],pos:Vector3i) -> Node3D:
+func make_chunk_visual(world:Dictionary, chunkData:Array[int],pos:Vector3i) -> Node3D:
 	## node that contains the data for the chunk
 	var chunk:Node3D = Node3D.new()
 	## the mesh instance, what allows you to see the chunks
@@ -76,7 +63,7 @@ func make_chunk_visual(chunkData:Array[int],pos:Vector3i) -> Node3D:
 	for i in range(chunkData.size()):
 		if chunkData[i]:
 			var blockPosition = get_chunk_block_data_position(i)
-			make_block(chunkData,st,blockPosition)
+			make_block(world,pos,chunkData,st,blockPosition)
 		elif chunkData[i] == 0:
 			pass
 	st.generate_normals()
@@ -95,30 +82,44 @@ func make_chunk_visual(chunkData:Array[int],pos:Vector3i) -> Node3D:
 	
 
 ## makes a block
-func make_block(chunkData:Array[int],st:SurfaceTool, pos:Vector3i) -> void:
-	var directionsSurrounding:Array[Vector3i] = [Vector3i.RIGHT,Vector3i.UP,Vector3i.DOWN,Vector3i.FORWARD,Vector3i.LEFT,Vector3i.BACK]
-	for i:Vector3i in directionsSurrounding:
-		## prevent out of bounds
-		var blockData:int = chunkData[get_chunk_data_index(pos.x,pos.y,pos.z)]
-		if i.x + pos.x < 0 || i.x + pos.x > World.chunkSize.x - 1:
-			make_face(st,pos,convert_vector3_to_face(i),GlobalData.blockDatabase[blockData].get("color",Color.ALICE_BLUE))
-			continue
-		if i.y + pos.y < 0 || i.y + pos.y > World.chunkSize.y - 1:
-			make_face(st,pos,convert_vector3_to_face(i),GlobalData.blockDatabase[blockData].get("color",Color.ALICE_BLUE))
-			continue
-		if i.z + pos.z < 0 || i.z + pos.z > World.chunkSize.z - 1:
-			make_face(st,pos,convert_vector3_to_face(i),GlobalData.blockDatabase[blockData].get("color",Color.ALICE_BLUE))
-			continue
-		@warning_ignore("narrowing_conversion")
-		var neighborBlockData = chunkData[get_chunk_data_index(i.x + pos.x, i.y  + pos.y, i.z  + pos.z)]
+func make_block(world:Dictionary,chunkPos:Vector3i, chunkData:Array[int],st:SurfaceTool, pos:Vector3i) -> void:
+	var blockData:int = chunkData[get_chunk_data_index(pos.x,pos.y,pos.z)]
+	if blockData == 0:
+		return
 		
-		if neighborBlockData == 0:
-			make_face(st,pos,convert_vector3_to_face(i),GlobalData.blockDatabase[blockData].get("color",Color.ALICE_BLUE))
-			#print("made block touch air at " + str(pos) + " " + str(convert_vector3_to_face(i)))
-		else:
-			#make_face(st,pos,convert_vector3_to_face(i),GlobalData.blockDatabase[neighborBlockData].get("color",Color.ALICE_BLUE))
-			pass
+	var directionsSurrounding:Array[Vector3i] = [Vector3i.RIGHT,Vector3i.UP,Vector3i.DOWN,Vector3i.FORWARD,Vector3i.LEFT,Vector3i.BACK]
+	
+	for i in directionsSurrounding:
+		var targetPos:Vector3i = pos + i
+		var targetChunkPos:Vector3i = chunkPos
 
+
+		if targetPos.y < 0 || targetPos.y > World.chunkSize.y - 1:
+			make_face(st,pos,convert_vector3_to_face(i),GlobalData.blockDatabase[blockData]["color"])
+			continue
+		if targetPos.x < 0:
+			targetChunkPos.x += -1
+			targetPos.x = World.chunkSize.x - 1
+		elif targetPos.x > World.chunkSize.x - 1:
+			targetChunkPos.x += 1
+			targetPos.x = 0
+		
+		elif targetPos.z < 0:
+			targetChunkPos.z += -1
+			targetPos.z = World.chunkSize.z - 1
+		elif targetPos.z > World.chunkSize.z - 1:
+			targetChunkPos.z += 1
+			targetPos.z = 0
+		
+		var neighborBlock:int = 0
+		if targetChunkPos == chunkPos:
+			neighborBlock = chunkData[get_chunk_data_index(targetPos.x,targetPos.y, targetPos.z)]
+		elif world.has(targetChunkPos):
+			var neighborChunkData:Array[int] = world[targetChunkPos]
+			neighborBlock = neighborChunkData[get_chunk_data_index(targetPos.x,targetPos.y, targetPos.z)]
+
+		if neighborBlock == 0:
+			make_face(st,pos,convert_vector3_to_face(i),GlobalData.blockDatabase[blockData]["color"])
 func convert_vector3_to_face(direction:Vector3i) -> int:
 	match direction:
 		Vector3i.RIGHT:
@@ -190,3 +191,18 @@ func make_face(st:SurfaceTool,pos:Vector3, face:int, color:Color) -> void:
 			st.add_vertex(pos + Vector3(1, 0, 0))
 			st.add_vertex(pos + Vector3(1, 1, 0))
 			st.add_vertex(pos + Vector3(0, 0, 0))
+
+## gets index of where data will be, the chunk
+func get_chunk_data_index(x:int,y:int,z:int) -> int:
+	return x + (y * World.chunkSize.x ) + (z * World.chunkSize.x * World.chunkSize.y)
+## sets where a block and it's data will be if calculated
+func set_chunk_data_index(data:Array[int],x:int,y:int,z:int,type:int) -> void:
+	data[ x + (y * World.chunkSize.x ) + (z * World.chunkSize.x * World.chunkSize.y)] =type
+## get block vector3i from index
+func get_chunk_block_data_position(index:int) -> Vector3i:
+	var bx = index % World.chunkSize.x
+	@warning_ignore("integer_division")
+	var by = (index / World.chunkSize.x ) % World.chunkSize.y
+	@warning_ignore("integer_division")
+	var bz = index / (World.chunkSize.x * World.chunkSize.y)
+	return Vector3i(bx,by,bz)

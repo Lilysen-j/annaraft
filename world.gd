@@ -4,6 +4,7 @@ class_name World
 @export var chunkMaker:ChunkMaker
 @export var player:Player
 @export var renderDistance:int = 2
+# of 16: 1, 8, 1
 static var chunkSize:Vector3i = Vector3i(16,128,16)
 @export var tickTimer:Timer
 const worldSize:Vector3i = Vector3i(16,0,16)
@@ -40,12 +41,12 @@ func _on_tick_timer_timeout() -> void:
 					if world.has(combinedChunkPosition):
 						if not chunkVisuals.has(combinedChunkPosition):
 							var data = world[combinedChunkPosition]
-							chunk = chunkMaker.make_chunk_visual(data,combinedChunkPosition)
+							chunk = chunkMaker.make_chunk_visual(world,data,combinedChunkPosition)
 							chunkVisuals.get_or_add(combinedChunkPosition,chunk)
 					elif combinedChunkPosition.x >= -worldSize.x && combinedChunkPosition.x <= worldSize.x && combinedChunkPosition.z >= -worldSize.z && combinedChunkPosition.z <= worldSize.z:
 						chunkMaker.make_chunk_data(world, combinedChunkPosition)
 						var data = world[combinedChunkPosition]
-						chunk = chunkMaker.make_chunk_visual(data,combinedChunkPosition)
+						chunk = chunkMaker.make_chunk_visual(world,data,combinedChunkPosition)
 						
 						chunkVisuals.get_or_add(combinedChunkPosition,chunk)
 		var chunkRemove:Array[Vector3i]
