@@ -34,13 +34,13 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 				#noise
 			for y in range(World.chunkSize.y):
 				var gY = y + (chunkPos.y * World.chunkSize.y)
-				if gY >= height + 120 && gY <= height + 135:
+				if gY >= height + 120 && gY <= height + 125:
 					set_chunk_data_index(data,x,y,z,[4,0].pick_random())
 				elif gY <= height &&  gY >= height - 6:
-					set_chunk_data_index(data,x,y,z,[3,3,3,3,5,5,5,6,6,7].pick_random())
-				elif gY <= height - 7 &&  gY >= height - 60:
+					set_chunk_data_index(data,x,y,z,[3,5,6,7].pick_random())
+				elif gY <= height - 7 &&  gY >= height - 30:
 					set_chunk_data_index(data,x,y,z,8)
-				elif gY <= height - 60 && gY >= height - 30:
+				elif gY <= height - 30 && gY >= height - 60:
 					set_chunk_data_index(data,x,y,z,2)
 				else:
 					set_chunk_data_index(data,x,y,z,0)
