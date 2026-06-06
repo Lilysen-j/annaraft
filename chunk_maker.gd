@@ -72,6 +72,7 @@ func make_chunk_visual(world:Dictionary, chunkData:Array[int],pos:Vector3i) -> N
 	var collisionShape:CollisionShape3D = CollisionShape3D.new()
 	meshInstance.position = Vector3.ZERO
 	meshInstance.mesh = mesh
+	meshInstance.extra_cull_margin = 10.0
 	collisionShape.shape = mesh.create_trimesh_shape()
 	staticBody.add_child(collisionShape)
 	container.add_child(chunk)
