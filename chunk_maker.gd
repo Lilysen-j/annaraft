@@ -34,13 +34,13 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 				#noise
 			for y in range(World.chunkSize.y):
 				var gY = y + (chunkPos.y * World.chunkSize.y)
-				if gY >= height + 120 && gY <= height + 135:
+				if gY >= height + 120 && gY <= height + 125:
 					set_chunk_data_index(data,x,y,z,[4,0].pick_random())
 				elif gY <= height &&  gY >= height - 6:
-					set_chunk_data_index(data,x,y,z,[3,3,3,3,5,5,5,6,6,7].pick_random())
-				elif gY <= height - 7 &&  gY >= height - 60:
+					set_chunk_data_index(data,x,y,z,[3,5,6,7].pick_random())
+				elif gY <= height - 7 &&  gY >= height - 30:
 					set_chunk_data_index(data,x,y,z,8)
-				elif gY <= height - 60 && gY >= height - 30:
+				elif gY <= height - 30 && gY >= height - 60:
 					set_chunk_data_index(data,x,y,z,2)
 				else:
 					set_chunk_data_index(data,x,y,z,0)
@@ -81,45 +81,35 @@ func make_chunk_visual(world:Dictionary, chunkData:Array[int],pos:Vector3i) -> N
 	return chunk
 	
 
-## makes a block
-func make_block(world:Dictionary,chunkPos:Vector3i, chunkData:Array[int],st:SurfaceTool, pos:Vector3i) -> void:
-	var blockData:int = chunkData[get_chunk_data_index(pos.x,pos.y,pos.z)]
-	if blockData == 0:
-		return
-		
-	var directionsSurrounding:Array[Vector3i] = [Vector3i.RIGHT,Vector3i.UP,Vector3i.DOWN,Vector3i.FORWARD,Vector3i.LEFT,Vector3i.BACK]
+func make_block(world:Dictionary, chunkPos:Vector3i, chunkData:Array[int], st:SurfaceTool, pos:Vector3i) -> void:
+	var blockData:int = chunkData[get_chunk_data_index(pos.x, pos.y, pos.z)]
+	if blockData == 0: return
+
+	# Check the 6 neighbors directly. 
+	# If the target is air, we render the face in that direction.
 	
-	for i in directionsSurrounding:
-		var targetPos:Vector3i = pos + i
-		var targetChunkPos:Vector3i = chunkPos
+	# Helper to check if a position is air
+	var _is_air = func(p: Vector3i, cp: Vector3i):
+		# If p is out of bounds, check the neighbor chunk
+		if p.x < 0 or p.x >= World.chunkSize.x or p.y < 0 or p.y >= World.chunkSize.y or p.z < 0 or p.z >= World.chunkSize.z:
+			var nChunk = cp + Vector3i(sign(p.x - (World.chunkSize.x/2.0)), sign(p.y - (World.chunkSize.y/2.0)), sign(p.z - (World.chunkSize.z/2.0)))
+			# If we don't have the neighbor chunk data, we render the face to seal the edge
+			if not world.has(nChunk): return true
+			var nData = world[nChunk]
+			# Adjust local pos for the neighbor chunk
+			var localP = Vector3i(posi(p.x, World.chunkSize.x), posi(p.y, World.chunkSize.y), posi(p.z, World.chunkSize.z))
+			return nData[get_chunk_data_index(localP.x, localP.y, localP.z)] == 0
+		return chunkData[get_chunk_data_index(p.x, p.y, p.z)] == 0
 
+	# Directions: 0:Top, 1:Bottom, 2:Right, 3:Left, 4:Back, 5:Front
+	var neighbors = [pos+Vector3i.UP, pos+Vector3i.DOWN, pos+Vector3i.RIGHT, pos+Vector3i.LEFT, pos+Vector3i.BACK, pos+Vector3i.FORWARD]
+	for i in range(6):
+		if _is_air.call(neighbors[i], chunkPos):
+			make_face(st, pos, i, GlobalData.blockDatabase[blockData]["color"])
 
-		if targetPos.y < 0 || targetPos.y > World.chunkSize.y - 1:
-			make_face(st,pos,convert_vector3_to_face(i),GlobalData.blockDatabase[blockData]["color"])
-			continue
-		if targetPos.x < 0:
-			targetChunkPos.x += -1
-			targetPos.x = World.chunkSize.x - 1
-		elif targetPos.x > World.chunkSize.x - 1:
-			targetChunkPos.x += 1
-			targetPos.x = 0
-		
-		elif targetPos.z < 0:
-			targetChunkPos.z += -1
-			targetPos.z = World.chunkSize.z - 1
-		elif targetPos.z > World.chunkSize.z - 1:
-			targetChunkPos.z += 1
-			targetPos.z = 0
-		
-		var neighborBlock:int = 0
-		if targetChunkPos == chunkPos:
-			neighborBlock = chunkData[get_chunk_data_index(targetPos.x,targetPos.y, targetPos.z)]
-		elif world.has(targetChunkPos):
-			var neighborChunkData:Array[int] = world[targetChunkPos]
-			neighborBlock = neighborChunkData[get_chunk_data_index(targetPos.x,targetPos.y, targetPos.z)]
-
-		if neighborBlock == 0:
-			make_face(st,pos,convert_vector3_to_face(i),GlobalData.blockDatabase[blockData]["color"])
+# Simple helper for wrapping coordinates
+func posi(val: int, size: int) -> int:
+	return (val % size + size) % size
 func convert_vector3_to_face(direction:Vector3i) -> int:
 	match direction:
 		Vector3i.RIGHT:
