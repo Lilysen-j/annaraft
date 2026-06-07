@@ -5,9 +5,33 @@
 [ext_resource type="Environment" uid="uid://c5kobhahqyl3p" path="res://world.tres" id="3_i3pqv"]
 [ext_resource type="PackedScene" uid="uid://che1newfss1qv" path="res://gui.tscn" id="4_hqtel"]
 [ext_resource type="PackedScene" uid="uid://ew672wj77r5x" path="res://pausemenu.tscn" id="5_sweqy"]
+[ext_resource type="Texture2D" uid="uid://cf6yqvv3dvse" path="res://images/crosshair.png" id="6_2hs0m"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_i3pqv"]
 size = Vector3(1, 1, 0.2866211)
+
+[sub_resource type="Shader" id="Shader_1jxqw"]
+code = "shader_type canvas_item;
+uniform sampler2D tetre : hint_screen_texture;
+void vertex() {
+	// Called for every vertex the material is visible on.
+}
+
+void fragment() {
+	vec4 crosshair_background = texture(tetre,SCREEN_UV);
+	vec4 crosshair_texture = texture(TEXTURE,UV);
+	COLOR.rgb = 1.0 - crosshair_background.rgb;
+	COLOR.a = crosshair_texture.a;
+}
+
+//void light() {
+//	// Called for every pixel for every light affecting the CanvasItem.
+//	// Uncomment to replace the default light processing function with this one.
+//}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dw050"]
+shader = SubResource("Shader_1jxqw")
 
 [node name="CharacterBody3D" type="CharacterBody3D" unique_id=754067624 node_paths=PackedStringArray("camera", "sfxPlayer", "raycast")]
 script = ExtResource("1_onrkg")
@@ -27,7 +51,7 @@ environment = ExtResource("3_i3pqv")
 current = true
 
 [node name="RayCast3D" type="RayCast3D" parent="Camera3D" unique_id=1791196618]
-target_position = Vector3(0, -5, 0)
+target_position = Vector3(0, 0, -5)
 
 [node name="Mobile" parent="." unique_id=507351209 instance=ExtResource("4_hqtel")]
 visible = false
@@ -36,3 +60,11 @@ visible = false
 
 [node name="Pause" parent="." unique_id=1808624968 instance=ExtResource("5_sweqy")]
 visible = false
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=436804057]
+follow_viewport_enabled = true
+
+[node name="Sprite2D" type="Sprite2D" parent="CanvasLayer" unique_id=140139494]
+material = SubResource("ShaderMaterial_dw050")
+position = Vector2(587.75, 341.75)
+texture = ExtResource("6_2hs0m")

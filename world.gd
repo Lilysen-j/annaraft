@@ -70,11 +70,11 @@ func on_chunk_done() -> void:
 # THIS WAS AI GENERATED FUNCTION, USE AT WILL
 func update_chunk_visual(chunk_position: Vector3i):
 	if chunkVisuals.has(chunk_position):
+		chunkContainer.remove_child(chunkVisuals[chunk_position])
 		chunkVisuals[chunk_position].queue_free()
 		chunkVisuals.erase(chunk_position)
 	var data = world[chunk_position]
 	var new_visual = chunkMaker.make_chunk_visual(world, data, chunk_position)
-	chunkContainer.add_child(new_visual)
 	chunkVisuals[chunk_position] = new_visual
 func on_block_placed(cords:Vector3i,id:int) -> void:
 	var chunkPosition:Vector3i = Vector3i(floori(cords.x / float(chunkSize.x)),floori(cords.y / float(chunkSize.y)),floori(cords.z /float(chunkSize.z)))
@@ -87,5 +87,5 @@ func on_block_broken(cords:Vector3i) -> void:
 	var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)
 	world[chunkPosition][index] = 0
 	update_chunk_visual(chunkPosition)
-	print("at: " + str(chunkPosition) +  "block:" + str(0) +  "placed at:" + str(index))
+	print("at: " + str(chunkPosition) +  "block:" + str(0) +  "broken at:" + str(index))
 	

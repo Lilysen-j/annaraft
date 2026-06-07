@@ -86,20 +86,28 @@ func make_block(world:Dictionary, chunkPos:Vector3i, chunkData:Array[int], st:Su
 	var blockData:int = chunkData[get_chunk_data_index(pos.x, pos.y, pos.z)]
 	if blockData == 0: return
 
-	# Check the 6 neighbors directly. 
-	# If the target is air, we render the face in that direction.
-	
 	# Helper to check if a position is air
 	var _is_air = func(p: Vector3i, cp: Vector3i):
-		# If p is out of bounds, check the neighbor chunk
-		if p.x < 0 or p.x >= World.chunkSize.x or p.y < 0 or p.y >= World.chunkSize.y or p.z < 0 or p.z >= World.chunkSize.z:
-			var nChunk = cp + Vector3i(sign(p.x - (World.chunkSize.x/2.0)), sign(p.y - (World.chunkSize.y/2.0)), sign(p.z - (World.chunkSize.z/2.0)))
-			# If we don't have the neighbor chunk data, we render the face to seal the edge
+		# 1. Check if the neighbor coordinate is OUT of the current chunk bounds
+		if p.x < 0 or p.x >= World.chunkSize.x or \
+		   p.y < 0 or p.y >= World.chunkSize.y or \
+		   p.z < 0 or p.z >= World.chunkSize.z:
+			
+			# Calculate which neighbor chunk this block belongs to
+			var nChunk = cp + Vector3i(
+				-1 if p.x < 0 else (1 if p.x >= World.chunkSize.x else 0),
+				-1 if p.y < 0 else (1 if p.y >= World.chunkSize.y else 0),
+				-1 if p.z < 0 else (1 if p.z >= World.chunkSize.z else 0)
+			)
+			
 			if not world.has(nChunk): return true
+			
 			var nData = world[nChunk]
-			# Adjust local pos for the neighbor chunk
+			# Wrap coordinates for the neighbor chunk
 			var localP = Vector3i(posi(p.x, World.chunkSize.x), posi(p.y, World.chunkSize.y), posi(p.z, World.chunkSize.z))
 			return nData[get_chunk_data_index(localP.x, localP.y, localP.z)] == 0
+		
+		# 2. If it is INSIDE, just check the current chunk data
 		return chunkData[get_chunk_data_index(p.x, p.y, p.z)] == 0
 
 	# Directions: 0:Top, 1:Bottom, 2:Right, 3:Left, 4:Back, 5:Front
@@ -107,6 +115,7 @@ func make_block(world:Dictionary, chunkPos:Vector3i, chunkData:Array[int], st:Su
 	for i in range(6):
 		if _is_air.call(neighbors[i], chunkPos):
 			make_face(st, pos, i, GlobalData.blockDatabase[blockData]["color"])
+
 
 # Simple helper for wrapping coordinates
 func posi(val: int, size: int) -> int:
@@ -185,7 +194,10 @@ func make_face(st:SurfaceTool,pos:Vector3, face:int, color:Color) -> void:
 
 ## gets index of where data will be, the chunk
 func get_chunk_data_index(x:int,y:int,z:int) -> int:
-	return x + (y * World.chunkSize.x ) + (z * World.chunkSize.x * World.chunkSize.y)
+	var lx = posmod(x,World.chunkSize.x)
+	var ly = posmod(y,World.chunkSize.y)
+	var lz = posmod(z,World.chunkSize.z)
+	return lx + (ly * World.chunkSize.x ) + (lz * World.chunkSize.x * World.chunkSize.y)
 ## sets where a block and it's data will be if calculated
 func set_chunk_data_index(data:Array[int],x:int,y:int,z:int,type:int) -> void:
 	data[ x + (y * World.chunkSize.x ) + (z * World.chunkSize.x * World.chunkSize.y)] =type

@@ -13,10 +13,11 @@ config_version=5
 config/name="ANNARAFT"
 config/description="hay minecraf but girloe
 "
+config/version="pale_green"
 config/tags=PackedStringArray("game", "public")
 run/main_scene="uid://dln4ttu45i23a"
 config/features=PackedStringArray("4.6", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="uid://bkcv8m0kdqb7y"
 
 [autoload]
 

@@ -11,7 +11,16 @@ class_name Player
 
 signal block_broken(pos:Vector3i)
 signal block_placed(pos:Vector3i,id:int)
+
+@export_category("hotbar")
+@export var hotborSize:int = 10
+@export var hotbar:Array[int]
+@export var hotbarStart:int = 0
+var currentlySelectedHotbar
 func _ready() -> void:
+	hotbar.resize(10)
+	hotbar.fill(1)
+	currentlySelectedHotbar = hotbar[hotbarStart]
 	GlobalUI.closed_inventory.connect(is_menu_or_inventory_closed)
 	GlobalUI.closed_menu.connect(is_menu_or_inventory_closed)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -32,8 +41,8 @@ func _process(delta: float) -> void:
 			velocity.y = JUMP
 			play_sound(load("res://sfx/Mutant1.wav"),true)
 	else:
-		velocity.x = move_toward(velocity.x,0,delta * SPEED)
-		velocity.z = move_toward(velocity.z,0,delta * SPEED)
+		velocity.x = move_toward(velocity.x,0,delta * SPEED * 10)
+		velocity.z = move_toward(velocity.z,0,delta * SPEED * 10)
 	move_and_slide()
 
 func _input(event: InputEvent) -> void:
@@ -49,9 +58,14 @@ func _input(event: InputEvent) -> void:
 	
 	if event.is_action_pressed("move_break"):
 		if raycast.is_colliding():
-			block_broken.emit(raycast.get_collision_point() - (raycast.get_collision_normal() * 0.10))
+			play_sound(load("res://sfx/break.wav"))
+			var raycastGot:Vector3 = raycast.get_collision_point() - (raycast.get_collision_normal() * 0.1)
+			block_broken.emit(Vector3i(floori(raycastGot.x),floori(raycastGot.y), floori(raycastGot.z)))
 	if event.is_action_pressed("move_interact"):
-		block_placed.emit(raycast.get_collision_point() + (raycast.get_collision_normal() * 0.10),0)
+		play_sound(load("res://sfx/place.wav"))
+		if currentlySelectedHotbar != 0:
+			var raycastGot = raycast.get_collision_point() + (raycast.get_collision_normal() * 0.1)
+			block_placed.emit(Vector3i(floori(raycastGot.x),floori(raycastGot.y), floori(raycastGot.z)), hotbar[currentlySelectedHotbar])
 	if event is InputEventMouseMotion:
 			rotation.y -= event.relative.x / sensitivity
 			camera.rotation.x -= event.relative.y / sensitivity
