@@ -14,6 +14,7 @@ var chunkVisuals:Dictionary[Vector3i,Node3D]
 var previousChunkPosition = Vector3i.MAX
 @export var worldSeed:String = "ANNARAFT"
 @export var useLocalTime:bool= true
+@onready var chunkContainer:Node3D = chunkMaker.container
 func _ready():
 	player.motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
 	player.block_broken.connect(on_block_broken)
@@ -62,14 +63,29 @@ func _on_tick_timer_timeout() -> void:
 				chunkVisuals.erase(i)
 				#world.erase(i)
 
+
 func on_chunk_done() -> void:
 	player.motion_mode = CharacterBody3D.MOTION_MODE_GROUNDED
 	
-	
+# THIS WAS AI GENERATED FUNCTION, USE AT WILL
+func update_chunk_visual(chunk_position: Vector3i):
+	if chunkVisuals.has(chunk_position):
+		chunkVisuals[chunk_position].queue_free()
+		chunkVisuals.erase(chunk_position)
+	var data = world[chunk_position]
+	var new_visual = chunkMaker.make_chunk_visual(world, data, chunk_position)
+	chunkContainer.add_child(new_visual)
+	chunkVisuals[chunk_position] = new_visual
 func on_block_placed(cords:Vector3i,id:int) -> void:
 	var chunkPosition:Vector3i = Vector3i(floori(cords.x / float(chunkSize.x)),floori(cords.y / float(chunkSize.y)),floori(cords.z /float(chunkSize.z)))
 	var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)
 	world[chunkPosition][index] = id
-	
+	update_chunk_visual(chunkPosition)
+	print("at: " + str(chunkPosition) +  "block:" + str(id) +  "placed at:" + str(index))
 func on_block_broken(cords:Vector3i) -> void:
-	print(cords)
+	var chunkPosition:Vector3i = Vector3i(floori(cords.x / float(chunkSize.x)),floori(cords.y / float(chunkSize.y)),floori(cords.z /float(chunkSize.z)))
+	var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)
+	world[chunkPosition][index] = 0
+	update_chunk_visual(chunkPosition)
+	print("at: " + str(chunkPosition) +  "block:" + str(0) +  "placed at:" + str(index))
+	

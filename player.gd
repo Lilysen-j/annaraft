@@ -49,10 +49,8 @@ func _input(event: InputEvent) -> void:
 	
 	if event.is_action_pressed("move_break"):
 		if raycast.is_colliding():
-			print("break " + str(raycast.get_collision_point() - (raycast.get_collision_normal() * 0.10)))
 			block_broken.emit(raycast.get_collision_point() - (raycast.get_collision_normal() * 0.10))
 	if event.is_action_pressed("move_interact"):
-		print("place " +str(raycast.get_collision_point() + (raycast.get_collision_normal() * 0.10)))
 		block_placed.emit(raycast.get_collision_point() + (raycast.get_collision_normal() * 0.10),0)
 	if event is InputEventMouseMotion:
 			rotation.y -= event.relative.x / sensitivity
