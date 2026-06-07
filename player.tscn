@@ -13,7 +13,7 @@ size = Vector3(1, 1, 0.2866211)
 script = ExtResource("1_onrkg")
 camera = NodePath("Camera3D")
 sfxPlayer = NodePath("AudioStreamPlayer2D")
-raycast = NodePath("RayCast3D")
+raycast = NodePath("Camera3D/RayCast3D")
 
 [node name="Sprite3D" type="Sprite3D" parent="." unique_id=1120107235]
 texture = ExtResource("2_i3pqv")
@@ -23,11 +23,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.017822266)
 shape = SubResource("BoxShape3D_i3pqv")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1334655673]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1398126, 2.7802572)
 environment = ExtResource("3_i3pqv")
 current = true
 
-[node name="RayCast3D" type="RayCast3D" parent="." unique_id=1791196618]
+[node name="RayCast3D" type="RayCast3D" parent="Camera3D" unique_id=1791196618]
 target_position = Vector3(0, -5, 0)
 
 [node name="Mobile" parent="." unique_id=507351209 instance=ExtResource("4_hqtel")]

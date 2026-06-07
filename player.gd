@@ -8,6 +8,9 @@ class_name Player
 @export var SPEED:int = 5
 @export var JUMP:int = 5
 @export var raycast:RayCast3D
+
+signal block_broken(pos:Vector3i)
+signal block_placed(pos:Vector3i,id:int)
 func _ready() -> void:
 	GlobalUI.closed_inventory.connect(is_menu_or_inventory_closed)
 	GlobalUI.closed_menu.connect(is_menu_or_inventory_closed)
@@ -46,12 +49,11 @@ func _input(event: InputEvent) -> void:
 	
 	if event.is_action_pressed("move_break"):
 		if raycast.is_colliding():
-			print(raycast.get_collision_point())
-			print(raycast.get_collision_normal())
-		
+			print("break " + str(raycast.get_collision_point() - (raycast.get_collision_normal() * 0.10)))
+			block_broken.emit(raycast.get_collision_point() - (raycast.get_collision_normal() * 0.10))
 	if event.is_action_pressed("move_interact"):
-		print(raycast.get_collision_point())
-	
+		print("place " +str(raycast.get_collision_point() + (raycast.get_collision_normal() * 0.10)))
+		block_placed.emit(raycast.get_collision_point() + (raycast.get_collision_normal() * 0.10),0)
 	if event is InputEventMouseMotion:
 			rotation.y -= event.relative.x / sensitivity
 			camera.rotation.x -= event.relative.y / sensitivity

@@ -7,7 +7,7 @@ class_name World
 # of 16: 1, 8, 1
 static var chunkSize:Vector3i = Vector3i(16,128,16)
 @export var tickTimer:Timer
-const worldSize:Vector3i = Vector3i(16,0,16)
+const worldSize:Vector3i = Vector3i(8,0,8)
 ## this is a vector3i and a Array[int]
 var world:Dictionary[Vector3i,Array]
 var chunkVisuals:Dictionary[Vector3i,Node3D]
@@ -16,6 +16,8 @@ var previousChunkPosition = Vector3i.MAX
 @export var useLocalTime:bool= true
 func _ready():
 	player.motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+	player.block_broken.connect(on_block_broken)
+	player.block_placed.connect(on_block_placed)
 	print_rich("[wave][color=green]World gen start[color=green][wave]")
 	print(world.keys())
 
@@ -62,3 +64,12 @@ func _on_tick_timer_timeout() -> void:
 
 func on_chunk_done() -> void:
 	player.motion_mode = CharacterBody3D.MOTION_MODE_GROUNDED
+	
+	
+func on_block_placed(cords:Vector3i,id:int) -> void:
+	var chunkPosition:Vector3i = Vector3i(floori(cords.x / float(chunkSize.x)),floori(cords.y / float(chunkSize.y)),floori(cords.z /float(chunkSize.z)))
+	var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)
+	world[chunkPosition][index] = id
+	
+func on_block_broken(cords:Vector3i) -> void:
+	print(cords)
