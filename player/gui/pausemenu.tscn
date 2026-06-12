@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://ew672wj77r5x"]
 
-[ext_resource type="Script" uid="uid://bloyqc45ehp7v" path="res://pausemenu.gd" id="1_0mw5b"]
+[ext_resource type="Script" uid="uid://bloyqc45ehp7v" path="res://player/gui/pausemenu.gd" id="1_0mw5b"]
 
 [node name="PauseMenuCanvasLayer2" type="CanvasLayer" unique_id=1808624968 node_paths=PackedStringArray("blurRect")]
 process_mode = 3

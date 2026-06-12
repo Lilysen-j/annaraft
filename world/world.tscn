@@ -1,25 +1,33 @@
-extends Node3D
+[gd_scene format=3 uid="uid://brxuqc4kbbsxl"]
+
+[ext_resource type="PackedScene" uid="uid://dycxwu1n31c2o" path="res://player/player.tscn" id="1_h5o24"]
+[ext_resource type="Script" uid="uid://c0lfq1xqw4pei" path="res://world/sun.gd" id="2_mmdvd"]
+[ext_resource type="Script" uid="uid://dffh4gsxqs1o8" path="res://runningnumber.gd" id="3_fn3g3"]
+[ext_resource type="Script" uid="uid://6umfqt5op2q8" path="res://world/chunk_maker.gd" id="4_sc4t8"]
+
+[sub_resource type="GDScript" id="GDScript_aqk2v"]
+script/source = "extends Node3D
 ## the world, main class of game apart from menu
 class_name World
 @export var chunkMaker:ChunkMaker
 @export var player:Player
 @export var renderDistance:int = 2
 # of 16: 1, 8, 1
-static var chunkSize:Vector3i = Vector3i(16,128,16)
+static var chunkSize:Vector3i = Vector3i(16,64,16)
 @export var tickTimer:Timer
 const worldSize:Vector3i = Vector3i(8,0,8)
 ## this is a vector3i and a Array[int]
 var world:Dictionary[Vector3i,Array]
 var chunkVisuals:Dictionary[Vector3i,Node3D]
 var previousChunkPosition = Vector3i.MAX
-@export var worldSeed:String = "ANNARAFT"
+@export var worldSeed:String = \"ANNARAFT\"
 @export var useLocalTime:bool= true
 @onready var chunkContainer:Node3D = chunkMaker.container
 func _ready():
 	player.motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
 	player.block_broken.connect(on_block_broken)
 	player.block_placed.connect(on_block_placed)
-	print_rich("[wave][color=green]World gen start[color=green][wave]")
+	print_rich(\"[wave][color=green]World gen start[color=green][wave]\")
 	print(world.keys())
 
 	tickTimer.autostart = true
@@ -29,10 +37,10 @@ func _ready():
 	else:
 		chunkMaker.noise.seed = worldSeed.hash()
 	chunkMaker.chunk_done.connect(on_chunk_done)
-	chunkMaker.noise.frequency = 0.01
+	chunkMaker.noise.frequency = 0.05
 	chunkMaker.noise.noise_type = FastNoiseLite.TYPE_PERLIN
 func _on_tick_timer_timeout() -> void:
-	print("tick")
+	print(\"tick\")
 	var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),floori(player.position.y / float(chunkSize.y)),floori(player.position.z /float(chunkSize.z)))
 	if previousChunkPosition != playerChunkPosition:
 		previousChunkPosition = playerChunkPosition
@@ -58,7 +66,7 @@ func _on_tick_timer_timeout() -> void:
 				chunkRemove.append(i)
 		for i in chunkRemove:
 			if chunkVisuals.has(i):
-				print("removing chunk at "+ str(i))
+				print(\"removing chunk at \"+ str(i))
 				chunkVisuals[i].queue_free()
 				chunkVisuals.erase(i)
 				#world.erase(i)
@@ -81,11 +89,56 @@ func on_block_placed(cords:Vector3i,id:int) -> void:
 	var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)
 	world[chunkPosition][index] = id
 	update_chunk_visual(chunkPosition)
-	print("at: " + str(chunkPosition) +  "block:" + str(id) +  "placed at:" + str(index))
+	print(\"at: \" + str(chunkPosition) +  \"block:\" + str(id) +  \"placed at:\" + str(index))
 func on_block_broken(cords:Vector3i) -> void:
 	var chunkPosition:Vector3i = Vector3i(floori(cords.x / float(chunkSize.x)),floori(cords.y / float(chunkSize.y)),floori(cords.z /float(chunkSize.z)))
 	var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)
 	world[chunkPosition][index] = 0
 	update_chunk_visual(chunkPosition)
-	print("at: " + str(chunkPosition) +  "block:" + str(0) +  "broken at:" + str(index))
+	print(\"at: \" + str(chunkPosition) +  \"block:\" + str(0) +  \"broken at:\" + str(index))
 	
+"
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_036b0"]
+shading_mode = 2
+vertex_color_use_as_albedo = true
+proximity_fade_distance = 42.35
+distance_fade_min_distance = 300.0
+distance_fade_max_distance = 0.0
+stencil_flags = 2
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_036b0"]
+noise_type = 3
+
+[node name="World" type="Node3D" unique_id=700744177 node_paths=PackedStringArray("chunkMaker", "player", "tickTimer")]
+script = SubResource("GDScript_aqk2v")
+chunkMaker = NodePath("ChunkMaker")
+player = NodePath("CharacterBody3D")
+renderDistance = 4
+tickTimer = NodePath("TickTimer")
+
+[node name="CharacterBody3D" parent="." unique_id=754067624 instance=ExtResource("1_h5o24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 40, 0)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2104152498]
+transform = Transform3D(1, 0, 0, 0, -0.076632015, 0.99705946, 0, -0.99705946, -0.07663202, 0, 53.01483, 0)
+light_color = Color(1, 0.95185655, 0.922355, 1)
+shadow_enabled = true
+script = ExtResource("2_mmdvd")
+
+[node name="BuildCounter" type="Node" parent="." unique_id=1028498756]
+script = ExtResource("3_fn3g3")
+
+[node name="ChunkContainer" type="Node3D" parent="." unique_id=862610678]
+
+[node name="ChunkMaker" type="Node" parent="." unique_id=446707884 node_paths=PackedStringArray("container")]
+script = ExtResource("4_sc4t8")
+container = NodePath("../ChunkContainer")
+chunkMaterial = SubResource("StandardMaterial3D_036b0")
+noise = SubResource("FastNoiseLite_036b0")
+
+[node name="TickTimer" type="Timer" parent="." unique_id=1962548634]
+process_callback = 0
+
+[connection signal="timeout" from="TickTimer" to="." method="_on_tick_timer_timeout"]
+[connection signal="timeout" from="TickTimer" to="DirectionalLight3D" method="_on_tick_timer_timeout"]

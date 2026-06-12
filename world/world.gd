@@ -1,0 +1,96 @@
+extends Node3D
+## the world, main class of game apart from menu
+class_name World
+@export var chunkMaker:ChunkMaker
+@export var player:Player
+@export var renderDistance:int = 2
+# of 16: 1, 8, 1
+static var chunkSize:Vector3i = Vector3i(16,64,16)
+@export var tickTimer:Timer
+const worldSize:Vector3i = Vector3i(8,0,8)
+## this is a vector3i and a Array[int]
+var world:Dictionary[Vector3i,Array]
+var chunkVisuals:Dictionary[Vector3i,Node3D]
+var previousChunkPosition = Vector3i.MAX
+@export var worldSeed:String = "ANNARAFT"
+@export var useLocalTime:bool= true
+@onready var chunkContainer:Node3D = chunkMaker.container
+var itemsSpawnedArray:Array[ItemEntity] = []
+func _ready():
+	player.motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+	player.block_broken.connect(on_block_broken)
+	player.block_placed.connect(on_block_placed)
+	print_rich("[wave][color=green]World gen start[color=green][wave]")
+	print(world.keys())
+
+	tickTimer.autostart = true
+	tickTimer.start()
+	if useLocalTime == true:
+		chunkMaker.noise.seed  = worldSeed.hash() + Time.get_datetime_string_from_system(true,false).hash()
+	else:
+		chunkMaker.noise.seed = worldSeed.hash()
+	chunkMaker.chunk_done.connect(on_chunk_done)
+	chunkMaker.noise.frequency = 0.05
+	chunkMaker.noise.noise_type = FastNoiseLite.TYPE_PERLIN
+func _on_tick_timer_timeout() -> void:
+	print("tick")
+	var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),floori(player.position.y / float(chunkSize.y)),floori(player.position.z /float(chunkSize.z)))
+	if previousChunkPosition != playerChunkPosition:
+		previousChunkPosition = playerChunkPosition
+		print(playerChunkPosition)
+		for x in range(-renderDistance,renderDistance + 1):
+			for z in range(-renderDistance,renderDistance + 1):
+					var chunk:Node3D
+					var combinedChunkPosition = Vector3i(x,0,z) + playerChunkPosition
+					if world.has(combinedChunkPosition):
+						if not chunkVisuals.has(combinedChunkPosition):
+							var data = world[combinedChunkPosition]
+							chunk = chunkMaker.make_chunk_visual(world,data,combinedChunkPosition)
+							chunkVisuals.get_or_add(combinedChunkPosition,chunk)
+					elif combinedChunkPosition.x >= -worldSize.x && combinedChunkPosition.x <= worldSize.x && combinedChunkPosition.z >= -worldSize.z && combinedChunkPosition.z <= worldSize.z:
+						chunkMaker.make_chunk_data(world, combinedChunkPosition)
+						var data = world[combinedChunkPosition]
+						chunk = chunkMaker.make_chunk_visual(world,data,combinedChunkPosition)
+						
+						chunkVisuals.get_or_add(combinedChunkPosition,chunk)
+		var chunkRemove:Array[Vector3i]
+		for i in chunkVisuals.keys():
+			if abs(i.x - playerChunkPosition.x) > renderDistance ||  abs(i.z - playerChunkPosition.z) > renderDistance:
+				chunkRemove.append(i)
+		for i in chunkRemove:
+			if chunkVisuals.has(i):
+				print("removing chunk at "+ str(i))
+				chunkVisuals[i].queue_free()
+				chunkVisuals.erase(i)
+				#world.erase(i)
+
+
+func on_chunk_done() -> void:
+	player.motion_mode = CharacterBody3D.MOTION_MODE_GROUNDED
+	
+# THIS WAS AI GENERATED FUNCTION, USE AT WILL
+func update_chunk_visual(chunk_position: Vector3i):
+	if chunkVisuals.has(chunk_position):
+		chunkContainer.remove_child(chunkVisuals[chunk_position])
+		chunkVisuals[chunk_position].queue_free()
+		chunkVisuals.erase(chunk_position)
+	var data = world[chunk_position]
+	var new_visual = chunkMaker.make_chunk_visual(world, data, chunk_position)
+	chunkVisuals[chunk_position] = new_visual
+
+func on_block_placed(cords:Vector3i,id:int) -> void:
+	var chunkPosition:Vector3i = Vector3i(floori(cords.x / float(chunkSize.x)),floori(cords.y / float(chunkSize.y)),floori(cords.z /float(chunkSize.z)))
+	var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)
+	world[chunkPosition][index] = id
+	update_chunk_visual(chunkPosition)
+	print("at: " + str(chunkPosition) +  "block:" + str(id) +  "placed at:" + str(index))
+func on_block_broken(cords:Vector3i) -> void:
+	var chunkPosition:Vector3i = Vector3i(floori(cords.x / float(chunkSize.x)),floori(cords.y / float(chunkSize.y)),floori(cords.z /float(chunkSize.z)))
+	var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)
+	var itemEntity:ItemEntity = preload("res://item/item_entity.tscn").instantiate()
+	itemEntity.itemData = world[chunkPosition][index]
+	print("spawning itemEntity")
+	chunkVisuals[chunkPosition].add_child(itemEntity)
+	world[chunkPosition][index] = 0
+	update_chunk_visual(chunkPosition)
+	print("at: " + str(chunkPosition) +  "block:" + str(0) +  "broken at:" + str(index))

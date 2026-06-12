@@ -1,13 +1,12 @@
 [gd_scene format=3 uid="uid://dln4ttu45i23a"]
 
-[ext_resource type="Shader" uid="uid://bkrf4s6hvynyu" path="res://menu.gdshader" id="1_lti8b"]
-[ext_resource type="Script" uid="uid://2vbgim5grqnp" path="res://menu.gd" id="1_ouk20"]
+[ext_resource type="Script" uid="uid://2vbgim5grqnp" path="res://mainmenu/menu.gd" id="1_ouk20"]
+[ext_resource type="Texture2D" uid="uid://bpmr4gauhx2sa" path="res://images/singleplayer.png" id="3_l48gv"]
 [ext_resource type="AudioStream" uid="uid://dpkfg6agk1nyg" path="res://music/duck-al.ogg" id="3_mae5d"]
+[ext_resource type="Texture2D" uid="uid://cop747ucgg57p" path="res://images/leave.png" id="4_ecwwl"]
+[ext_resource type="Texture2D" uid="uid://cxebssxoqrgvr" path="res://images/options.png" id="5_kk3ma"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_lti8b"]
-shader = ExtResource("1_lti8b")
-
-[node name="Control" type="Control" unique_id=1312165739 node_paths=PackedStringArray("versionlabel", "musicPlayer", "sfxPlayer")]
+[node name="Control" type="Control" unique_id=1312165739 node_paths=PackedStringArray("versionlabel", "musicPlayer", "sfxPlayer", "payLink")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -18,6 +17,7 @@ script = ExtResource("1_ouk20")
 versionlabel = NodePath("VersionLabel")
 musicPlayer = NodePath("MusicAudioStreamPlayer")
 sfxPlayer = NodePath("SfxAudio")
+payLink = NodePath("CanvasGroup/GVIVE ME THE DOOLLAR")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1769678832]
 layout_mode = 0
@@ -31,36 +31,50 @@ color = Color(0, 0, 0, 1)
 position = Vector2(68, 21)
 
 [node name="CanvasGroup" type="CanvasGroup" parent="." unique_id=93821656]
-material = SubResource("ShaderMaterial_lti8b")
 
 [node name="Label" type="Label" parent="CanvasGroup" unique_id=2124928569]
-offset_left = -227.0
-offset_top = 54.0
-offset_right = -132.0
-offset_bottom = 77.0
-text = "ANNACRAFT"
+offset_left = -258.0
+offset_top = -138.00002
+offset_right = -173.0
+offset_bottom = -108.000015
+scale = Vector2(2.3622203, 2.3622203)
+text = "ANNARAFT"
 
 [node name="SINGLEPLAYER" type="Button" parent="CanvasGroup" unique_id=1432438576]
-offset_left = 6.0
-offset_top = -61.0
-offset_right = 128.0
-offset_bottom = -30.0
+offset_left = -6.0
+offset_top = -102.0
+offset_right = 116.0
+offset_bottom = -71.0
+scale = Vector2(2, 2)
 text = "SINGLEPLAYER"
+icon = ExtResource("3_l48gv")
 
 [node name="GOODBYE" type="Button" parent="CanvasGroup" unique_id=870775759]
-offset_left = 8.0
-offset_top = 149.0
-offset_right = 94.0
-offset_bottom = 180.0
+offset_left = -4.0
+offset_top = 108.0
+offset_right = 82.0
+offset_bottom = 139.0
+scale = Vector2(2.005773, 2.005773)
 text = "GOODBYE"
+icon = ExtResource("4_ecwwl")
 
 [node name="ASK OPTION" type="Button" parent="CanvasGroup" unique_id=1378758631]
-offset_left = 4.0
-offset_top = 57.0
-offset_right = 288.0
-offset_bottom = 88.0
+offset_left = -10.0
+offset_top = -2.0
+offset_right = 69.0
+offset_bottom = 29.0
+scale = Vector2(2.005773, 2.005773)
 disabled = true
-text = "DONT ASK ANNA TO CHANGE SOMETHING"
+text = "OPTIONS"
+icon = ExtResource("5_kk3ma")
+
+[node name="GVIVE ME THE DOOLLAR" type="LinkButton" parent="CanvasGroup" unique_id=1046889125]
+offset_left = 155.0
+offset_top = 239.0
+offset_right = 538.0
+offset_bottom = 279.0
+text = "get desktop version *AND NOT THE WEB VERSION"
+uri = "https://lyishere.itch.io/annaraft/purchase"
 
 [node name="MusicAudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1187932093]
 stream = ExtResource("3_mae5d")
@@ -70,13 +84,15 @@ autoplay = true
 
 [node name="VersionLabel" type="RichTextLabel" parent="." unique_id=2121810097]
 layout_mode = 0
-offset_left = -178.00002
-offset_top = -19.000004
-offset_right = -20.000015
-offset_bottom = 26.999996
+offset_left = -197.00003
+offset_top = 231.00003
+offset_right = 6.722275
+offset_bottom = 300.00003
 rotation = -0.018385649
 bbcode_enabled = true
-text = "[wave]PALE_GREEN PATCH 1 RUN 505 VERISIPN[/wave]"
+text = "[wave]PALE_GREEN VERSION 
+PATCH 1 
+RUN 505[/wave]"
 fit_content = true
 
 [connection signal="pressed" from="CanvasGroup/SINGLEPLAYER" to="." method="_on_singleplayer_pressed"]

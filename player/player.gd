@@ -12,15 +12,16 @@ class_name Player
 signal block_broken(pos:Vector3i)
 signal block_placed(pos:Vector3i,id:int)
 
-@export_category("hotbar")
-@export var hotborSize:int = 10
-@export var hotbar:Array[int]
-@export var hotbarStart:int = 0
-var currentlySelectedHotbar
+@export_category("inventory")
+@export var inventorySize:int = 20
+@export var inventory:Array[ItemStorage]
+@export var inventoryStart:int = 0
+var currentlySelected:ItemStorage
+signal added_item_to_inventory(itemStorage:ItemStorage)
 func _ready() -> void:
-	hotbar.resize(10)
-	hotbar.fill(1)
-	currentlySelectedHotbar = hotbar[hotbarStart]
+	inventory.resize(20)
+	inventory.fill(0)
+	currentlySelected = inventory[inventoryStart]
 	GlobalUI.closed_inventory.connect(is_menu_or_inventory_closed)
 	GlobalUI.closed_menu.connect(is_menu_or_inventory_closed)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -63,9 +64,9 @@ func _input(event: InputEvent) -> void:
 			block_broken.emit(Vector3i(floori(raycastGot.x),floori(raycastGot.y), floori(raycastGot.z)))
 	if event.is_action_pressed("move_interact"):
 		play_sound(load("res://sfx/place.wav"))
-		if currentlySelectedHotbar != 0:
+		if currentlySelected != null:
 			var raycastGot = raycast.get_collision_point() + (raycast.get_collision_normal() * 0.1)
-			block_placed.emit(Vector3i(floori(raycastGot.x),floori(raycastGot.y), floori(raycastGot.z)), hotbar[currentlySelectedHotbar])
+			block_placed.emit(Vector3i(floori(raycastGot.x),floori(raycastGot.y), floori(raycastGot.z)), inventory[currentlySelected].data)
 	if event is InputEventMouseMotion:
 			rotation.y -= event.relative.x / sensitivity
 			camera.rotation.x -= event.relative.y / sensitivity
@@ -79,3 +80,18 @@ func play_sound(sfx:AudioStream,pitchRandom:bool = false) -> void:
 	if pitchRandom == true:
 		sfxPlayer.pitch_scale = randf_range(0.8,2.0)
 	sfxPlayer.play()
+
+
+func _on_item_detector_area_body_entered(body: Node3D) -> void:
+	if body is ItemEntity:
+		var new_slot = ItemStorage.new()
+		new_slot = body.itemData
+		if !inventory.has(new_slot):
+			inventory.append(new_slot)
+		else:
+			var foundSlot = inventory[inventory.find(new_slot)]
+			foundSlot.amount += 1
+			foundSlot.amount = clamp(foundSlot.amount,0,foundSlot.data.stackSize)
+		print("added {0}", body.itemData.name)
+		body.queue_free()
+		added_item_to_inventory.emit(new_slot)
