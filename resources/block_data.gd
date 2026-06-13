@@ -1,5 +1,6 @@
 extends Resource
-## drops and entity of itemdata
+## drops entity of itemdata, is litterally a block
+class_name BlockData
 @export var drops:ItemData
 @export var blockTexture: Texture2D
 @export var dealsDamage:bool = false

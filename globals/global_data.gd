@@ -1,7 +1,6 @@
 extends Node
-@export var ina:int = 2
-## NOTE: expand to an actual resource later!! that would be better for you
-var blockDatabase:Dictionary[int,Dictionary] = {
+
+@export var blockDatabase:Dictionary[int,Dictionary] = {
 	0: {"name":"air", "collision":false, "visible":false},
 	1: {"name":"alice_blue", "collision":true, "color":Color.ALICE_BLUE, "texture":"none","visible":true},
 	2: {"name":"stone", "collision":true, "color":Color.DARK_GRAY, "texture":"none","visible":true},
@@ -12,3 +11,4 @@ var blockDatabase:Dictionary[int,Dictionary] = {
 	7: {"name":"greenless_grass", "collision":true, "color":Color.PALE_GREEN, "texture":"none","visible":true},
 	8: {"name":"red_clay", "collision":true, "color":Color.TOMATO, "texture":"none","visible":true},
 }
+@export var blockPalette:Array[BlockData] = []
