@@ -59,14 +59,27 @@ func _input(event: InputEvent) -> void:
 	
 	if event.is_action_pressed("move_break"):
 		if raycast.is_colliding():
-			play_sound(load("res://sfx/break.wav"))
-			var raycastGot:Vector3 = raycast.get_collision_point() - (raycast.get_collision_normal() * 0.1)
-			block_broken.emit(Vector3i(floori(raycastGot.x),floori(raycastGot.y), floori(raycastGot.z)))
+			var target = raycast.get_collider()
+			if target && target.has_method("take_damage"):
+				target.take_damage(currentlySelected.data.attack)
+				play_sound(load(["res://sfx/Hit1.wav","res://sfx/Hit.wav"].pick_random()))
+			else:
+				play_sound(load("res://sfx/break.wav"))
+				var raycastGot:Vector3 = raycast.get_collision_point() - (raycast.get_collision_normal() * 0.1)
+				block_broken.emit(Vector3i(floori(raycastGot.x),floori(raycastGot.y), floori(raycastGot.z)))
+				
 	if event.is_action_pressed("move_interact"):
-		play_sound(load("res://sfx/place.wav"))
+		if raycast.is_colliding():
+			var target = raycast.get_collider()
+			if target.has_method("interact"):
+				target.interact()
+				return
+
 		if currentlySelected != null:
+			play_sound(load("res://sfx/place.wav"))
 			var raycastGot = raycast.get_collision_point() + (raycast.get_collision_normal() * 0.1)
 			block_placed.emit(Vector3i(floori(raycastGot.x),floori(raycastGot.y), floori(raycastGot.z)), inventory[currentlySelected].data)
+			
 	if event is InputEventMouseMotion:
 			rotation.y -= event.relative.x / sensitivity
 			camera.rotation.x -= event.relative.y / sensitivity

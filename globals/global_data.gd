@@ -1,5 +1,5 @@
 extends Node
-
+@export var ina:int = 2
 ## NOTE: expand to an actual resource later!! that would be better for you
 var blockDatabase:Dictionary[int,Dictionary] = {
 	0: {"name":"air", "collision":false, "visible":false},
