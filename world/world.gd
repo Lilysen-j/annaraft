@@ -32,6 +32,7 @@ func _ready():
 	chunkMaker.chunk_done.connect(on_chunk_done)
 	chunkMaker.noise.frequency = 0.05
 	chunkMaker.noise.noise_type = FastNoiseLite.TYPE_PERLIN
+	
 func _on_tick_timer_timeout() -> void:
 	print("tick")
 	var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),floori(player.position.y / float(chunkSize.y)),floori(player.position.z /float(chunkSize.z)))
@@ -84,13 +85,19 @@ func on_block_placed(cords:Vector3i,id:int) -> void:
 	world[chunkPosition][index] = id
 	update_chunk_visual(chunkPosition)
 	print("at: " + str(chunkPosition) +  "block:" + str(id) +  "placed at:" + str(index))
+	
 func on_block_broken(cords:Vector3i) -> void:
 	var chunkPosition:Vector3i = Vector3i(floori(cords.x / float(chunkSize.x)),floori(cords.y / float(chunkSize.y)),floori(cords.z /float(chunkSize.z)))
 	var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)
-	var itemEntity:ItemEntity = preload("res://item/item_entity.tscn").instantiate()
-	itemEntity.itemData = world[chunkPosition][index]
-	print("spawning itemEntity")
-	chunkVisuals[chunkPosition].add_child(itemEntity)
+	
+	var droppedDataItem = GlobalData.blockPalette[world[chunkPosition][index]].drops
+	if droppedDataItem == null:
+		pass
+	else:
+		var itemEntity:ItemEntity = preload("res://item/item_entity.tscn").instantiate()
+		itemEntity.itemData = droppedDataItem
+		print("spawning itemEntity")
+		chunkVisuals[chunkPosition].add_child(itemEntity)
 	world[chunkPosition][index] = 0
 	update_chunk_visual(chunkPosition)
 	print("at: " + str(chunkPosition) +  "block:" + str(0) +  "broken at:" + str(index))

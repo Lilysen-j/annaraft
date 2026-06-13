@@ -7,4 +7,4 @@ class_name BlockData
 @export var bouncy:float = 0
 @export var friction:float = 0
 @export var collision:bool = true
-@export var visible:bool = false
+@export var visible:bool = true

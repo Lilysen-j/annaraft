@@ -1,26 +1,36 @@
 extends CharacterBody3D
 class_name Player
-
+## camera
 @export var camera:Camera3D
+## sensitivty of camera movement
 @export var sensitivity:int = 40
-
+## plays footset sounds, uses play_sound
 @export var sfxPlayer:AudioStreamPlayer2D
+## how fast the player moves
 @export var SPEED:int = 5
+## how far the player jumps
 @export var JUMP:int = 5
+## the break / place raycast
 @export var raycast:RayCast3D
 
 signal block_broken(pos:Vector3i)
 signal block_placed(pos:Vector3i,id:int)
-
+@export var mobileControlsPathCanvas:CanvasLayer
 @export_category("inventory")
+## the size of inventory in slots
 @export var inventorySize:int = 20
+## inventory, just a bunchh of ItemStorage that contains the data
 @export var inventory:Array[ItemStorage]
+## where you start in the inventory
 @export var inventoryStart:int = 0
 var currentlySelected:ItemStorage
 signal added_item_to_inventory(itemStorage:ItemStorage)
 func _ready() -> void:
+	if OS.get_name() == "Android" || OS.get_name() == "iOS":
+		mobileControlsPathCanvas.hide()
+	else:
+		mobileControlsPathCanvas.show()
 	inventory.resize(20)
-	inventory.fill(0)
 	currentlySelected = inventory[inventoryStart]
 	GlobalUI.closed_inventory.connect(is_menu_or_inventory_closed)
 	GlobalUI.closed_menu.connect(is_menu_or_inventory_closed)
@@ -55,7 +65,7 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("open_inventory"):
 		Input.mouse_mode = Input.MOUSE_MODE_CONFINED
 		play_sound(load("res://sfx/Blip4.wav"))
-		GlobalUI.showed_inventory.emit()
+		GlobalUI.showed_inventory.emit(inventory,inventorySize)
 	
 	if event.is_action_pressed("move_break"):
 		if raycast.is_colliding():

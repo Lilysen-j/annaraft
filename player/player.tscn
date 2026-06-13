@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://che1newfss1qv" path="res://player/gui/gui.tscn" id="4_hqtel"]
 [ext_resource type="PackedScene" uid="uid://ew672wj77r5x" path="res://player/gui/pausemenu.tscn" id="5_sweqy"]
 [ext_resource type="Texture2D" uid="uid://cf6yqvv3dvse" path="res://images/crosshair.png" id="6_2hs0m"]
+[ext_resource type="Script" uid="uid://bmrp1rwm2m8ya" path="res://player/gui/inventory_gui.gd" id="7_boad6"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_i3pqv"]
 size = Vector3(1, 1, 0.2866211)
@@ -36,11 +37,12 @@ shader = SubResource("Shader_1jxqw")
 [sub_resource type="SphereShape3D" id="SphereShape3D_g6k8r"]
 radius = 1.6095515
 
-[node name="CharacterBody3D" type="CharacterBody3D" unique_id=754067624 node_paths=PackedStringArray("camera", "sfxPlayer", "raycast")]
+[node name="CharacterBody3D" type="CharacterBody3D" unique_id=754067624 node_paths=PackedStringArray("camera", "sfxPlayer", "raycast", "mobileControlsPathCanvas")]
 script = ExtResource("1_onrkg")
 camera = NodePath("Camera3D")
 sfxPlayer = NodePath("AudioStreamPlayer2D")
 raycast = NodePath("Camera3D/RayCast3D")
+mobileControlsPathCanvas = NodePath("Mobile")
 
 [node name="Sprite3D" type="Sprite3D" parent="." unique_id=1120107235]
 texture = ExtResource("2_i3pqv")
@@ -64,10 +66,11 @@ visible = false
 [node name="Pause" parent="." unique_id=1808624968 instance=ExtResource("5_sweqy")]
 visible = false
 
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=436804057]
+[node name="Cursor" type="CanvasLayer" parent="." unique_id=436804057]
+visible = false
 follow_viewport_enabled = true
 
-[node name="Sprite2D" type="Sprite2D" parent="CanvasLayer" unique_id=140139494]
+[node name="CursorSprite2D" type="Sprite2D" parent="Cursor" unique_id=140139494]
 material = SubResource("ShaderMaterial_dw050")
 position = Vector2(587.75, 341.75)
 texture = ExtResource("6_2hs0m")
@@ -76,5 +79,14 @@ texture = ExtResource("6_2hs0m")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ItemDetectorArea" unique_id=1264506468]
 shape = SubResource("SphereShape3D_g6k8r")
+
+[node name="Inventory" type="CanvasLayer" parent="." unique_id=924953157]
+
+[node name="Control" type="Control" parent="Inventory" unique_id=1171705765]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("7_boad6")
 
 [connection signal="body_entered" from="ItemDetectorArea" to="." method="_on_item_detector_area_body_entered"]

@@ -12,3 +12,4 @@ class_name ItemData
 @export var places:Resource
 ## Projectile
 @export_enum("melee","ranged","craft") var itemType:String = "craft"
+@export var description:String

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="BlockData" format=3 uid="uid://dndek2yuw3g7i"]
+
+[ext_resource type="Script" uid="uid://dwlaanb5dv88w" path="res://resources/block_data.gd" id="1_o7w3a"]
+
+[resource]
+script = ExtResource("1_o7w3a")
+collision = false
+visible = false
+metadata/_custom_type_script = "uid://dwlaanb5dv88w"
