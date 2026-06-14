@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://y3ydx0yp45s7"]
 
 [ext_resource type="Script" uid="uid://wrwxu3pout2y" path="res://resources/item_data.gd" id="1_0o7mu"]
+[ext_resource type="Texture2D" uid="uid://bm41wbikt2xrk" path="res://images/item_textures/cloud.png" id="2_1qkv7"]
 
 [resource]
 script = ExtResource("1_0o7mu")
 name = "Cloud"
+texture = ExtResource("2_1qkv7")
 places = "cloud_block"
 metadata/_custom_type_script = "uid://wrwxu3pout2y"

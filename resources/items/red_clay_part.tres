@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bgowj23p7jno0"]
+
+[ext_resource type="Script" uid="uid://wrwxu3pout2y" path="res://resources/item_data.gd" id="1_seacl"]
+[ext_resource type="Texture2D" uid="uid://eunpje16f6lu" path="res://images/item_textures/red_clay_part.png" id="2_me7ky"]
+
+[resource]
+script = ExtResource("1_seacl")
+name = "Red Clay Part"
+texture = ExtResource("2_me7ky")
+description = "red clay part"
+metadata/_custom_type_script = "uid://wrwxu3pout2y"

@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://dkqkm2n45ma1h"]
+
+[ext_resource type="Texture2D" uid="uid://booc4r550h40t" path="res://images/hotbar_textures/hotbarunslected.png" id="1_j1xcl"]
+[ext_resource type="Script" uid="uid://bmcl84p2n6jdu" path="res://player/gui/hotbar_slot.gd" id="1_uimjo"]
+
+[node name="HotbarSlotImage" type="TextureRect" unique_id=1474750341 node_paths=PackedStringArray("icon", "amountLabel")]
+custom_minimum_size = Vector2(64, 64)
+offset_right = 64.0
+offset_bottom = 64.0
+texture = ExtResource("1_j1xcl")
+script = ExtResource("1_uimjo")
+icon = NodePath("Icon")
+amountLabel = NodePath("Amount")
+selected = true
+
+[node name="Icon" type="TextureRect" parent="." unique_id=1793455127]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 2
+
+[node name="Amount" type="Label" parent="." unique_id=1050907778]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 42.0
+offset_right = 68.0
+offset_bottom = 65.0
+uppercase = true
