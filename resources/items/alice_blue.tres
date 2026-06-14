@@ -1,6 +1,5 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://c6703doyuujqy"]
 
-[ext_resource type="Resource" uid="uid://n7f270l725kl" path="res://resources/blocks/alice_blue.tres" id="1_8jmel"]
 [ext_resource type="Script" uid="uid://wrwxu3pout2y" path="res://resources/item_data.gd" id="1_peaxg"]
 [ext_resource type="Texture2D" uid="uid://lb044r2k71al" path="res://icon.svg" id="3_mkqqt"]
 
@@ -8,6 +7,5 @@
 script = ExtResource("1_peaxg")
 name = "Alice Blue"
 texture = ExtResource("3_mkqqt")
-places = ExtResource("1_8jmel")
 description = "The base block of the world, Alice is the sister of Anna, or at least related to her. proably,"
 metadata/_custom_type_script = "uid://wrwxu3pout2y"

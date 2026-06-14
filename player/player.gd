@@ -37,6 +37,8 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _process(delta: float) -> void:
+	if position.y < -10:
+		position.y = 40
 	var inputVector:Vector2 = Input.get_vector("move_left","move_right","move_up","move_down")
 	var inputAxis:float = Input.get_axis("move_jump","move_interact")
 	var footstepSounds = [load("res://sfx/Mutant1.wav"),load("res://sfx/Mutant2.wav"),load("res://sfx/Mutant3.wav"),load("res://sfx/Mutant.wav")]

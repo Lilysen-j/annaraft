@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BlockData" format=3 uid="uid://brq1fig7ax1wm"]
+
+[ext_resource type="Script" uid="uid://dwlaanb5dv88w" path="res://resources/block_data.gd" id="1_n0lqa"]
+
+[resource]
+script = ExtResource("1_n0lqa")
+drops = "red_clay"
+collision = false
+visible = false
+metadata/_custom_type_script = "uid://dwlaanb5dv88w"

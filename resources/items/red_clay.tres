@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bpdv0tq1tu57"]
+
+[ext_resource type="Script" uid="uid://wrwxu3pout2y" path="res://resources/item_data.gd" id="1_l5t2l"]
+
+[resource]
+script = ExtResource("1_l5t2l")
+name = "red clay"
+description = "red clay"
+metadata/_custom_type_script = "uid://wrwxu3pout2y"

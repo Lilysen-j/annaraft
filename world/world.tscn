@@ -5,10 +5,13 @@
 [ext_resource type="Script" uid="uid://c0lfq1xqw4pei" path="res://world/sun.gd" id="2_mmdvd"]
 [ext_resource type="Script" uid="uid://dffh4gsxqs1o8" path="res://runningnumber.gd" id="3_fn3g3"]
 [ext_resource type="Script" uid="uid://6umfqt5op2q8" path="res://world/chunk_maker.gd" id="4_sc4t8"]
+[ext_resource type="Texture2D" uid="uid://d1stwvalynxk6" path="res://images/blocktextures.png" id="6_fn3g3"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_036b0"]
-shading_mode = 2
-vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("6_fn3g3")
+albedo_texture_force_srgb = true
+texture_filter = 0
+texture_repeat = false
 proximity_fade_distance = 42.35
 distance_fade_min_distance = 300.0
 distance_fade_max_distance = 0.0

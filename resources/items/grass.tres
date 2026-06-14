@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://ltmqt3aaibia"]
+
+[ext_resource type="Resource" uid="uid://cp3lp1ricj45k" path="res://resources/blocks/grass_block.tres" id="1_6vxx1"]
+[ext_resource type="Script" uid="uid://wrwxu3pout2y" path="res://resources/item_data.gd" id="1_uf0ye"]
+
+[sub_resource type="Gradient" id="Gradient_ak08r"]
+colors = PackedColorArray(0, 1, 0, 1, 5.5350364e-07, 0.49854326, 0.15200946, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_40yuw"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_jkkms"]
+noise = SubResource("FastNoiseLite_40yuw")
+color_ramp = SubResource("Gradient_ak08r")
+
+[resource]
+script = ExtResource("1_uf0ye")
+name = "Grass"
+texture = SubResource("NoiseTexture2D_jkkms")
+places = ExtResource("1_6vxx1")
+description = "mmm noodles~ ~-~"
+metadata/_custom_type_script = "uid://wrwxu3pout2y"

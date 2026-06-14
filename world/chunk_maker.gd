@@ -19,7 +19,7 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 		for x in range(World.chunkSize.x):
 			var gX = x + (chunkPos.x * World.chunkSize.x)
 			var gZ = z + (chunkPos.z * World.chunkSize.z)
-			var height = noise.get_noise_2d(gX,gZ) * 8 + 4 
+			var height = noise.get_noise_2d(gX,gZ) * 8 + 32
 				#flat
 				#if gY <= 0:
 					#set_chunk_data_index(data,x,y,z,1)
@@ -37,7 +37,7 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 				if gY >= height + 120 && gY <= height + 125:
 					set_chunk_data_index(data,x,y,z,[4,0].pick_random())
 				elif gY <= height &&  gY >= height - 6:
-					set_chunk_data_index(data,x,y,z,[3,5,6,7].pick_random())
+					set_chunk_data_index(data,x,y,z,[2,3,4,5].pick_random())
 				elif gY <= height - 7 &&  gY >= height - 30:
 					set_chunk_data_index(data,x,y,z,8)
 				elif gY <= height - 30 && gY >= height - 60:
@@ -66,6 +66,7 @@ func make_chunk_visual(world:Dictionary, chunkData:Array[int],pos:Vector3i) -> N
 			make_block(world,pos,chunkData,st,blockPosition)
 		elif chunkData[i] == 0:
 			pass
+	st.set_material(chunkMaterial)
 	st.generate_normals()
 	var mesh:ArrayMesh = st.commit()
 	var staticBody:StaticBody3D = StaticBody3D.new()
@@ -114,8 +115,7 @@ func make_block(world:Dictionary, chunkPos:Vector3i, chunkData:Array[int], st:Su
 	var neighbors = [pos+Vector3i.UP, pos+Vector3i.DOWN, pos+Vector3i.RIGHT, pos+Vector3i.LEFT, pos+Vector3i.BACK, pos+Vector3i.FORWARD]
 	for i in range(6):
 		if _is_air.call(neighbors[i], chunkPos):
-			make_face(st, pos, i, GlobalData.blockDatabase[blockData]["color"])
-
+			make_face(st, pos, i, blockData)
 
 # Simple helper for wrapping coordinates
 func posi(val: int, size: int) -> int:
@@ -138,59 +138,78 @@ func convert_vector3_to_face(direction:Vector3i) -> int:
 			return -1
 ## makes a face from passed in surfacetool
 ## NOTE: 0 is top, 1 is bottom, 2 is right, 3 is left, 4 is front, 5 is back
-func make_face(st:SurfaceTool,pos:Vector3, face:int, color:Color) -> void:
-	st.set_color(color)
-	st.set_uv(Vector2.ZERO)
-	st.set_material(chunkMaterial)
+func make_face(st:SurfaceTool,pos:Vector3, face:int, id:int) -> void:
+	var totalTilesX:float = 9.0
+	var tileWidth:float = 1.0 / totalTilesX
+	var l:float = id * tileWidth
+	var r:float = l + tileWidth
+	var t:float = 0.0
+	var b:float = 1.0
+
+			
 	match face:
 		# 0: TOP (+Y)
 		0:
-			st.add_vertex(pos + Vector3(1, 1, 1))
-			st.add_vertex(pos + Vector3(0, 1, 1))
-			st.add_vertex(pos + Vector3(0, 1, 0))
-			st.add_vertex(pos + Vector3(1, 1, 0))
-			st.add_vertex(pos + Vector3(1, 1, 1))
-			st.add_vertex(pos + Vector3(0, 1, 0))
+			st.set_uv(Vector2(r, b)); st.add_vertex(pos + Vector3(1, 1, 1))
+			st.set_uv(Vector2(l, b)); st.add_vertex(pos + Vector3(0, 1, 1))
+			st.set_uv(Vector2(l, t)); st.add_vertex(pos + Vector3(0, 1, 0))
+			
+			st.set_uv(Vector2(r, t)); st.add_vertex(pos + Vector3(1, 1, 0))
+			st.set_uv(Vector2(r, b)); st.add_vertex(pos + Vector3(1, 1, 1))
+			st.set_uv(Vector2(l, t)); st.add_vertex(pos + Vector3(0, 1, 0))
+
 		# 1: BOTTOM (-Y)
 		1:
-			st.add_vertex(pos + Vector3(1, 0, 0))
-			st.add_vertex(pos + Vector3(0, 0, 0))
-			st.add_vertex(pos + Vector3(0, 0, 1))
-			st.add_vertex(pos + Vector3(1, 0, 1))
-			st.add_vertex(pos + Vector3(1, 0, 0))
-			st.add_vertex(pos + Vector3(0, 0, 1))
+			st.set_uv(Vector2(r, t)); st.add_vertex(pos + Vector3(1, 0, 0))
+			st.set_uv(Vector2(l, t)); st.add_vertex(pos + Vector3(0, 0, 0))
+			st.set_uv(Vector2(l, b)); st.add_vertex(pos + Vector3(0, 0, 1))
+			
+			st.set_uv(Vector2(r, b)); st.add_vertex(pos + Vector3(1, 0, 1))
+			st.set_uv(Vector2(r, t)); st.add_vertex(pos + Vector3(1, 0, 0))
+			st.set_uv(Vector2(l, b)); st.add_vertex(pos + Vector3(0, 0, 1))
+
 		# 2: RIGHT (+X)
 		2:
-			st.add_vertex(pos + Vector3(1, 1, 1))
-			st.add_vertex(pos + Vector3(1, 1, 0))
-			st.add_vertex(pos + Vector3(1, 0, 0))
-			st.add_vertex(pos + Vector3(1, 0, 1))
-			st.add_vertex(pos + Vector3(1, 1, 1))
-			st.add_vertex(pos + Vector3(1, 0, 0))
+			st.set_uv(Vector2(l, t)); st.add_vertex(pos + Vector3(1, 1, 1))
+			st.set_uv(Vector2(r, t)); st.add_vertex(pos + Vector3(1, 1, 0))
+			st.set_uv(Vector2(r, b)); st.add_vertex(pos + Vector3(1, 0, 0))
+			
+			st.set_uv(Vector2(l, b)); st.add_vertex(pos + Vector3(1, 0, 1))
+			st.set_uv(Vector2(l, t)); st.add_vertex(pos + Vector3(1, 1, 1))
+			st.set_uv(Vector2(r, b)); st.add_vertex(pos + Vector3(1, 0, 0))
+
 		# 3: LEFT (-X)
 		3:
-			st.add_vertex(pos + Vector3(0, 1, 0))
-			st.add_vertex(pos + Vector3(0, 1, 1))
-			st.add_vertex(pos + Vector3(0, 0, 1))
-			st.add_vertex(pos + Vector3(0, 0, 0))
-			st.add_vertex(pos + Vector3(0, 1, 0))
-			st.add_vertex(pos + Vector3(0, 0, 1))
+			st.set_uv(Vector2(r, t)); st.add_vertex(pos + Vector3(0, 1, 0))
+			st.set_uv(Vector2(l, t)); st.add_vertex(pos + Vector3(0, 1, 1))
+			st.set_uv(Vector2(l, b)); st.add_vertex(pos + Vector3(0, 0, 1))
+			
+			st.set_uv(Vector2(r, b)); st.add_vertex(pos + Vector3(0, 0, 0))
+			st.set_uv(Vector2(r, t)); st.add_vertex(pos + Vector3(0, 1, 0))
+			st.set_uv(Vector2(l, b)); st.add_vertex(pos + Vector3(0, 0, 1))
+
 		# 4: BACK (+Z)
 		4:
-			st.add_vertex(pos + Vector3(0, 1, 1))
-			st.add_vertex(pos + Vector3(1, 1, 1))
-			st.add_vertex(pos + Vector3(1, 0, 1))
-			st.add_vertex(pos + Vector3(0, 0, 1))
-			st.add_vertex(pos + Vector3(0, 1, 1))
-			st.add_vertex(pos + Vector3(1, 0, 1))
+			st.set_uv(Vector2(r, t)); st.add_vertex(pos + Vector3(0, 1, 1))
+			st.set_uv(Vector2(l, t)); st.add_vertex(pos + Vector3(1, 1, 1))
+			st.set_uv(Vector2(l, b)); st.add_vertex(pos + Vector3(1, 0, 1))
+			
+			st.set_uv(Vector2(r, b)); st.add_vertex(pos + Vector3(0, 0, 1))
+			st.set_uv(Vector2(r, t)); st.add_vertex(pos + Vector3(0, 1, 1))
+			st.set_uv(Vector2(l, b)); st.add_vertex(pos + Vector3(1, 0, 1))
+
+
 		# 5: FRONT (-Z)
 		5:
-			st.add_vertex(pos + Vector3(1, 1, 0))
-			st.add_vertex(pos + Vector3(0, 1, 0))
-			st.add_vertex(pos + Vector3(0, 0, 0))
-			st.add_vertex(pos + Vector3(1, 0, 0))
-			st.add_vertex(pos + Vector3(1, 1, 0))
-			st.add_vertex(pos + Vector3(0, 0, 0))
+			st.set_uv(Vector2(l, t)); st.add_vertex(pos + Vector3(1, 1, 0))
+			st.set_uv(Vector2(r, t)); st.add_vertex(pos + Vector3(0, 1, 0))
+			st.set_uv(Vector2(r, b)); st.add_vertex(pos + Vector3(0, 0, 0))
+			
+			st.set_uv(Vector2(l, b)); st.add_vertex(pos + Vector3(1, 0, 0))
+			st.set_uv(Vector2(l, t)); st.add_vertex(pos + Vector3(1, 1, 0))
+			st.set_uv(Vector2(r, b)); st.add_vertex(pos + Vector3(0, 0, 0))
+
+			
 
 ## gets index of where data will be, the chunk
 func get_chunk_data_index(x:int,y:int,z:int) -> int:

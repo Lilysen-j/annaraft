@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="BlockData" format=3 uid="uid://dt1i7i3gxawmj"]
+
+[ext_resource type="Script" uid="uid://dwlaanb5dv88w" path="res://resources/block_data.gd" id="1_s8g8q"]
+
+[resource]
+script = ExtResource("1_s8g8q")
+drops = "greenless_grass"
+friction = 0.077
+metadata/_custom_type_script = "uid://dwlaanb5dv88w"

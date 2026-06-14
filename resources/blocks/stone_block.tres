@@ -2,11 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dwlaanb5dv88w" path="res://resources/block_data.gd" id="1_7w64x"]
 
-[sub_resource type="CanvasTexture" id="CanvasTexture_7w64x"]
-specular_color = Color(0.4919818, 0.49198174, 0.4919818, 1)
-
 [resource]
 script = ExtResource("1_7w64x")
-blockTexture = SubResource("CanvasTexture_7w64x")
+drops = "stone"
 friction = 3.16
 metadata/_custom_type_script = "uid://dwlaanb5dv88w"

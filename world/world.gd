@@ -90,7 +90,7 @@ func on_block_broken(cords:Vector3i) -> void:
 	var chunkPosition:Vector3i = Vector3i(floori(cords.x / float(chunkSize.x)),floori(cords.y / float(chunkSize.y)),floori(cords.z /float(chunkSize.z)))
 	var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)
 	
-	var droppedDataItem = GlobalData.blockPalette[world[chunkPosition][index]].drops
+	var droppedDataItem = load("res://resources/items/"+GlobalData.blockDatabase[world[chunkPosition][index]].drops+".tres")
 	if droppedDataItem == null:
 		pass
 	else:

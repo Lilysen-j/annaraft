@@ -9,7 +9,8 @@ class_name ItemData
 ## stack of size
 @export var stackSize:int = 16
 ## places BlockData
-@export var places:Resource
+@export var places:String
 ## Projectile
 @export_enum("melee","ranged","craft") var itemType:String = "craft"
 @export var description:String
+@export var custom:Dictionary = {}
