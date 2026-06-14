@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_tbtq1")
-drops = "greeenest_grass"
+drops = "greenest_grass"
 friction = 1.915
 metadata/_custom_type_script = "uid://dwlaanb5dv88w"

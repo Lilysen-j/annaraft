@@ -14,7 +14,7 @@ func _ready() -> void:
 func _on_singleplayer_pressed() -> void:
 	play_sound([load("res://sfx/Blip4.wav"),load("res://sfx/LongBlip.wav")].pick_random())
 	await get_tree().process_frame
-	get_tree().change_scene_to_file("res://world.tscn")
+	get_tree().change_scene_to_file("res://world/world.tscn")
 
 
 func _on_goodbye_pressed() -> void:

@@ -90,14 +90,18 @@ func on_block_broken(cords:Vector3i) -> void:
 	var chunkPosition:Vector3i = Vector3i(floori(cords.x / float(chunkSize.x)),floori(cords.y / float(chunkSize.y)),floori(cords.z /float(chunkSize.z)))
 	var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)
 	
-	var droppedDataItem = load("res://resources/items/"+GlobalData.blockDatabase[world[chunkPosition][index]].drops+".tres")
+	var droppedDataItem:ItemData = load("res://resources/items/"+GlobalData.blockDatabase[world[chunkPosition][index]].drops+".tres")
 	if droppedDataItem == null:
-		pass
+		print("holding air")
 	else:
+		print("spawning itemEntity")
 		var itemEntity:ItemEntity = preload("res://item/item_entity.tscn").instantiate()
 		itemEntity.itemData = droppedDataItem
-		print("spawning itemEntity")
-		chunkVisuals[chunkPosition].add_child(itemEntity)
+		itemEntity.position = Vector3(cords.x + 0.5,cords.y + 0.5,cords.z + 0.5)
+		
+		print("item position "+str(itemEntity.position))
+		
+		add_child(itemEntity)
 	world[chunkPosition][index] = 0
 	update_chunk_visual(chunkPosition)
 	print("at: " + str(chunkPosition) +  "block:" + str(0) +  "broken at:" + str(index))

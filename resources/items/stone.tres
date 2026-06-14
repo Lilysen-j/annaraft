@@ -1,15 +1,12 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://ddmiic7vxbfgl"]
 
 [ext_resource type="Script" uid="uid://wrwxu3pout2y" path="res://resources/item_data.gd" id="1_6yv2l"]
-[ext_resource type="Resource" uid="uid://bos1hb56x75vs" path="res://resources/blocks/stone_block.tres" id="1_q1oyt"]
-
-[sub_resource type="CanvasTexture" id="CanvasTexture_eq1bm"]
-specular_color = Color(0.4373762, 0.43737626, 0.43737623, 1)
+[ext_resource type="Texture2D" uid="uid://b28elo38a0eyv" path="res://images/item_textures/stone.png" id="2_q1oyt"]
 
 [resource]
 script = ExtResource("1_6yv2l")
 name = "Stone"
-texture = SubResource("CanvasTexture_eq1bm")
-places = ExtResource("1_q1oyt")
+texture = ExtResource("2_q1oyt")
+places = "stone_block"
 description = "if you could crush this it would be edible"
 metadata/_custom_type_script = "uid://wrwxu3pout2y"

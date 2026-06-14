@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_us1gp")
-id = 2
-friction = -1.2650000000000001
+drops = "cloud"
+friction = -1.265
 collision = false
 metadata/_custom_type_script = "uid://dwlaanb5dv88w"

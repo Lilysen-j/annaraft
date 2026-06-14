@@ -5,5 +5,6 @@
 [resource]
 script = ExtResource("1_l5t2l")
 name = "red clay"
+places = "red_clay"
 description = "red clay"
 metadata/_custom_type_script = "uid://wrwxu3pout2y"

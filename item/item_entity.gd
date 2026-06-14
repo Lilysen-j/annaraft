@@ -9,3 +9,6 @@ func _ready() -> void:
 		sprite3D.texture = itemData.texture
 	else:
 		sprite3D.texture = load("res://icon.svg")
+
+func _process(delta: float) -> void:
+	sprite3D.rotate_z(spinSpeed * delta)

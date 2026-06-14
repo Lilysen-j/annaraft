@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://o2bjsk6b8dpm"]
+
+[ext_resource type="Script" uid="uid://wrwxu3pout2y" path="res://resources/item_data.gd" id="1_j2yx5"]
+
+[resource]
+script = ExtResource("1_j2yx5")
+name = "Greenless Grass"
+places = "greenless_grass_block"
+description = "not green grass"
+metadata/_custom_type_script = "uid://wrwxu3pout2y"

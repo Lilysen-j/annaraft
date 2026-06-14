@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://3ajrfj3l1xfp"]
 
 [ext_resource type="Script" uid="uid://dcqiy4i82tc7r" path="res://item/item_entity.gd" id="1_v5boo"]
+[ext_resource type="Texture2D" uid="uid://lb044r2k71al" path="res://icon.svg" id="3_x8k3h"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1k655"]
 
@@ -11,11 +12,8 @@ sprite3D = NodePath("Sprite3D")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1180968072]
 shape = SubResource("BoxShape3D_1k655")
 
-[node name="Camera3D" type="Camera3D" parent="." unique_id=1962491313]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.89295)
-
 [node name="Sprite3D" type="Sprite3D" parent="." unique_id=527307711]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6435238, -0.7307621, 0)
-billboard = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.084878564, -0.0494411, -0.0905664)
 shaded = true
 double_sided = false
+texture = ExtResource("3_x8k3h")

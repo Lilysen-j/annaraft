@@ -7,5 +7,6 @@
 script = ExtResource("1_peaxg")
 name = "Alice Blue"
 texture = ExtResource("3_mkqqt")
+places = "alice_blue_block"
 description = "The base block of the world, Alice is the sister of Anna, or at least related to her. proably,"
 metadata/_custom_type_script = "uid://wrwxu3pout2y"
