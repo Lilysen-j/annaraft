@@ -121,14 +121,19 @@ func _on_item_detector_area_body_entered(body: Node3D) -> void:
 		play_sound(load("res://sfx/Pickup8.wav"),true)
 		var new_slot = ItemStorage.new()
 		new_slot.data = body.itemData
-		if !inventory.has(new_slot):
-			inventory.push_front(new_slot)
-		else:
+		if !inventory.has(new_slot) && inventory.size() <= inventorySize:
+			if inventory.has(load("res://resources/items/air.tres")):
+				inventory[inventory.find(load("res://resources/items/air.tres"))] = new_slot
+				updated_inventory.emit(inventory)
+				body.queue_free()
+		elif inventory.size() <= inventorySize:
+			updated_inventory.emit(inventory)
+			body.queue_free()
 			var foundSlot = inventory[inventory.find(new_slot)]
 			foundSlot.amount += 1
 			foundSlot.amount = clamp(foundSlot.amount,0,foundSlot.data.stackSize)
+		else:
+			pass
 		print("added" + body.itemData.name + " to inventory")
-		print(inventory)
-		updated_inventory.emit(inventory)
-		body.queue_free()
+		
 		

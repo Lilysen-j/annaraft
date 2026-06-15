@@ -85,6 +85,7 @@ texture = ExtResource("6_2hs0m")
 shape = SubResource("SphereShape3D_g6k8r")
 
 [node name="Inventory" type="CanvasLayer" parent="." unique_id=924953157 node_paths=PackedStringArray("itemList")]
+visible = false
 script = ExtResource("7_boad6")
 itemList = NodePath("Control/ItemList")
 
@@ -115,7 +116,6 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="FirstPersonHud" type="CanvasLayer" parent="." unique_id=1558406550 node_paths=PackedStringArray("hotbarGui")]
-visible = false
 follow_viewport_enabled = true
 script = ExtResource("8_rgyib")
 hotbarGui = NodePath("Control/HBoxHotbar")
