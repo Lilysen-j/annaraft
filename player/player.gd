@@ -46,6 +46,7 @@ func _ready() -> void:
 	GlobalUI.closed_inventory.connect(is_menu_or_inventory_closed)
 	GlobalUI.closed_menu.connect(is_menu_or_inventory_closed)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
 
 func _process(delta: float) -> void:
 	if position.y < 0:
@@ -71,7 +72,6 @@ func _process(delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_pressed():
-		print(str(event.keycode - KEY_1))
 		if event.keycode >= KEY_1 &&  event.keycode <= KEY_9: 
 			currentlySelectedIndex = event.keycode - KEY_1
 			GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
@@ -112,9 +112,9 @@ func _input(event: InputEvent) -> void:
 			if currentlySelected != null:
 				var raycastGot = raycast.get_collision_point() + (raycast.get_collision_normal() * 0.1)
 				if currentlySelected.amount != 0:
-					block_placed.emit(Vector3i(floori(raycastGot.x),floori(raycastGot.y), floori(raycastGot.z)), currentlySelected.data.places)
 					currentlySelected.amount -= 1
-				elif currentlySelected.amount == 0:
+					block_placed.emit(Vector3i(floori(raycastGot.x),floori(raycastGot.y), floori(raycastGot.z)), currentlySelected.data.places)
+				if currentlySelected.amount == 0:
 					var turnToAir = ItemStorage.new()
 					turnToAir.data = load("res://resources/items/air.tres")
 					currentlySelected = turnToAir

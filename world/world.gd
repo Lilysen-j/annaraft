@@ -84,18 +84,20 @@ func update_chunk_visual(chunk_position: Vector3i):
 	chunkVisuals[chunk_position] = new_visual
 
 func on_block_placed(cords:Vector3i,id:String) -> void:
-	var chunkPosition:Vector3i = Vector3i(floori(cords.x / float(chunkSize.x)),floori(cords.y / float(chunkSize.y)),floori(cords.z /float(chunkSize.z)))
-	var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)
-	var dataPlace:String = "res://resources/blocks/" +id+".tres"
-	var blockId = GlobalData.blockDatabase.find(load(dataPlace))
-	world[chunkPosition][index] = blockId
-	update_chunk_visual(chunkPosition)
-	update_chunk_visual(chunkPosition + Vector3i(1,0,0))
-	update_chunk_visual(chunkPosition + Vector3i(-1,0,0))
-	update_chunk_visual(chunkPosition + Vector3i(0,0,1))
-	update_chunk_visual(chunkPosition + Vector3i(0,0,-1))
-	print("at: " + str(chunkPosition) +  "block:" + str(id) +  "placed at:" + str(index))
 	
+		var chunkPosition:Vector3i = Vector3i(floori(cords.x / float(chunkSize.x)),floori(cords.y / float(chunkSize.y)),floori(cords.z /float(chunkSize.z)))
+		var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)
+		var dataPlace:String = "res://resources/blocks/" +id+".tres"
+		var blockId = GlobalData.blockDatabase.find(load(dataPlace))
+		if chunkPosition.y >= 1 || chunkPosition.y <= 0: 
+			world[chunkPosition][index] = blockId
+			update_chunk_visual(chunkPosition)
+			update_chunk_visual(chunkPosition + Vector3i(1,0,0))
+			update_chunk_visual(chunkPosition + Vector3i(-1,0,0))
+			update_chunk_visual(chunkPosition + Vector3i(0,0,1))
+			update_chunk_visual(chunkPosition + Vector3i(0,0,-1))
+			print("at: " + str(chunkPosition) +  "block:" + str(id) +  "placed at:" + str(index))
+				
 func on_block_broken(cords:Vector3i) -> void:
 	var chunkPosition:Vector3i = Vector3i(floori(cords.x / float(chunkSize.x)),floori(cords.y / float(chunkSize.y)),floori(cords.z /float(chunkSize.z)))
 	var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)

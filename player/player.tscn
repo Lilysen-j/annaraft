@@ -117,10 +117,11 @@ grow_vertical = 2
 select_mode = 1
 max_columns = 5
 
-[node name="FirstPersonHud" type="CanvasLayer" parent="." unique_id=1558406550 node_paths=PackedStringArray("hotbarGui")]
+[node name="FirstPersonHud" type="CanvasLayer" parent="." unique_id=1558406550 node_paths=PackedStringArray("hotbarGui", "displayItemName")]
 follow_viewport_enabled = true
 script = ExtResource("8_rgyib")
 hotbarGui = NodePath("Control/HBoxHotbar")
+displayItemName = NodePath("Control/ItemNameLabel")
 
 [node name="Control" type="Control" parent="FirstPersonHud" unique_id=2135441218]
 layout_mode = 3
@@ -181,5 +182,10 @@ offset_bottom = 289.0
 grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
+
+[node name="ItemNameLabel" type="Label" parent="FirstPersonHud/Control" unique_id=456564295]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
 
 [connection signal="body_entered" from="ItemDetectorArea" to="." method="_on_item_detector_area_body_entered"]
