@@ -6,25 +6,29 @@ class_name Player
 @export var sensitivity:int = 40
 ## plays footset sounds, uses play_sound
 @export var sfxPlayer:AudioStreamPlayer2D
-## how fast the player moves
+## how fast the player moves, a block in a second so 5 for a block
 @export var SPEED:int = 5
-## how far the player jumps
+## how far the player jumps, 5 is one block
 @export var JUMP:int = 5
 ## the break / place raycast
 @export var raycast:RayCast3D
-
+## when block breaks, sends position of block breakage
 signal block_broken(pos:Vector3i)
+## when block places, sends position of block place and id to fill with
 signal block_placed(pos:Vector3i,id:int)
+## mobile controls, i have added this here as a safegaurd if someone is playing on andriod and the toggle: "visible on mobile" doesnt work.
 @export var mobileControlsPathCanvas:CanvasLayer
 @export_category("inventory")
-## the size of inventory in slots
+## the size of inventoryto  in slots, 
 @export var inventorySize:int = 20
 ## inventory, just a bunchh of ItemStorage that contains the data
 @export var inventory:Array[ItemStorage]
 ## where you start in the inventory
 @export var inventoryStart:int = 0
+## currently selected item in hotbar
 var currentlySelected:ItemStorage
 var isInventoryOpen:bool = false
+## when inventory updates
 signal updated_inventory(inventory:Array[ItemStorage])
 func _ready() -> void:
 	if OS.get_name() == "Android" || OS.get_name() == "iOS":
@@ -115,25 +119,45 @@ func play_sound(sfx:AudioStream,pitchRandom:bool = false) -> void:
 		sfxPlayer.pitch_scale = randf_range(0.8,2.0)
 	sfxPlayer.play()
 
-
+## on item enter area
 func _on_item_detector_area_body_entered(body: Node3D) -> void:
 	if body is ItemEntity:
-		play_sound(load("res://sfx/Pickup8.wav"),true)
 		var new_slot = ItemStorage.new()
 		new_slot.data = body.itemData
-		if !inventory.has(new_slot) && inventory.size() <= inventorySize:
-			if inventory.has(load("res://resources/items/air.tres")):
-				inventory[inventory.find(load("res://resources/items/air.tres"))] = new_slot
-				updated_inventory.emit(inventory)
-				body.queue_free()
-		elif inventory.size() <= inventorySize:
+		if !inventory.has(new_slot):
+			print("new item being added. " + str(new_slot))
+			if check_inventory_for_item_exist(load("res://resources/items/air.tres")):
+				var airslot:int = check_inventory_for_item_index(load("res://resources/items/air.tres"))
+				print("trie found air at " + str(airslot))
+				inventory[airslot].data = new_slot.data
+		else:
 			updated_inventory.emit(inventory)
 			body.queue_free()
 			var foundSlot = inventory[inventory.find(new_slot)]
 			foundSlot.amount += 1
 			foundSlot.amount = clamp(foundSlot.amount,0,foundSlot.data.stackSize)
-		else:
-			pass
+		updated_inventory.emit(inventory)
+		body.queue_free()
+		play_sound(load("res://sfx/Pickup8.wav"),true)
 		print("added" + body.itemData.name + " to inventory")
 		
-		
+## our "has" function  because the resources dont come from gdscript??
+## returns true if found in inventory
+func check_inventory_for_item_exist(item:ItemData) -> bool:
+	for i in inventory.size():
+		if inventory[i].data == item:
+			return true
+		else:
+			return false
+	return false
+	
+
+## our "find" function similar to "check_inventory_for_item_exist" because the resources dont come from gdscript??
+## returns the index of the data
+func check_inventory_for_item_index(item:ItemData) -> int:
+	for i in inventory.size():
+		if inventory[i].data == item:
+			return i
+		else:
+			return -1
+	return -1
