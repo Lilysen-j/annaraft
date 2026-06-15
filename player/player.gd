@@ -121,34 +121,33 @@ func play_sound(sfx:AudioStream,pitchRandom:bool = false) -> void:
 
 ## on item enter area
 func _on_item_detector_area_body_entered(body: Node3D) -> void:
-	if body is ItemEntity:
-		var new_slot = ItemStorage.new()
-		new_slot.data = body.itemData
-		if !inventory.has(new_slot):
-			print("new item being added. " + str(new_slot))
+	if not body is ItemEntity:
+		return
+	else:
+		var newSlot = ItemStorage.new()
+		newSlot.data = body.itemData
+		if !check_inventory_for_item_exist(newSlot.data):
+			print("new item being added. " + str(newSlot))
 			if check_inventory_for_item_exist(load("res://resources/items/air.tres")):
 				var airslot:int = check_inventory_for_item_index(load("res://resources/items/air.tres"))
 				print("trie found air at " + str(airslot))
-				inventory[airslot].data = new_slot.data
+				inventory[airslot].data = newSlot.data
 		else:
-			updated_inventory.emit(inventory)
-			body.queue_free()
-			var foundSlot = inventory[inventory.find(new_slot)]
-			foundSlot.amount += 1
-			foundSlot.amount = clamp(foundSlot.amount,0,foundSlot.data.stackSize)
+			if check_inventory_for_item_exist(newSlot.data):
+				var whereItem = check_inventory_for_item_index(newSlot.data)
+				inventory[whereItem].amount += 1
+				inventory[whereItem].amount = clamp(inventory[whereItem].amount,0,inventory[whereItem].data.stackSize)
 		updated_inventory.emit(inventory)
 		body.queue_free()
 		play_sound(load("res://sfx/Pickup8.wav"),true)
 		print("added" + body.itemData.name + " to inventory")
-		
+			
 ## our "has" function  because the resources dont come from gdscript??
 ## returns true if found in inventory
 func check_inventory_for_item_exist(item:ItemData) -> bool:
 	for i in inventory.size():
 		if inventory[i].data == item:
 			return true
-		else:
-			return false
 	return false
 	
 
@@ -158,6 +157,4 @@ func check_inventory_for_item_index(item:ItemData) -> int:
 	for i in inventory.size():
 		if inventory[i].data == item:
 			return i
-		else:
-			return -1
 	return -1

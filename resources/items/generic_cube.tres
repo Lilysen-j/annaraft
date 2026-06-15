@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://0ir73av4uxhr"]
+
+[ext_resource type="Script" uid="uid://wrwxu3pout2y" path="res://resources/item_data.gd" id="1_scpwe"]
+
+[resource]
+script = ExtResource("1_scpwe")
+name = "Generic Cube"
+stackSize = 999
+description = "either SOMETHING BROKE or you modded the game!!!! \\n ARARRAWRARARRAWRAWRAWRAw"
+metadata/_custom_type_script = "uid://wrwxu3pout2y"

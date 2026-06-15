@@ -101,6 +101,8 @@ func on_block_broken(cords:Vector3i) -> void:
 	var droppedDataItem:ItemData = load("res://resources/items/"+GlobalData.blockDatabase[world[chunkPosition][index]].drops+".tres")
 	if droppedDataItem == null:
 		print("holding air")
+	elif droppedDataItem.resource_path == "res://resources/items/.tres":
+		droppedDataItem = load("res://resources/items/generic_cube.tres")
 	else:
 		print("spawning itemEntity")
 		var itemEntity:ItemEntity = preload("res://item/item_entity.tscn").instantiate()
