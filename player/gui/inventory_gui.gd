@@ -14,8 +14,9 @@ func open_inventory(data:Array[ItemStorage]) -> void:
 		if data[i].data == load("res://resources/items/air.tres"):
 			continue
 			
-		itemList.add_item(data[i].data.name +" "+ str(data[i].amount)  ,data[i].data.texture)
-		itemList.set_item_metadata(i,data[i].data.description + " " + str(data[i].data.attack) + " ATK")
+		itemList.add_item(data[i].data.name +" "+ str(data[i].amount) +"x" ,data[i].data.texture)
+		itemList.set_item_tooltip(i,data[i].data.description + "\n " + str(data[i].data.attack) + " ATK" + "\n max stack size" +  str(data[i].data.stackSize))
+		itemList.set_item_metadata(i,data[i].data.itemType + " \n" + data[i].data.places)
 func close_inventory() -> void:
 	itemList.clear()
 	hide()

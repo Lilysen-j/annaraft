@@ -109,13 +109,17 @@ func _input(event: InputEvent) -> void:
 			if target.has_method("interact"):
 				target.interact()
 				return
-
-		if currentlySelected != null:
-			play_sound(load("res://sfx/place.wav"))
-			var raycastGot = raycast.get_collision_point() + (raycast.get_collision_normal() * 0.1)
-			block_placed.emit(Vector3i(floori(raycastGot.x),floori(raycastGot.y), floori(raycastGot.z)), currentlySelected.data.places)
-			currentlySelected.amount -= 1
-			
+			if currentlySelected != null:
+				var raycastGot = raycast.get_collision_point() + (raycast.get_collision_normal() * 0.1)
+				if currentlySelected.amount != 0:
+					block_placed.emit(Vector3i(floori(raycastGot.x),floori(raycastGot.y), floori(raycastGot.z)), currentlySelected.data.places)
+					currentlySelected.amount -= 1
+				elif currentlySelected.amount == 0:
+					var turnToAir = ItemStorage.new()
+					turnToAir.data = load("res://resources/items/air.tres")
+					currentlySelected = turnToAir
+				GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
+				play_sound(load("res://sfx/place.wav"))
 	if event is InputEventMouseMotion:
 			rotation.y -= event.relative.x / sensitivity
 			camera.rotation.x -= event.relative.y / sensitivity
