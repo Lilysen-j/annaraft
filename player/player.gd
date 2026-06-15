@@ -24,13 +24,17 @@ signal block_placed(pos:Vector3i,id:int)
 ## where you start in the inventory
 @export var inventoryStart:int = 0
 var currentlySelected:ItemStorage
-signal added_item_to_inventory(itemStorage:ItemStorage)
+var isInventoryOpen:bool = false
+signal updated_inventory(inventory:Array[ItemStorage])
 func _ready() -> void:
 	if OS.get_name() == "Android" || OS.get_name() == "iOS":
-		mobileControlsPathCanvas.hide()
-	else:
 		mobileControlsPathCanvas.show()
+	else:
+		mobileControlsPathCanvas.hide()
 	inventory.resize(20)
+	for i in inventory.size():
+		var slot:ItemStorage = ItemStorage.new()
+		inventory[i] = load("res://resources/items/air.tres")
 	currentlySelected = inventory[inventoryStart]
 	GlobalUI.closed_inventory.connect(is_menu_or_inventory_closed)
 	GlobalUI.closed_menu.connect(is_menu_or_inventory_closed)
@@ -67,8 +71,12 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("open_inventory"):
 		Input.mouse_mode = Input.MOUSE_MODE_CONFINED
 		play_sound(load("res://sfx/Blip4.wav"))
-		GlobalUI.showed_inventory.emit(inventory,inventorySize)
-	
+		if isInventoryOpen == false:
+			isInventoryOpen = true
+			GlobalUI.showed_inventory.emit(inventory)
+		elif isInventoryOpen == true:
+			isInventoryOpen = false
+			GlobalUI.closed_inventory.emit()
 	if event.is_action_pressed("move_break"):
 		if raycast.is_colliding():
 			var target = raycast.get_collider()
@@ -113,12 +121,13 @@ func _on_item_detector_area_body_entered(body: Node3D) -> void:
 		var new_slot = ItemStorage.new()
 		new_slot.data = body.itemData
 		if !inventory.has(new_slot):
-			inventory.append(new_slot)
+			inventory.push_front(new_slot)
 		else:
 			var foundSlot = inventory[inventory.find(new_slot)]
 			foundSlot.amount += 1
 			foundSlot.amount = clamp(foundSlot.amount,0,foundSlot.data.stackSize)
-		print("added {0}", body.itemData.name)
-		added_item_to_inventory.emit(new_slot)
+		print("added" + body.itemData.name + " to inventory")
+		print(inventory)
+		updated_inventory.emit(inventory)
 		body.queue_free()
 		

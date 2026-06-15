@@ -44,9 +44,15 @@ radius = 0.8965138
 [node name="CharacterBody3D" type="CharacterBody3D" unique_id=754067624 node_paths=PackedStringArray("camera", "sfxPlayer", "raycast", "mobileControlsPathCanvas")]
 script = ExtResource("1_onrkg")
 camera = NodePath("Camera3D")
+sensitivity = null
 sfxPlayer = NodePath("AudioStreamPlayer2D")
+SPEED = null
+JUMP = null
 raycast = NodePath("Camera3D/RayCast3D")
 mobileControlsPathCanvas = NodePath("Mobile")
+inventorySize = null
+inventory = null
+inventoryStart = null
 
 [node name="Sprite3D" type="Sprite3D" parent="." unique_id=1120107235]
 texture = ExtResource("2_i3pqv")
@@ -84,16 +90,39 @@ texture = ExtResource("6_2hs0m")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ItemDetectorArea" unique_id=1264506468]
 shape = SubResource("SphereShape3D_g6k8r")
 
-[node name="Inventory" type="CanvasLayer" parent="." unique_id=924953157]
+[node name="Inventory" type="CanvasLayer" parent="." unique_id=924953157 node_paths=PackedStringArray("itemList")]
+visible = false
+script = ExtResource("7_boad6")
+itemList = NodePath("Control/ItemList")
 
 [node name="Control" type="Control" parent="Inventory" unique_id=1171705765]
 layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
-script = ExtResource("7_boad6")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ItemList" type="ItemList" parent="Inventory/Control" unique_id=1536348919]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -254.0
+offset_top = -197.0
+offset_right = 303.0
+offset_bottom = 196.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="FirstPersonHud" type="CanvasLayer" parent="." unique_id=1558406550 node_paths=PackedStringArray("hotbarGui")]
+visible = false
 follow_viewport_enabled = true
 script = ExtResource("8_rgyib")
 hotbarGui = NodePath("Control/HBoxHotbar")
