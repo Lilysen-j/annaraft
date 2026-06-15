@@ -30,12 +30,12 @@ func _ready():
 	else:
 		chunkMaker.noise.seed = worldSeed.hash()
 	chunkMaker.chunk_done.connect(on_chunk_done)
-	chunkMaker.noise.frequency = 0.05
+	chunkMaker.noise.frequency = 0.02
 	chunkMaker.noise.noise_type = FastNoiseLite.TYPE_PERLIN
-	
+	spawn_player(player)
 func _on_tick_timer_timeout() -> void:
 	print("tick")
-	var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),floori(player.position.y / float(chunkSize.y)),floori(player.position.z /float(chunkSize.z)))
+	var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),0,floori(player.position.z /float(chunkSize.z)))
 	if previousChunkPosition != playerChunkPosition:
 		previousChunkPosition = playerChunkPosition
 		print(playerChunkPosition)
@@ -48,11 +48,12 @@ func _on_tick_timer_timeout() -> void:
 							var data = world[combinedChunkPosition]
 							chunk = chunkMaker.make_chunk_visual(world,data,combinedChunkPosition)
 							chunkVisuals.get_or_add(combinedChunkPosition,chunk)
+							await get_tree().process_frame
 					elif combinedChunkPosition.x >= -worldSize.x && combinedChunkPosition.x <= worldSize.x && combinedChunkPosition.z >= -worldSize.z && combinedChunkPosition.z <= worldSize.z:
 						chunkMaker.make_chunk_data(world, combinedChunkPosition)
 						var data = world[combinedChunkPosition]
 						chunk = chunkMaker.make_chunk_visual(world,data,combinedChunkPosition)
-						
+						await get_tree().process_frame
 						chunkVisuals.get_or_add(combinedChunkPosition,chunk)
 		var chunkRemove:Array[Vector3i]
 		for i in chunkVisuals.keys():
@@ -71,6 +72,9 @@ func on_chunk_done() -> void:
 	
 # THIS WAS AI GENERATED FUNCTION, USE AT WILL
 func update_chunk_visual(chunk_position: Vector3i):
+	# CRASH PREVENTION: If the neighbor chunk hasn't generated yet, skip it!
+	if not world.has(chunk_position): return
+	
 	if chunkVisuals.has(chunk_position):
 		chunkContainer.remove_child(chunkVisuals[chunk_position])
 		chunkVisuals[chunk_position].queue_free()
@@ -84,6 +88,10 @@ func on_block_placed(cords:Vector3i,id:int) -> void:
 	var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)
 	world[chunkPosition][index] = id
 	update_chunk_visual(chunkPosition)
+	update_chunk_visual(chunkPosition + Vector3i(1,0,0))
+	update_chunk_visual(chunkPosition + Vector3i(-1,0,0))
+	update_chunk_visual(chunkPosition + Vector3i(0,0,1))
+	update_chunk_visual(chunkPosition + Vector3i(0,0,-1))
 	print("at: " + str(chunkPosition) +  "block:" + str(id) +  "placed at:" + str(index))
 	
 func on_block_broken(cords:Vector3i) -> void:
@@ -104,4 +112,13 @@ func on_block_broken(cords:Vector3i) -> void:
 		add_child(itemEntity)
 	world[chunkPosition][index] = 0
 	update_chunk_visual(chunkPosition)
+	update_chunk_visual(chunkPosition + Vector3i(1,0,0))
+	update_chunk_visual(chunkPosition + Vector3i(-1,0,0))
+	update_chunk_visual(chunkPosition + Vector3i(0,0,1))
+	update_chunk_visual(chunkPosition + Vector3i(0,0,-1))
 	print("at: " + str(chunkPosition) +  "block:" + str(0) +  "broken at:" + str(index))
+
+
+func spawn_player(playerNode:CharacterBody3D) -> void:
+	var surface_height = chunkMaker.noise.get_noise_2d(0,0) + chunkSize.y
+	playerNode.global_position = Vector3(0.5,surface_height + 5.0,0.5)

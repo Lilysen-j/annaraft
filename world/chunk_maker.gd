@@ -13,109 +13,143 @@ signal chunk_done
 
 ## makes chunk data out of ints, many ints into a 1d array
 func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
-	var data:Array[int]
-	data.resize( World.chunkSize.x  *  World.chunkSize.y  *  World.chunkSize.z )
-	for z in range(World.chunkSize.z):
-		for x in range(World.chunkSize.x):
-			var gX = x + (chunkPos.x * World.chunkSize.x)
-			var gZ = z + (chunkPos.z * World.chunkSize.z)
-			var height = noise.get_noise_2d(gX,gZ) * 8 + 32
-				#flat
-				#if gY <= 0:
-					#set_chunk_data_index(data,x,y,z,1)
-				#else:
-					#set_chunk_data_index(data,x,y,z,0)
+		var data:Array[int]
+		data.resize( World.chunkSize.x  *  World.chunkSize.y  *  World.chunkSize.z )
+		for z in range(World.chunkSize.z):
+			for x in range(World.chunkSize.x):
+				var gX = floori(x + (chunkPos.x * World.chunkSize.x))
+				var gZ = floori(z + (chunkPos.z * World.chunkSize.z))
+				var height = floori(noise.get_noise_2d(gX,gZ) * 16 + 64)
 				
-				# one block test
-				#if gX == 8 && gY == 0 && gZ == 8:
-					#set_chunk_data_index(data,x,y,z,1)
-				#else:
+					#flat
+					#if gY <= 0:
+						#set_chunk_data_index(data,x,y,z,1)
+					#else:
 						#set_chunk_data_index(data,x,y,z,0)
-				#noise
-			for y in range(World.chunkSize.y):
-				var gY = y + (chunkPos.y * World.chunkSize.y)
-				if gY >= height + 120 && gY <= height + 125:
-					set_chunk_data_index(data,x,y,z,[4,0].pick_random())
-				elif gY <= height &&  gY >= height - 6:
-					set_chunk_data_index(data,x,y,z,[2,3,4,5].pick_random())
-				elif gY <= height - 7 &&  gY >= height - 30:
-					set_chunk_data_index(data,x,y,z,8)
-				elif gY <= height - 30 && gY >= height - 60:
-					set_chunk_data_index(data,x,y,z,2)
-				else:
-					set_chunk_data_index(data,x,y,z,0)
-	world.get_or_add(chunkPos,data)
-		
+					
+					# one block test
+					#if gX == 8 && gY == 0 && gZ == 8:
+						#set_chunk_data_index(data,x,y,z,1)
+					#else:
+							#set_chunk_data_index(data,x,y,z,0)
+					#noise
+				for y in range(World.chunkSize.y):
+					var gY = floori(y + (chunkPos.y * World.chunkSize.y))
+					var depth = floori(height - gY)
+					var blockId:int = 0
+					if depth < 0:
+						blockId =1
+					elif depth >= 20 && depth < 25:
+						blockId =4
+					elif depth >= 26 && depth < 63:
+						blockId =6
+					elif depth == 64:
+						blockId = 8
+					else:
+						blockId = 0
+					data[ x + (y * World.chunkSize.x ) + (z * World.chunkSize.x * World.chunkSize.y)] =blockId
+		world.get_or_add(chunkPos,data)
+			
 
 ## makes a chunk from a position, usually based off chunksize
 ## returns node that contains chunk so you can delete it once it goes out of scope
 ## this is the visual of the chunk
 func make_chunk_visual(world:Dictionary, chunkData:Array[int],pos:Vector3i) -> Node3D:
-	## node that contains the data for the chunk
-	var chunk:Node3D = Node3D.new()
-	## the mesh instance, what allows you to see the chunks
-	var meshInstance:MeshInstance3D = MeshInstance3D.new()
-	var st:SurfaceTool = SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-
-	chunk.position = Vector3i(pos) * World.chunkSize
-	print("made chunk at " + str(pos))
-	for i in range(chunkData.size()):
-		if chunkData[i]:
-			var blockPosition = get_chunk_block_data_position(i)
-			make_block(world,pos,chunkData,st,blockPosition)
-		elif chunkData[i] == 0:
-			pass
-	st.set_material(chunkMaterial)
-	st.generate_normals()
-	var mesh:ArrayMesh = st.commit()
-	var staticBody:StaticBody3D = StaticBody3D.new()
-	var collisionShape:CollisionShape3D = CollisionShape3D.new()
-	meshInstance.position = Vector3.ZERO
-	meshInstance.mesh = mesh
-	meshInstance.extra_cull_margin = 10.0
-	collisionShape.shape = mesh.create_trimesh_shape()
-	staticBody.add_child(collisionShape)
-	container.add_child(chunk)
-	chunk.add_child(meshInstance)
-	chunk.add_child(staticBody)
-	chunk_done.emit()
-	return chunk
-	
-
-func make_block(world:Dictionary, chunkPos:Vector3i, chunkData:Array[int], st:SurfaceTool, pos:Vector3i) -> void:
-	var blockData:int = chunkData[get_chunk_data_index(pos.x, pos.y, pos.z)]
-	if blockData == 0: return
-
-	# Helper to check if a position is air
-	var _is_air = func(p: Vector3i, cp: Vector3i):
-		# 1. Check if the neighbor coordinate is OUT of the current chunk bounds
-		if p.x < 0 or p.x >= World.chunkSize.x or \
-		   p.y < 0 or p.y >= World.chunkSize.y or \
-		   p.z < 0 or p.z >= World.chunkSize.z:
-			
-			# Calculate which neighbor chunk this block belongs to
-			var nChunk = cp + Vector3i(
-				-1 if p.x < 0 else (1 if p.x >= World.chunkSize.x else 0),
-				-1 if p.y < 0 else (1 if p.y >= World.chunkSize.y else 0),
-				-1 if p.z < 0 else (1 if p.z >= World.chunkSize.z else 0)
-			)
-			
-			if not world.has(nChunk): return true
-			
-			var nData = world[nChunk]
-			# Wrap coordinates for the neighbor chunk
-			var localP = Vector3i(posi(p.x, World.chunkSize.x), posi(p.y, World.chunkSize.y), posi(p.z, World.chunkSize.z))
-			return nData[get_chunk_data_index(localP.x, localP.y, localP.z)] == 0
+		## node that contains the data for the chunk
+		var chunk:Node3D = Node3D.new()
+		## the mesh instance, what allows you to see the chunks
+		var meshInstance:MeshInstance3D = MeshInstance3D.new()
+		var st:SurfaceTool = SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var st_collision:SurfaceTool = SurfaceTool.new()
+		st_collision.begin(Mesh.PRIMITIVE_TRIANGLES)
+		chunk.position = Vector3i(pos) * World.chunkSize
+		print("made chunk at " + str(pos))
+		for i in range(chunkData.size()):
+			if chunkData[i]:
+				var blockPosition = get_chunk_block_data_position(i)
+				make_block(world,pos,chunkData,st,st_collision,blockPosition)
+			elif chunkData[i] == 0:
+				pass
+		st.set_material(chunkMaterial)
+		st.generate_normals()
+		var mesh:ArrayMesh = st.commit()
+		var staticBody:StaticBody3D = StaticBody3D.new()
+		var collisionShape:CollisionShape3D = CollisionShape3D.new()
+		meshInstance.position = Vector3.ZERO
+		meshInstance.mesh = mesh
+		meshInstance.extra_cull_margin = 10.0
+		var collisionMesh:ArrayMesh = st_collision.commit()
+		collisionShape.shape = collisionMesh.create_trimesh_shape()
+		staticBody.add_child(collisionShape)
+		container.add_child(chunk)
+		chunk.add_child(meshInstance)
+		chunk.add_child(staticBody)
+		chunk_done.emit()
+		return chunk
 		
-		# 2. If it is INSIDE, just check the current chunk data
-		return chunkData[get_chunk_data_index(p.x, p.y, p.z)] == 0
+func make_block(world:Dictionary, chunkPos:Vector3i, chunkData:Array[int], st:SurfaceTool, collision_st, pos:Vector3i) -> void:
+	# Keep your original index math layout
+	var current_index: int = pos.x + (pos.y * World.chunkSize.x) + (pos.z * World.chunkSize.x * World.chunkSize.y)
+	var blockId:int = chunkData[current_index]
+	if blockId == 0: return
+	
+	var blockData:BlockData = GlobalData.blockDatabase[blockId]
+	if blockData.visible == false && blockData.collision == false: return
 
-	# Directions: 0:Top, 1:Bottom, 2:Right, 3:Left, 4:Back, 5:Front
-	var neighbors = [pos+Vector3i.UP, pos+Vector3i.DOWN, pos+Vector3i.RIGHT, pos+Vector3i.LEFT, pos+Vector3i.BACK, pos+Vector3i.FORWARD]
+	# Local size variables for blazing fast comparisons
+	var sx: int = World.chunkSize.x
+	var sy: int = World.chunkSize.y
+	var sz: int = World.chunkSize.z
+	var xy_stride: int = sx * sy
+
+	# Directions: 0:Top (+Y), 1:Bottom (-Y), 2:Right (+X), 3:Left (-X), 4:Back (+Z), 5:Front (-Z)
+	var neighbors = [
+		Vector3i(pos.x, pos.y + 1, pos.z), # UP
+		Vector3i(pos.x, pos.y - 1, pos.z), # DOWN
+		Vector3i(pos.x + 1, pos.y, pos.z), # RIGHT
+		Vector3i(pos.x - 1, pos.y, pos.z), # LEFT
+		Vector3i(pos.x, pos.y, pos.z + 1), # BACK
+		Vector3i(pos.x, pos.y, pos.z - 1)  # FORWARD
+	]
+	
+	# Pre-calculated chunk offsets matching your exact neighbor math
+	var chunk_offsets = [
+		Vector3i(0, 1, 0),  # UP
+		Vector3i(0, -1, 0), # DOWN
+		Vector3i(1, 0, 0),  # RIGHT
+		Vector3i(-1, 0, 0), # LEFT
+		Vector3i(0, 0, 1),  # BACK
+		Vector3i(0, 0, -1)  # FORWARD
+	]
+
 	for i in range(6):
-		if _is_air.call(neighbors[i], chunkPos):
-			make_face(st, pos, i, blockData)
+		var p = neighbors[i]
+		var is_air: bool = false
+		
+		# 1. Inline boundary check (Replaces the slow lambda function completely)
+		if p.x < 0 or p.x >= sx or p.y < 0 or p.y >= sy or p.z < 0 or p.z >= sz:
+			var nChunk = chunkPos + chunk_offsets[i]
+			
+			if not world.has(nChunk): 
+				is_air = true
+			else:
+				var nData = world[nChunk]
+				# Safe, inline coordinate wrapping matching your exact posi function
+				var lx = (p.x % sx + sx) % sx
+				var ly = (p.y % sy + sy) % sy
+				var lz = (p.z % sz + sz) % sz
+				is_air = (nData[lx + (ly * sx) + (lz * xy_stride)] == 0)
+		else:
+			# 2. Fast inside check using direct array indexing
+			is_air = (chunkData[p.x + (p.y * sx) + (p.z * xy_stride)] == 0)
+		
+		# Generate faces matching your exact requirements
+		if is_air:
+			if blockData.visible:
+				make_face(st, pos, i, blockId)
+			if blockData.collision:
+				make_face(collision_st, pos, i, blockId)
 
 # Simple helper for wrapping coordinates
 func posi(val: int, size: int) -> int:

@@ -37,7 +37,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _process(delta: float) -> void:
-	if position.y < -10:
+	if position.y < 0:
 		position.y = 40
 	var inputVector:Vector2 = Input.get_vector("move_left","move_right","move_up","move_down")
 	var inputAxis:float = Input.get_axis("move_jump","move_interact")
@@ -75,7 +75,7 @@ func _input(event: InputEvent) -> void:
 			if target && target.has_method("take_damage"):
 				target.take_damage(currentlySelected.data.attack)
 				play_sound(load(["res://sfx/Hit1.wav","res://sfx/Hit.wav"].pick_random()))
-			else:
+			elif target is StaticBody3D:
 				play_sound(load("res://sfx/break.wav"))
 				var raycastGot:Vector3 = raycast.get_collision_point() - (raycast.get_collision_normal() * 0.1)
 				block_broken.emit(Vector3i(floori(raycastGot.x),floori(raycastGot.y), floori(raycastGot.z)))
@@ -109,8 +109,9 @@ func play_sound(sfx:AudioStream,pitchRandom:bool = false) -> void:
 
 func _on_item_detector_area_body_entered(body: Node3D) -> void:
 	if body is ItemEntity:
+		play_sound(load("res://sfx/Pickup8.wav"),true)
 		var new_slot = ItemStorage.new()
-		new_slot = body.itemData
+		new_slot.data = body.itemData
 		if !inventory.has(new_slot):
 			inventory.append(new_slot)
 		else:
@@ -118,5 +119,6 @@ func _on_item_detector_area_body_entered(body: Node3D) -> void:
 			foundSlot.amount += 1
 			foundSlot.amount = clamp(foundSlot.amount,0,foundSlot.data.stackSize)
 		print("added {0}", body.itemData.name)
-		body.queue_free()
 		added_item_to_inventory.emit(new_slot)
+		body.queue_free()
+		

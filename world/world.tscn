@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://d1stwvalynxk6" path="res://images/blocktextures.png" id="6_fn3g3"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_036b0"]
+shading_mode = 2
 albedo_texture = ExtResource("6_fn3g3")
 albedo_texture_force_srgb = true
 texture_filter = 0
@@ -27,7 +28,6 @@ player = NodePath("CharacterBody3D")
 tickTimer = NodePath("TickTimer")
 
 [node name="CharacterBody3D" parent="." unique_id=754067624 instance=ExtResource("1_h5o24")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 40, 0)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2104152498]
 transform = Transform3D(1, 0, 0, 0, -0.076632015, 0.99705946, 0, -0.99705946, -0.07663202, 0, 53.01483, 0)
