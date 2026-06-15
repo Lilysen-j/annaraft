@@ -83,10 +83,12 @@ func update_chunk_visual(chunk_position: Vector3i):
 	var new_visual = chunkMaker.make_chunk_visual(world, data, chunk_position)
 	chunkVisuals[chunk_position] = new_visual
 
-func on_block_placed(cords:Vector3i,id:int) -> void:
+func on_block_placed(cords:Vector3i,id:String) -> void:
 	var chunkPosition:Vector3i = Vector3i(floori(cords.x / float(chunkSize.x)),floori(cords.y / float(chunkSize.y)),floori(cords.z /float(chunkSize.z)))
 	var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)
-	world[chunkPosition][index] = id
+	var dataPlace:String = "res://resources/blocks/" +id+".tres"
+	var blockId = GlobalData.blockDatabase.find(load(dataPlace))
+	world[chunkPosition][index] = blockId
 	update_chunk_visual(chunkPosition)
 	update_chunk_visual(chunkPosition + Vector3i(1,0,0))
 	update_chunk_visual(chunkPosition + Vector3i(-1,0,0))
@@ -105,14 +107,15 @@ func on_block_broken(cords:Vector3i) -> void:
 		else:
 			print(dropName + " does not exist!!")
 			droppedDataItem = load("res://resources/items/generic_cube.tres")
-	print("spawning itemEntity")
-	var itemEntity:ItemEntity = preload("res://item/item_entity.tscn").instantiate()
-	itemEntity.itemData = droppedDataItem
-	itemEntity.position = Vector3(cords.x + 0.5,cords.y + 0.5,cords.z + 0.5)
+			print("spawning itemEntity")
+		var itemEntity:ItemEntity = preload("res://item/item_entity.tscn").instantiate()
+		itemEntity.itemData = droppedDataItem
+		itemEntity.position = Vector3(cords.x + 0.5,cords.y + 0.5,cords.z + 0.5)
+		print("item position "+str(itemEntity.position))
+		add_child(itemEntity)
+	
 		
-	print("item position "+str(itemEntity.position))
-		
-	add_child(itemEntity)
+
 	world[chunkPosition][index] = 0
 	update_chunk_visual(chunkPosition)
 	update_chunk_visual(chunkPosition + Vector3i(1,0,0))

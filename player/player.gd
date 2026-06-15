@@ -113,7 +113,8 @@ func _input(event: InputEvent) -> void:
 		if currentlySelected != null:
 			play_sound(load("res://sfx/place.wav"))
 			var raycastGot = raycast.get_collision_point() + (raycast.get_collision_normal() * 0.1)
-			block_placed.emit(Vector3i(floori(raycastGot.x),floori(raycastGot.y), floori(raycastGot.z)), inventory[currentlySelected].data)
+			block_placed.emit(Vector3i(floori(raycastGot.x),floori(raycastGot.y), floori(raycastGot.z)), currentlySelected.data.places)
+			currentlySelected.amount -= 1
 			
 	if event is InputEventMouseMotion:
 			rotation.y -= event.relative.x / sensitivity
