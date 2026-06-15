@@ -34,7 +34,8 @@ func _ready() -> void:
 	inventory.resize(20)
 	for i in inventory.size():
 		var slot:ItemStorage = ItemStorage.new()
-		inventory[i] = load("res://resources/items/air.tres")
+		slot.data = load("res://resources/items/air.tres")
+		inventory[i] = slot
 	currentlySelected = inventory[inventoryStart]
 	GlobalUI.closed_inventory.connect(is_menu_or_inventory_closed)
 	GlobalUI.closed_menu.connect(is_menu_or_inventory_closed)

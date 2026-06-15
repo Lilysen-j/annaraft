@@ -44,15 +44,9 @@ radius = 0.8965138
 [node name="CharacterBody3D" type="CharacterBody3D" unique_id=754067624 node_paths=PackedStringArray("camera", "sfxPlayer", "raycast", "mobileControlsPathCanvas")]
 script = ExtResource("1_onrkg")
 camera = NodePath("Camera3D")
-sensitivity = null
 sfxPlayer = NodePath("AudioStreamPlayer2D")
-SPEED = null
-JUMP = null
 raycast = NodePath("Camera3D/RayCast3D")
 mobileControlsPathCanvas = NodePath("Mobile")
-inventorySize = null
-inventory = null
-inventoryStart = null
 
 [node name="Sprite3D" type="Sprite3D" parent="." unique_id=1120107235]
 texture = ExtResource("2_i3pqv")
@@ -91,7 +85,6 @@ texture = ExtResource("6_2hs0m")
 shape = SubResource("SphereShape3D_g6k8r")
 
 [node name="Inventory" type="CanvasLayer" parent="." unique_id=924953157 node_paths=PackedStringArray("itemList")]
-visible = false
 script = ExtResource("7_boad6")
 itemList = NodePath("Control/ItemList")
 

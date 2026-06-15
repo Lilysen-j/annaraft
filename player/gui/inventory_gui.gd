@@ -10,11 +10,10 @@ func _ready() -> void:
 	
 func open_inventory(data:Array[ItemStorage]) -> void:
 	show()
-	data = dataT
+	dataT = data
 	for i in data.size():
 		itemList.add_item(data[i].data.name,data[i].data.texture)
+	
 func close_inventory() -> void:
-
-	for i in dataT.size():
-		itemList.remove_item(i)
+	itemList.clear()
 	hide()
