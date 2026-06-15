@@ -27,9 +27,11 @@ signal block_placed(pos:Vector3i,id:int)
 @export var inventoryStart:int = 0
 ## currently selected item in hotbar
 var currentlySelected:ItemStorage
+var currentlySelectedIndex:int = 0
 var isInventoryOpen:bool = false
 ## when inventory updates
 signal updated_inventory(inventory:Array[ItemStorage])
+
 func _ready() -> void:
 	if OS.get_name() == "Android" || OS.get_name() == "iOS":
 		mobileControlsPathCanvas.show()
@@ -68,7 +70,15 @@ func _process(delta: float) -> void:
 	move_and_slide()
 
 func _input(event: InputEvent) -> void:
-	
+	if event is InputEventKey and event.is_pressed():
+		print(str(event.keycode - KEY_1))
+		if event.keycode >= KEY_1 &&  event.keycode <= KEY_9: 
+			currentlySelectedIndex = event.keycode - KEY_1
+			GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
+		elif event.keycode == KEY_0:
+			currentlySelectedIndex = 9
+			GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
+		currentlySelected = inventory[currentlySelectedIndex]
 	if event.is_action_pressed("open_menu"):
 		play_sound(load("res://sfx/LongBlip.wav"))
 		GlobalUI.showed_menu.emit()
@@ -126,6 +136,7 @@ func _on_item_detector_area_body_entered(body: Node3D) -> void:
 	else:
 		var newSlot = ItemStorage.new()
 		newSlot.data = body.itemData
+		newSlot.amount += 1
 		if !check_inventory_for_item_exist(newSlot.data):
 			print("new item being added. " + str(newSlot))
 			if check_inventory_for_item_exist(load("res://resources/items/air.tres")):
@@ -138,9 +149,11 @@ func _on_item_detector_area_body_entered(body: Node3D) -> void:
 				inventory[whereItem].amount += 1
 				inventory[whereItem].amount = clamp(inventory[whereItem].amount,0,inventory[whereItem].data.stackSize)
 		updated_inventory.emit(inventory)
+		print("added " + body.itemData.name + " to inventory")
 		body.queue_free()
+		GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
 		play_sound(load("res://sfx/Pickup8.wav"),true)
-		print("added" + body.itemData.name + " to inventory")
+	
 			
 ## our "has" function  because the resources dont come from gdscript??
 ## returns true if found in inventory

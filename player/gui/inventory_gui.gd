@@ -7,7 +7,6 @@ var dataT:Array[ItemStorage]
 func _ready() -> void:
 	GlobalUI.showed_inventory.connect(open_inventory)
 	GlobalUI.closed_inventory.connect(close_inventory)
-	
 func open_inventory(data:Array[ItemStorage]) -> void:
 	show()
 	dataT = data
