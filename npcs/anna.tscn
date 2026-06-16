@@ -6,7 +6,7 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_r71us"]
 size = Vector3(0.3369751, 0.5894165, 0.32714844)
 
-[node name="CharacterBody3D" type="CharacterBody3D" unique_id=1524606816 node_paths=PackedStringArray("sprite") groups=["specialNpcs"]]
+[node name="Anna" type="CharacterBody3D" unique_id=1524606816 node_paths=PackedStringArray("sprite") groups=["specialNpcs"]]
 script = ExtResource("1_r71us")
 isSpecialNpc = true
 sprite = NodePath("Sprite3D")
