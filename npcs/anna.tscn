@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://dh4slbhfkafl4"]
+
+[ext_resource type="Script" uid="uid://cuixnah5whfxb" path="res://npcs/anna.gd" id="1_r71us"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_r71us"]
+
+[node name="CharacterBody3D" type="CharacterBody3D" unique_id=1524606816 groups=["specialNpcs"]]
+script = ExtResource("1_r71us")
+
+[node name="Sprite3D" type="Sprite3D" parent="." unique_id=137924926]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2008737771]
+shape = SubResource("BoxShape3D_r71us")

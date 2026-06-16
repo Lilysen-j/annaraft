@@ -13,3 +13,11 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	sprite3D.rotate_z(spinSpeed * delta)
 	sprite3D.rotate_x(spinSpeed * delta)
+	if position.distance_to(get_tree().get_first_node_in_group("player").position) > 50:
+		set_physics_process(false)
+		hide()
+		set_process(false)
+	else:
+		set_physics_process(true)
+		show()
+		set_process(true)

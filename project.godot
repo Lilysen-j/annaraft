@@ -37,6 +37,11 @@ project/assembly_name="ANNARAFT"
 
 enabled=PackedStringArray("res://addons/ridiculous_coding/plugin.cfg")
 
+[global_group]
+
+player="accessable"
+specialNpcs="special npcs that are persistant"
+
 [input]
 
 move_left={

@@ -71,7 +71,6 @@ visible = false
 visible = false
 
 [node name="Cursor" type="CanvasLayer" parent="." unique_id=436804057]
-visible = false
 follow_viewport_enabled = true
 
 [node name="CursorSprite2D" type="Sprite2D" parent="Cursor" unique_id=140139494]
