@@ -37,17 +37,14 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 					var gY = floori(y + (chunkPos.y * World.chunkSize.y))
 					var depth = floori(height - gY)
 					var blockId:int = 0
-					if y == 0:
-						blockId = 8
-					elif depth < 0:
-						blockId =1
+					if depth < 0:
+						blockId = 1
 					elif depth >= 1 && depth < 25:
-						blockId =2
+						blockId = 0
 					elif depth >= 26 && depth < 63:
-						blockId =6
+						blockId = 3
 					elif depth == 64:
-						blockId = 7
-
+						blockId = 8
 					else:
 						blockId = 0
 					data[ x + (y * World.chunkSize.x ) + (z * World.chunkSize.x * World.chunkSize.y)] =blockId

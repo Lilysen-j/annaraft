@@ -1,16 +1,22 @@
 [gd_scene format=3 uid="uid://dh4slbhfkafl4"]
 
 [ext_resource type="Script" uid="uid://cuixnah5whfxb" path="res://npcs/anna.gd" id="1_r71us"]
+[ext_resource type="Texture2D" uid="uid://bb6xxf4lh1lk7" path="res://images/npc_textures/annastand.png" id="2_2lqp2"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_r71us"]
+size = Vector3(0.3369751, 0.5894165, 0.32714844)
 
-[node name="CharacterBody3D" type="CharacterBody3D" unique_id=1524606816 groups=["specialNpcs"]]
+[node name="CharacterBody3D" type="CharacterBody3D" unique_id=1524606816 node_paths=PackedStringArray("sprite") groups=["specialNpcs"]]
 script = ExtResource("1_r71us")
+isSpecialNpc = true
+sprite = NodePath("Sprite3D")
 
 [node name="Sprite3D" type="Sprite3D" parent="." unique_id=137924926]
 billboard = 1
+texture = ExtResource("2_2lqp2")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2008737771]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.033721924, 0, 0)
 shape = SubResource("BoxShape3D_r71us")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1272323308]

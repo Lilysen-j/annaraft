@@ -11,9 +11,10 @@
 [ext_resource type="Texture2D" uid="uid://c47gu8qj6amo5" path="res://images/hotbar_textures/hotbarunder.png" id="9_2ieo8"]
 [ext_resource type="Texture2D" uid="uid://kt5o0gd58ir" path="res://images/hotbar_textures/hpbar.png" id="9_8t03j"]
 [ext_resource type="Texture2D" uid="uid://ckxi037f6v8ek" path="res://images/hotbar_textures/manabar.png" id="10_2ieo8"]
+[ext_resource type="Script" uid="uid://cg4uv2gsaydf4" path="res://player/dialog.gd" id="12_ebec5"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_i3pqv"]
-size = Vector3(1, 1, 0.2866211)
+size = Vector3(1, 1, 0.1222229)
 
 [sub_resource type="Shader" id="Shader_1jxqw"]
 code = "shader_type canvas_item;
@@ -41,7 +42,7 @@ shader = SubResource("Shader_1jxqw")
 [sub_resource type="SphereShape3D" id="SphereShape3D_g6k8r"]
 radius = 0.8965138
 
-[node name="CharacterBody3D" type="CharacterBody3D" unique_id=754067624 node_paths=PackedStringArray("camera", "sfxPlayer", "raycast", "mobileControlsPathCanvas", "deathScreen", "firstPersonHud")]
+[node name="CharacterBody3D" type="CharacterBody3D" unique_id=754067624 node_paths=PackedStringArray("camera", "sfxPlayer", "raycast", "mobileControlsPathCanvas", "deathScreen", "firstPersonHud", "dialogBox")]
 script = ExtResource("1_onrkg")
 camera = NodePath("Camera3D")
 sfxPlayer = NodePath("AudioStreamPlayer2D")
@@ -49,13 +50,15 @@ raycast = NodePath("Camera3D/RayCast3D")
 mobileControlsPathCanvas = NodePath("Mobile")
 deathScreen = NodePath("Death")
 firstPersonHud = NodePath("FirstPersonHud")
+dialogBox = NodePath("DialogCanvasLayer")
 
 [node name="Sprite3D" type="Sprite3D" parent="." unique_id=1120107235]
 texture = ExtResource("2_i3pqv")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2140226717]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.017822266)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0044403076)
 shape = SubResource("BoxShape3D_i3pqv")
+debug_color = Color(1, 1, 1, 1)
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1334655673]
 environment = ExtResource("3_i3pqv")
@@ -84,6 +87,7 @@ texture = ExtResource("6_2hs0m")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ItemDetectorArea" unique_id=1264506468]
 shape = SubResource("SphereShape3D_g6k8r")
+debug_color = Color(0.9372549, 0, 0.627451, 1)
 
 [node name="Inventory" type="CanvasLayer" parent="." unique_id=924953157 node_paths=PackedStringArray("itemList")]
 visible = false
@@ -203,6 +207,7 @@ scale = Vector2(3.0733573, 3.0733573)
 uppercase = true
 
 [node name="Death" type="CanvasLayer" parent="." unique_id=1506388552]
+visible = false
 
 [node name="HBoxContainer" type="HBoxContainer" parent="Death" unique_id=556111541]
 anchors_preset = 14
@@ -243,6 +248,45 @@ bblahajh
 
 i lost my blahaj"
 
+[node name="DialogCanvasLayer" type="CanvasLayer" parent="." unique_id=278330343 node_paths=PackedStringArray("dialogLabel", "namelabel")]
+visible = false
+script = ExtResource("12_ebec5")
+dialogLabel = NodePath("DialogPanelContainer/RichTextLabel")
+namelabel = NodePath("NamePanel/RichTextLabel")
+
+[node name="NamePanel" type="Panel" parent="DialogCanvasLayer" unique_id=487222834]
+offset_left = 45.0
+offset_top = 128.0
+offset_right = 221.0
+offset_bottom = 178.0
+
+[node name="RichTextLabel" type="RichTextLabel" parent="DialogCanvasLayer/NamePanel" unique_id=2008912218]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DialogPanelContainer" type="PanelContainer" parent="DialogCanvasLayer" unique_id=1539528903]
+offset_left = 42.0
+offset_top = 184.0
+offset_right = 379.0
+offset_bottom = 399.0
+
+[node name="RichTextLabel" type="RichTextLabel" parent="DialogCanvasLayer/DialogPanelContainer" unique_id=108249191]
+layout_mode = 2
+size_flags_stretch_ratio = 20.0
+bbcode_enabled = true
+fit_content = true
+
+[node name="CloseButton" type="Button" parent="DialogCanvasLayer/DialogPanelContainer" unique_id=677833271]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+text = "to close, press (tab) or (e)"
+
 [connection signal="body_entered" from="ItemDetectorArea" to="." method="_on_item_detector_area_body_entered"]
 [connection signal="pressed" from="Death/HBoxContainer/RespawnButton" to="." method="_on_respawn_button_pressed"]
 [connection signal="pressed" from="Death/HBoxContainer/ReturnMenuButton2" to="." method="_on_return_menu_button_2_pressed"]
+[connection signal="pressed" from="DialogCanvasLayer/DialogPanelContainer/CloseButton" to="DialogCanvasLayer" method="_on_close_button_pressed"]

@@ -16,10 +16,12 @@ class_name Player
 signal block_broken(pos:Vector3i)
 ## when block places, sends position of block place and id to fill with
 signal block_placed(pos:Vector3i,id:int)
+@export_category("canvases ui")
 ## mobile controls, i have added this here as a safegaurd if someone is playing on andriod and the toggle: "visible on mobile" doesnt work.
 @export var mobileControlsPathCanvas:CanvasLayer
 @export var deathScreen:CanvasLayer
 @export var firstPersonHud:CanvasLayer
+@export var dialogBox:CanvasLayer
 @export_category("inventory")
 ## the size of inventoryto  in slots, 
 @export var inventorySize:int = 20
@@ -41,6 +43,7 @@ var yFromJump:float
 var footstepSounds = [load("res://sfx/Mutant1.wav"),load("res://sfx/Mutant2.wav"),load("res://sfx/Mutant3.wav"),load("res://sfx/Mutant.wav")]
 
 func _ready() -> void:
+	add_to_group("player")
 	if OS.get_name() == "Android" || OS.get_name() == "iOS":
 		mobileControlsPathCanvas.show()
 	else:
@@ -228,11 +231,9 @@ func die() -> void:
 	firstPersonHud.hide()
 	if OS.get_name() == "Android" || OS.get_name() == "iOS":
 		mobileControlsPathCanvas.hide()
-		
 	Engine.time_scale = 0.1
 	print("player dead!!")
 	pass
-
 
 func _on_respawn_button_pressed() -> void:
 	deathScreen.hide()

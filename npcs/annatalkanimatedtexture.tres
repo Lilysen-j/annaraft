@@ -1,0 +1,10 @@
+[gd_resource type="AnimatedTexture" format=3 uid="uid://cfqd7lwkhdn1x"]
+
+[ext_resource type="Texture2D" uid="uid://bb6xxf4lh1lk7" path="res://images/npc_textures/annastand.png" id="1_5oy4f"]
+[ext_resource type="Texture2D" uid="uid://bkukw06xe6qri" path="res://images/npc_textures/annastandtalk.png" id="2_r1fif"]
+
+[resource]
+frames = 2
+frame_0/texture = ExtResource("1_5oy4f")
+frame_1/texture = ExtResource("2_r1fif")
+frame_1/duration = 1.0

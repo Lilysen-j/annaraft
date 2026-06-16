@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://dffh4gsxqs1o8" path="res://runningnumber.gd" id="3_fn3g3"]
 [ext_resource type="Script" uid="uid://6umfqt5op2q8" path="res://world/chunk_maker.gd" id="4_sc4t8"]
 [ext_resource type="Texture2D" uid="uid://d1stwvalynxk6" path="res://images/blocktextures.png" id="6_fn3g3"]
+[ext_resource type="PackedScene" uid="uid://dh4slbhfkafl4" path="res://npcs/anna.tscn" id="7_sc4t8"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_036b0"]
 shading_mode = 2
@@ -28,6 +29,7 @@ player = NodePath("CharacterBody3D")
 tickTimer = NodePath("TickTimer")
 
 [node name="CharacterBody3D" parent="." unique_id=754067624 instance=ExtResource("1_h5o24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 128, 0)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2104152498]
 transform = Transform3D(1, 0, 0, 0, -0.076632015, 0.99705946, 0, -0.99705946, -0.07663202, 0, 53.01483, 0)
@@ -48,6 +50,10 @@ noise = SubResource("FastNoiseLite_036b0")
 
 [node name="TickTimer" type="Timer" parent="." unique_id=1962548634]
 process_callback = 0
+
+[node name="CharacterBody3D2" parent="." unique_id=1524606816 instance=ExtResource("7_sc4t8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 128, 0)
+spawnPosition = Vector3i(0, 128, 0)
 
 [connection signal="timeout" from="TickTimer" to="." method="_on_tick_timer_timeout"]
 [connection signal="timeout" from="TickTimer" to="DirectionalLight3D" method="_on_tick_timer_timeout"]
