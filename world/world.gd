@@ -65,7 +65,7 @@ func _on_tick_timer_timeout() -> void:
 				chunkVisuals[i].queue_free()
 				chunkVisuals.erase(i)
 				#world.erase(i)
-
+	GlobalUI.ticked.emit()
 
 func on_chunk_done() -> void:
 	player.motion_mode = CharacterBody3D.MOTION_MODE_GROUNDED
@@ -82,7 +82,28 @@ func update_chunk_visual(chunk_position: Vector3i):
 	var data = world[chunk_position]
 	var new_visual = chunkMaker.make_chunk_visual(world, data, chunk_position)
 	chunkVisuals[chunk_position] = new_visual
-
+	
+	# ALSO AI GENERATED
+	# general rule of thumb, if anything in here uses underscores as variable spaces
+	# that is ai, or at least has been rewritten by ai
+	# i use camelCase
+func trigger_smart_chunk_updates(cords: Vector3i, chunkPosition: Vector3i) -> void:
+	# 1. Always update the chunk the block belongs to
+	update_chunk_visual(chunkPosition)
+	
+	# 2. Only update neighbors if the block sits on a local boundary edge
+	var local_x = posmod(cords.x, chunkSize.x)
+	var local_z = posmod(cords.z, chunkSize.z)
+	
+	if local_x == 0:
+		update_chunk_visual(chunkPosition + Vector3i(-1, 0, 0))
+	elif local_x == chunkSize.x - 1:
+		update_chunk_visual(chunkPosition + Vector3i(1, 0, 0))
+		
+	if local_z == 0:
+		update_chunk_visual(chunkPosition + Vector3i(0, 0, -1))
+	elif local_z == chunkSize.z - 1:
+		update_chunk_visual(chunkPosition + Vector3i(0, 0, 1))
 func on_block_placed(cords:Vector3i,id:String) -> void:
 	
 		var chunkPosition:Vector3i = Vector3i(floori(cords.x / float(chunkSize.x)),floori(cords.y / float(chunkSize.y)),floori(cords.z /float(chunkSize.z)))
@@ -91,14 +112,11 @@ func on_block_placed(cords:Vector3i,id:String) -> void:
 		var blockId = GlobalData.blockDatabase.find(load(dataPlace))
 		if chunkPosition.y >= 1 || chunkPosition.y <= 0: 
 			world[chunkPosition][index] = blockId
-			update_chunk_visual(chunkPosition)
-			update_chunk_visual(chunkPosition + Vector3i(1,0,0))
-			update_chunk_visual(chunkPosition + Vector3i(-1,0,0))
-			update_chunk_visual(chunkPosition + Vector3i(0,0,1))
-			update_chunk_visual(chunkPosition + Vector3i(0,0,-1))
+			trigger_smart_chunk_updates(cords,chunkPosition)
 			print("at: " + str(chunkPosition) +  "block:" + str(id) +  "placed at:" + str(index))
 				
 func on_block_broken(cords:Vector3i) -> void:
+	
 	var chunkPosition:Vector3i = Vector3i(floori(cords.x / float(chunkSize.x)),floori(cords.y / float(chunkSize.y)),floori(cords.z /float(chunkSize.z)))
 	var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)
 	var droppedDataItem:ItemData
@@ -119,11 +137,7 @@ func on_block_broken(cords:Vector3i) -> void:
 		
 
 	world[chunkPosition][index] = 0
-	update_chunk_visual(chunkPosition)
-	update_chunk_visual(chunkPosition + Vector3i(1,0,0))
-	update_chunk_visual(chunkPosition + Vector3i(-1,0,0))
-	update_chunk_visual(chunkPosition + Vector3i(0,0,1))
-	update_chunk_visual(chunkPosition + Vector3i(0,0,-1))
+	trigger_smart_chunk_updates(cords,chunkPosition)
 	print("at: " + str(chunkPosition) +  "block:" + str(0) +  "broken at:" + str(index))
 
 

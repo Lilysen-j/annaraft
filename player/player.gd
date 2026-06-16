@@ -31,7 +31,11 @@ var currentlySelectedIndex:int = 0
 var isInventoryOpen:bool = false
 ## when inventory updates
 signal updated_inventory(inventory:Array[ItemStorage])
-
+## health
+var hp:float = 100.0
+## when you jump or is in air, store y
+var yFromJump:float
+var footstepSounds = [load("res://sfx/Mutant1.wav"),load("res://sfx/Mutant2.wav"),load("res://sfx/Mutant3.wav"),load("res://sfx/Mutant.wav")]
 func _ready() -> void:
 	if OS.get_name() == "Android" || OS.get_name() == "iOS":
 		mobileControlsPathCanvas.show()
@@ -47,13 +51,11 @@ func _ready() -> void:
 	GlobalUI.closed_menu.connect(is_menu_or_inventory_closed)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
-
+	GlobalUI.ticked.connect(on_tick)
 func _process(delta: float) -> void:
-	if position.y < 0:
-		position.y = 40
 	var inputVector:Vector2 = Input.get_vector("move_left","move_right","move_up","move_down")
 	var inputAxis:float = Input.get_axis("move_jump","move_interact")
-	var footstepSounds = [load("res://sfx/Mutant1.wav"),load("res://sfx/Mutant2.wav"),load("res://sfx/Mutant3.wav"),load("res://sfx/Mutant.wav")]
+	
 	if !is_on_floor() && motion_mode != MotionMode.MOTION_MODE_FLOATING:
 			velocity += get_gravity() * delta
 	var direction:Vector3 = transform.basis * Vector3(inputVector.x,0,inputVector.y).normalized()
@@ -111,15 +113,17 @@ func _input(event: InputEvent) -> void:
 				return
 			if currentlySelected != null:
 				var raycastGot = raycast.get_collision_point() + (raycast.get_collision_normal() * 0.1)
-				if currentlySelected.amount != 0:
-					currentlySelected.amount -= 1
+				if currentlySelected.amount > 0:
 					block_placed.emit(Vector3i(floori(raycastGot.x),floori(raycastGot.y), floori(raycastGot.z)), currentlySelected.data.places)
-				if currentlySelected.amount == 0:
-					var turnToAir = ItemStorage.new()
-					turnToAir.data = load("res://resources/items/air.tres")
-					currentlySelected = turnToAir
-				GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
+					currentlySelected.amount -= 1
+					if currentlySelected.amount == 0:
+						var turnToAir = ItemStorage.new()
+						turnToAir.data = load("res://resources/items/air.tres")
+						turnToAir.amount = 0
+						inventory[currentlySelectedIndex] = turnToAir
+						currentlySelected = inventory[currentlySelectedIndex]
 				play_sound(load("res://sfx/place.wav"))
+				GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
 	if event is InputEventMouseMotion:
 			rotation.y -= event.relative.x / sensitivity
 			camera.rotation.x -= event.relative.y / sensitivity
@@ -139,27 +143,44 @@ func _on_item_detector_area_body_entered(body: Node3D) -> void:
 	if not body is ItemEntity:
 		return
 	else:
+		GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
 		var newSlot = ItemStorage.new()
 		newSlot.data = body.itemData
 		newSlot.amount += 1
 		if !check_inventory_for_item_exist(newSlot.data):
 			print("new item being added. " + str(newSlot))
-			if check_inventory_for_item_exist(load("res://resources/items/air.tres")):
-				var airslot:int = check_inventory_for_item_index(load("res://resources/items/air.tres"))
-				print("trie found air at " + str(airslot))
-				inventory[airslot].data = newSlot.data
+			var airslot:int = check_inventory_for_item_index(load("res://resources/items/air.tres"))
+			print("trie found air at " + str(airslot))
+			inventory[airslot].data = newSlot.data
+			inventory[airslot].amount += 1
+			updated_inventory.emit(inventory)
+			print("added " + body.itemData.name + " to inventory")
+			body.queue_free()
+			play_sound(load("res://sfx/Pickup8.wav"),true)
+				
 		else:
 			if check_inventory_for_item_exist(newSlot.data):
 				var whereItem = check_inventory_for_item_index(newSlot.data)
-				inventory[whereItem].amount += 1
-				inventory[whereItem].amount = clamp(inventory[whereItem].amount,0,inventory[whereItem].data.stackSize)
-		updated_inventory.emit(inventory)
-		print("added " + body.itemData.name + " to inventory")
-		body.queue_free()
-		GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
-		play_sound(load("res://sfx/Pickup8.wav"),true)
-	
-			
+				if inventory[whereItem].amount < inventory[whereItem].data.stackSize:
+					inventory[whereItem].amount = clamp(inventory[whereItem].amount + 1,0,inventory[whereItem].data.stackSize)
+					inventory[whereItem].data = newSlot.data
+					updated_inventory.emit(inventory)
+					print("added " + body.itemData.name + " to inventory")
+					body.queue_free()
+					play_sound(load("res://sfx/Pickup8.wav"),true)
+				else:
+					if check_inventory_for_item_exist(load("res://resources/items/air.tres")):
+						var airslot:int = check_inventory_for_item_index(load("res://resources/items/air.tres"))
+						print("trie found air at " + str(airslot))
+						inventory[airslot].data = newSlot.data
+						inventory[airslot].amount += 1
+						updated_inventory.emit(inventory)
+						print("added " + body.itemData.name + " to inventory")
+						body.queue_free()
+						play_sound(load("res://sfx/Pickup8.wav"),true)
+					else:
+						return
+	GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
 ## our "has" function  because the resources dont come from gdscript??
 ## returns true if found in inventory
 func check_inventory_for_item_exist(item:ItemData) -> bool:
@@ -176,3 +197,29 @@ func check_inventory_for_item_index(item:ItemData) -> int:
 		if inventory[i].data == item:
 			return i
 	return -1
+func take_damage(damage:float) -> void:
+	hp -= damage
+	play_sound([load("res://sfx/Hurt2.wav"),load("res://sfx/Hurt.wav")].pick_random(),true)
+	if hp <= 0:
+		play_sound(load("res://sfx/Hurt2.wav"))
+		die()
+func on_tick() -> void:
+	if hp < 50.0:
+		hp += 1
+		GlobalUI.changed_hp.emit(hp)
+	if position.y < 0:
+		position.y = 65
+		yFromJump = position.y
+	if !is_on_floor():
+		if position.y > yFromJump:
+			yFromJump = position.y
+	else:
+		var fallDistance = yFromJump - position.y
+		if fallDistance > 5:
+			take_damage(yFromJump - position.y)
+			GlobalUI.changed_hp.emit(hp)
+		yFromJump = position.y
+func die() -> void:
+	
+	print("player dead!!")
+	pass

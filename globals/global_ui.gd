@@ -1,7 +1,17 @@
 extends Node
+@warning_ignore("unused_signal")
 signal showed_menu
+@warning_ignore("unused_signal")
 signal closed_menu
+@warning_ignore("unused_signal")
 signal showed_inventory(inventoryData:Array[ItemStorage])
+@warning_ignore("unused_signal")
 signal closed_inventory
+@warning_ignore("unused_signal")
 signal updated_inventory(inventory:Array[ItemStorage])
+@warning_ignore("unused_signal")
 signal updated_hotbar(currentlySelected:int,inventory:Array[ItemStorage] )
+@warning_ignore("unused_signal")
+signal changed_hp(hp:float)
+@warning_ignore("unused_signal")
+signal ticked()

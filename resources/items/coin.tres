@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://u0adqrma8u4d"]
+
+[ext_resource type="Script" uid="uid://wrwxu3pout2y" path="res://resources/item_data.gd" id="1_vjlgh"]
+[ext_resource type="Texture2D" uid="uid://b8whcsvs4v8ef" path="res://images/item_textures/1ccoin.png" id="2_nba5c"]
+
+[resource]
+script = ExtResource("1_vjlgh")
+name = "coin"
+texture = ExtResource("2_nba5c")
+stackSize = 999
+description = "a coin. tradable"
+metadata/_custom_type_script = "uid://wrwxu3pout2y"

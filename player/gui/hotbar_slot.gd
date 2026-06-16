@@ -20,5 +20,7 @@ func update_slot() -> void:
 	elif selected == false:
 		texture = unselectedHotbarSlot
 		icon.tooltip_text = itemDataStorage.data.description
+	if itemDataStorage.data == load("res://resources/items/air.tres"):
+		icon.texture = null
 	icon.texture = itemDataStorage.data.texture
 	amountLabel.text = str(itemDataStorage.amount)
