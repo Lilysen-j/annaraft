@@ -5,18 +5,20 @@ func _ready() -> void:
 
 func load_block_files() -> void:
 	for file in DirAccess.get_files_at("res://resources/blocks/"):
-		if file.get_extension() == "tres":
-			print("block found " + str(file))
-			blockDatabase.push_back( load("res://resources/blocks/"+file))
+		var exportFile:String = file.trim_suffix(".remap")
+		if exportFile.get_extension() == "tres":
+			print("block found " + str(exportFile))
+			blockDatabase.push_back( load("res://resources/blocks/"+exportFile))
 		else:
 			print("found something disgusting in res://resources/blocks/")
 			
 
 func load_item_files() -> void:
 	for file in DirAccess.get_files_at("res://resources/items/"):
-		if file.get_extension() == "tres":
-			print("item found " + str(file))
-			itemDatabase.push_back( load("res://resources/items/"+file))
+		var exportFile:String = file.trim_suffix(".remap")
+		if exportFile.get_extension() == "tres":
+			print("item found " + str(exportFile))
+			itemDatabase.push_back( load("res://resources/items/"+exportFile))
 		else:
 			print("found something disgusting in res://resources/items/")
 	# yea they print(blockPalette) correctly
