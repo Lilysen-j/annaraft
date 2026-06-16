@@ -18,6 +18,8 @@ signal block_broken(pos:Vector3i)
 signal block_placed(pos:Vector3i,id:int)
 ## mobile controls, i have added this here as a safegaurd if someone is playing on andriod and the toggle: "visible on mobile" doesnt work.
 @export var mobileControlsPathCanvas:CanvasLayer
+@export var deathScreen:CanvasLayer
+@export var firstPersonHud:CanvasLayer
 @export_category("inventory")
 ## the size of inventoryto  in slots, 
 @export var inventorySize:int = 20
@@ -30,12 +32,14 @@ var currentlySelected:ItemStorage
 var currentlySelectedIndex:int = 0
 var isInventoryOpen:bool = false
 ## when inventory updates
+
 signal updated_inventory(inventory:Array[ItemStorage])
 ## health
 var hp:float = 100.0
 ## when you jump or is in air, store y
 var yFromJump:float
 var footstepSounds = [load("res://sfx/Mutant1.wav"),load("res://sfx/Mutant2.wav"),load("res://sfx/Mutant3.wav"),load("res://sfx/Mutant.wav")]
+
 func _ready() -> void:
 	if OS.get_name() == "Android" || OS.get_name() == "iOS":
 		mobileControlsPathCanvas.show()
@@ -220,6 +224,22 @@ func on_tick() -> void:
 			GlobalUI.changed_hp.emit(hp)
 		yFromJump = position.y
 func die() -> void:
-	
+	deathScreen.show()
+	firstPersonHud.hide()
+	if OS.get_name() == "Android" || OS.get_name() == "iOS":
+		mobileControlsPathCanvas.hide()
+		
+	Engine.time_scale = 0.1
 	print("player dead!!")
 	pass
+
+
+func _on_respawn_button_pressed() -> void:
+	deathScreen.hide()
+	firstPersonHud.show()
+	if OS.get_name() == "Android" || OS.get_name() == "iOS":
+		mobileControlsPathCanvas.show()
+	position = Vector3(0,64,0)
+
+func _on_return_menu_button_2_pressed() -> void:
+	get_tree().change_scene_to_file("res://mainmenu/menu.tscn")

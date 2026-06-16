@@ -41,12 +41,14 @@ shader = SubResource("Shader_1jxqw")
 [sub_resource type="SphereShape3D" id="SphereShape3D_g6k8r"]
 radius = 0.8965138
 
-[node name="CharacterBody3D" type="CharacterBody3D" unique_id=754067624 node_paths=PackedStringArray("camera", "sfxPlayer", "raycast", "mobileControlsPathCanvas")]
+[node name="CharacterBody3D" type="CharacterBody3D" unique_id=754067624 node_paths=PackedStringArray("camera", "sfxPlayer", "raycast", "mobileControlsPathCanvas", "deathScreen", "firstPersonHud")]
 script = ExtResource("1_onrkg")
 camera = NodePath("Camera3D")
 sfxPlayer = NodePath("AudioStreamPlayer2D")
 raycast = NodePath("Camera3D/RayCast3D")
 mobileControlsPathCanvas = NodePath("Mobile")
+deathScreen = NodePath("Death")
+firstPersonHud = NodePath("FirstPersonHud")
 
 [node name="Sprite3D" type="Sprite3D" parent="." unique_id=1120107235]
 texture = ExtResource("2_i3pqv")
@@ -200,4 +202,47 @@ grow_vertical = 2
 scale = Vector2(3.0733573, 3.0733573)
 uppercase = true
 
+[node name="Death" type="CanvasLayer" parent="." unique_id=1506388552]
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Death" unique_id=556111541]
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 107.000015
+offset_top = -17.0
+offset_right = -771.5795
+offset_bottom = 14.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(3.4562156, 3.4562156)
+size_flags_horizontal = 3
+
+[node name="RespawnButton" type="Button" parent="Death/HBoxContainer" unique_id=1386221404]
+layout_mode = 2
+size_flags_horizontal = 2
+text = "Respawn"
+
+[node name="ReturnMenuButton2" type="Button" parent="Death/HBoxContainer" unique_id=75876440]
+layout_mode = 2
+size_flags_horizontal = 2
+text = "To menu"
+
+[node name="Label" type="Label" parent="Death" unique_id=1835657912]
+offset_left = 347.0
+offset_top = 84.00001
+offset_right = 464.0
+offset_bottom = 289.0
+scale = Vector2(2.642152, 2.642152)
+text = "YOU DIED!!!!
+bblahajh
+
+
+
+
+
+i lost my blahaj"
+
 [connection signal="body_entered" from="ItemDetectorArea" to="." method="_on_item_detector_area_body_entered"]
+[connection signal="pressed" from="Death/HBoxContainer/RespawnButton" to="." method="_on_respawn_button_pressed"]
+[connection signal="pressed" from="Death/HBoxContainer/ReturnMenuButton2" to="." method="_on_return_menu_button_2_pressed"]
