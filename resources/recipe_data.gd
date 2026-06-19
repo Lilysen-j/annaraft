@@ -1,6 +1,6 @@
 extends Resource
 class_name RecipeData
-
+## 
 enum Grid {
 	TOP_LEFT = 0,    TOP_MID = 1,    TOP_RIGHT = 2,
 	MID_LEFT = 3,    CENTER = 4,     MID_RIGHT = 5,
@@ -25,5 +25,5 @@ enum Grid {
 	0,0,0,
 ]
 @export_category("Output")
-@export var outputItem:ItemData
-@export var outputAmount:ItemData
+@export var outputItem:ItemData = load("res://resources/items/air.tres")
+@export var outputAmount:int = 1
