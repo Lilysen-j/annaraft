@@ -3,7 +3,8 @@ class_name InventoryGui
 
 @export var itemList:ItemList
 var dataT:Array[ItemStorage]
-
+@export var craftPanel:PanelContainer
+var crafting:bool = false
 func _ready() -> void:
 	GlobalUI.showed_inventory.connect(open_inventory)
 	GlobalUI.closed_inventory.connect(close_inventory)

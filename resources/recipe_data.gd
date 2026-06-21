@@ -27,3 +27,10 @@ enum Grid {
 @export_category("Output")
 @export var outputItem:ItemData = load("res://resources/items/air.tres")
 @export var outputAmount:int = 1
+
+## gets ItemStorage and amount
+func get_output_item() -> ItemStorage:
+	var outputItemStorage:ItemStorage = ItemStorage.new()
+	outputItemStorage.data = outputItem
+	outputItemStorage.amount = outputAmount
+	return outputItemStorage
