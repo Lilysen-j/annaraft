@@ -172,30 +172,32 @@ func _on_item_detector_area_body_entered(body: Node3D) -> void:
 			print("added " + body.itemData.name + " to inventory")
 			body.queue_free()
 			play_sound(load("res://sfx/Pickup8.wav"),true)
+			GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
 				
+		elif check_inventory_for_item_exist(newSlot.data):
+			var whereItem = check_inventory_for_item_index(newSlot.data)
+			if inventory[whereItem].amount <= inventory[whereItem].data.stackSize:
+				inventory[whereItem].amount = clamp(inventory[whereItem].amount + 1,0,inventory[whereItem].data.stackSize)
+				inventory[whereItem].data = newSlot.data
+				updated_inventory.emit(inventory)
+				print("added " + body.itemData.name + " to inventory")
+				body.queue_free()
+				play_sound(load("res://sfx/Pickup8.wav"),true)
+				GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
+		elif check_inventory_for_item_exist(load("res://resources/items/air.tres")):
+			var airslot:int = check_inventory_for_item_index(load("res://resources/items/air.tres"))
+			print("trie found air at " + str(airslot))
+			inventory[airslot].data = newSlot.data
+			inventory[airslot].amount += 1
+			updated_inventory.emit(inventory)
+			print("added " + body.itemData.name + " to inventory")
+			body.queue_free()
+			play_sound(load("res://sfx/Pickup8.wav"),true)
+			GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
 		else:
-			if check_inventory_for_item_exist(newSlot.data):
-				var whereItem = check_inventory_for_item_index(newSlot.data)
-				if inventory[whereItem].amount < inventory[whereItem].data.stackSize:
-					inventory[whereItem].amount = clamp(inventory[whereItem].amount + 1,0,inventory[whereItem].data.stackSize)
-					inventory[whereItem].data = newSlot.data
-					updated_inventory.emit(inventory)
-					print("added " + body.itemData.name + " to inventory")
-					body.queue_free()
-					play_sound(load("res://sfx/Pickup8.wav"),true)
-				else:
-					if check_inventory_for_item_exist(load("res://resources/items/air.tres")):
-						var airslot:int = check_inventory_for_item_index(load("res://resources/items/air.tres"))
-						print("trie found air at " + str(airslot))
-						inventory[airslot].data = newSlot.data
-						inventory[airslot].amount += 1
-						updated_inventory.emit(inventory)
-						print("added " + body.itemData.name + " to inventory")
-						body.queue_free()
-						play_sound(load("res://sfx/Pickup8.wav"),true)
-					else:
-						return
-	GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
+			pass
+
+	
 
 ## our "has" function  because the resources dont come from gdscript??
 ## returns true if found in inventory
@@ -246,12 +248,15 @@ func die() -> void:
 		mobileControlsPathCanvas.hide()
 	Engine.time_scale = 0.1
 	print("player dead!!")
-	pass
+	
+
 ## function to start crafting proccess
 func start_crafting() -> void:
 	isCrafting = true
 	isNearCraftingTable = true
 	GlobalUI.is_crafting.emit(isCrafting,isNearCraftingTable)
+
+## toggles suffocation
 func toggle_is_suffocating() -> void:
 	match isSuffocating:
 		false:
@@ -260,6 +265,7 @@ func toggle_is_suffocating() -> void:
 			isSuffocating = false
 		_:
 			isSuffocating = true
+
 ## to toggle the isNearCraftingTable boolean
 func toggle_near_crafting_table() -> void:
 	match  isNearCraftingTable:
@@ -269,6 +275,7 @@ func toggle_near_crafting_table() -> void:
 			isNearCraftingTable = false
 		_:
 			isNearCraftingTable = false
+
 func _on_respawn_button_pressed() -> void:
 	deathScreen.hide()
 	firstPersonHud.show()

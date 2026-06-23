@@ -90,6 +90,7 @@ shape = SubResource("SphereShape3D_g6k8r")
 debug_color = Color(0.9372549, 0, 0.627451, 1)
 
 [node name="Inventory" type="CanvasLayer" parent="." unique_id=924953157 node_paths=PackedStringArray("itemList")]
+visible = false
 script = ExtResource("7_boad6")
 itemList = NodePath("Control/ItemList")
 

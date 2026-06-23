@@ -4,10 +4,10 @@ class_name World
 @export var chunkMaker:ChunkMaker
 @export var player:Player
 @export var renderDistance:int = 2
-# of 16: 1, 8, 1
+# this is in 1 meter blocks so 1 chunk is 4096 blocks
 static var chunkSize:Vector3i = Vector3i(16,16,16)
 @export var tickTimer:Timer
-const worldSize:Vector3i = Vector3i(8,1,8)
+const worldSize:Vector3i = Vector3i(8,8,8)
 ## this is a vector3i and a Array[int]
 var world:Dictionary[Vector3i,Array]
 var chunkVisuals:Dictionary[Vector3i,Node3D]
@@ -18,7 +18,7 @@ var previousChunkPosition = Vector3i.MAX
 var itemsSpawnedArray:Array[ItemEntity] = []
 
 func _ready():
-	player.motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+	player.motion_mode = player.MOTION_MODE_FLOATING
 	player.block_broken.connect(on_block_broken)
 	player.block_placed.connect(on_block_placed)
 	print_rich("[wave][color=green]World gen start[color=green][wave]")
@@ -27,13 +27,17 @@ func _ready():
 	tickTimer.autostart = true
 	tickTimer.start()
 	if useLocalTime == true:
-		chunkMaker.noise.seed  = worldSeed.hash() + Time.get_datetime_string_from_system(true,false).hash()
+		chunkMaker.terrarainNoise.seed  = worldSeed.hash() + Time.get_datetime_string_from_system(true,false).hash()
+		chunkMaker.moistNoise.seed  = worldSeed.hash() + Time.get_datetime_string_from_system(true,false).hash()
 	else:
-		chunkMaker.noise.seed = worldSeed.hash()
+		chunkMaker.terrarainNoise.seed = worldSeed.hash()
+		chunkMaker.moistNoise.seed = worldSeed.hash()
 	chunkMaker.chunk_done.connect(on_chunk_done)
-	chunkMaker.noise.frequency = 0.02
-	chunkMaker.noise.noise_type = FastNoiseLite.TYPE_PERLIN
-	spawn_player(player)
+	chunkMaker.terrarainNoise.frequency = 0.02
+	chunkMaker.moistNoise.frequency = 0.4
+	chunkMaker.terrarainNoise.noise_type = FastNoiseLite.TYPE_PERLIN
+	chunkMaker.moistNoise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	spawn_player()
 func _on_tick_timer_timeout() -> void:
 	var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),floori(player.position.y / float(chunkSize.y)),floori(player.position.z /float(chunkSize.z)))
 	if previousChunkPosition != playerChunkPosition:
@@ -58,7 +62,7 @@ func _on_tick_timer_timeout() -> void:
 						chunkVisuals.get_or_add(combinedChunkPosition,chunk)
 		var chunkRemove:Array[Vector3i]
 		for i in chunkVisuals.keys():
-			if abs(i.x - playerChunkPosition.x) > renderDistance ||  abs(i.z - playerChunkPosition.z) > renderDistance:
+			if abs(i.x - playerChunkPosition.x) > renderDistance ||  abs(i.y - playerChunkPosition.y) > renderDistance || abs(i.z - playerChunkPosition.z) > renderDistance:
 				chunkRemove.append(i)
 		for i in chunkRemove:
 			if chunkVisuals.has(i):
@@ -66,7 +70,8 @@ func _on_tick_timer_timeout() -> void:
 				chunkVisuals[i].queue_free()
 				chunkVisuals.erase(i)
 				#world.erase(i)
-	player_block_check(playerChunkPosition)
+	if world[playerChunkPosition] != null:
+		player_block_check(playerChunkPosition)
 	GlobalUI.ticked.emit()
 
 func on_chunk_done() -> void:
@@ -142,23 +147,26 @@ func on_block_broken(cords:Vector3i) -> void:
 	trigger_smart_chunk_updates(cords,chunkPosition)
 	print("at: " + str(chunkPosition) +  "block:" + str(0) +  "broken at:" + str(index))
 
-func spawn_player(playerNode:CharacterBody3D) -> void:
-	var surface_height = chunkMaker.noise.get_noise_2d(0,0) + chunkSize.y
-	playerNode.global_position = Vector3(0.5,surface_height + 5.0,0.5)
+func spawn_player() -> void:
+	var surfaceHeight = chunkMaker.terrarainNoise.get_noise_2d(0,0) + chunkSize.y
+	player.global_position = Vector3(0.5,surfaceHeight + 5,0.5)
 
 func player_block_check(currentPlayerChunk:Vector3i) -> void:
 	
 	var playerHeadBlock = world[currentPlayerChunk][chunkMaker.get_chunk_data_index(int(player.position.x ) % 16,int(player.position.y) % 16,int(player.position.z) % 16)]
-	if playerHeadBlock != GlobalData.blockDatabase.find(load("res://resources/blocks/air_block.tres")):
-		player.toggle_is_suffocating()
-	for x in range(3 - player.position.x, player.position.x + 3):
-		for y in range(3 - player.position.z, player.position.z + 3):
-			for z in range(3 - player.position.z, player.position.z + 3):
-				var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),floori(player.position.y / float(chunkSize.y)),floori(player.position.z /float(chunkSize.z)))
-				var playerBlockPos = chunkMaker.get_chunk_data_index(int(x) % 16,int(y) % 16,int(z) % 16)
-				if playerBlockPos != 0:
-					player.take_damage(5)
-					player.velocity *= 5
-				if playerBlockPos == GlobalData.blockDatabase.find(load("res://resources/blocks/crafting_table_block.tres")):
-					player.toggle_near_crafting_table()
-					player.start_crafting()
+	if playerHeadBlock != null:
+		if playerHeadBlock != GlobalData.blockDatabase.find(load("res://resources/blocks/air_block.tres")):
+			player.toggle_is_suffocating()
+			player.velocity *= 5
+			
+		for x in range(3 - player.position.x, player.position.x + 3):
+			for y in range(3 - player.position.z, player.position.z + 3):
+				for z in range(3 - player.position.z, player.position.z + 3):
+					var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),floori(player.position.y / float(chunkSize.y)),floori(player.position.z /float(chunkSize.z)))
+					var localBlockPos = chunkMaker.get_chunk_data_index(int(x) % 16,int(y) % 16,int(z) % 16)
+					if world[playerChunkPosition][localBlockPos] == GlobalData.blockDatabase.find(load("res://resources/blocks/crafting_table_block.tres")):
+						player.toggle_near_crafting_table()
+						player.start_crafting()
+	else:
+		print("doesnt exist!!!")
+		player.position = Vector3(0,0,0)

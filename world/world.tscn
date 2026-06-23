@@ -19,9 +19,6 @@ distance_fade_min_distance = 300.0
 distance_fade_max_distance = 0.0
 stencil_flags = 2
 
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_036b0"]
-noise_type = 3
-
 [node name="World" type="Node3D" unique_id=700744177 node_paths=PackedStringArray("chunkMaker", "player", "tickTimer")]
 script = ExtResource("1_mmdvd")
 chunkMaker = NodePath("ChunkMaker")
@@ -44,9 +41,8 @@ script = ExtResource("3_fn3g3")
 
 [node name="ChunkMaker" type="Node" parent="." unique_id=446707884 node_paths=PackedStringArray("container")]
 script = ExtResource("4_sc4t8")
-chunkMaterial = SubResource("StandardMaterial3D_036b0")
-noise = SubResource("FastNoiseLite_036b0")
 container = NodePath("../ChunkContainer")
+chunkMaterial = SubResource("StandardMaterial3D_036b0")
 
 [node name="TickTimer" type="Timer" parent="." unique_id=1962548634]
 process_callback = 0

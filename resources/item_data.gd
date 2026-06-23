@@ -11,6 +11,9 @@ class_name ItemData
 ## places BlockData
 @export var places:String
 ## Projectile
-@export_enum("melee","ranged","craft") var itemType:String = "craft"
+@export_enum("melee","ranged","tool","craft") var itemType:String = "craft"
 @export var description:String
 @export var custom:Dictionary = {}
+## how fast this item breaks a block, this is used exponentially to break something 
+## so exp(breakTier - breakSpeed)
+@export var breakTier:float = 1.0

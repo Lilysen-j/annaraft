@@ -7,8 +7,8 @@ class_name ChunkMaker
 @export var chunkMaterial:StandardMaterial3D
 ## size of chunks in blocks to determine what a chunk is dimensionallu
 
-@export var noise:FastNoiseLite = FastNoiseLite.new()
-
+@export var terrarainNoise:FastNoiseLite = FastNoiseLite.new()
+@export var moistNoise:FastNoiseLite = FastNoiseLite.new()
 signal chunk_done
 
 ## makes chunk data out of ints, many ints into a 1d array
@@ -19,7 +19,7 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 			for x in range(World.chunkSize.x):
 				var gX = floori(x + (chunkPos.x * World.chunkSize.x))
 				var gZ = floori(z + (chunkPos.z * World.chunkSize.z))
-				var height = floori(noise.get_noise_2d(gX,gZ) * 16 + 64)
+				var height = floori(terrarainNoise.get_noise_2d(gX,gZ) * 16 + 64)
 				
 					#flat
 					#if gY <= 0:
@@ -34,19 +34,20 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 							#set_chunk_data_index(data,x,y,z,0)
 					#noise
 				for y in range(World.chunkSize.y):
-					var gY = floori(y + (chunkPos.y * World.chunkSize.y))
+					
+					var gY = floori(y + World.chunkSize.y)
 					var depth = floori(height - gY)
 					var blockId:int = 0
 					if depth < 0:
-						blockId = 1
+						blockId = [GlobalData.blockDatabase.find(load("res://resources/blocks/grass_block.tres")),GlobalData.blockDatabase.find(load("res://resources/blocks/greener_grass_block.tres")),GlobalData.blockDatabase.find(load("res://resources/blocks/greenest_grass_block.tres"))].pick_random()
 					elif depth >= 1 && depth < 25:
-						blockId = 0
+						blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/red_clay_block.tres"))
 					elif depth >= 26 && depth < 63:
-						blockId = 3
+						blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres"))
 					elif depth == 64:
-						blockId = 8
+						blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/bluest_block.tres"))
 					else:
-						blockId = 0
+						blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/air_block.tres"))
 					data[ x + (y * World.chunkSize.x ) + (z * World.chunkSize.x * World.chunkSize.y)] =blockId
 		world.get_or_add(chunkPos,data)
 			
@@ -55,39 +56,40 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 ## returns node that contains chunk so you can delete it once it goes out of scope
 ## this is the visual of the chunk
 func make_chunk_visual(world:Dictionary, chunkData:Array[int],pos:Vector3i) -> Node3D:
-		## node that contains the data for the chunk
-		var chunk:Node3D = Node3D.new()
-		## the mesh instance, what allows you to see the chunks
-		var meshInstance:MeshInstance3D = MeshInstance3D.new()
-		var st:SurfaceTool = SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var st_collision:SurfaceTool = SurfaceTool.new()
-		st_collision.begin(Mesh.PRIMITIVE_TRIANGLES)
-		chunk.position = Vector3i(pos) * World.chunkSize
-		print("made chunk at " + str(pos))
-		for i in range(chunkData.size()):
-			if chunkData[i]:
-				var blockPosition = get_chunk_block_data_position(i)
-				make_block(world,pos,chunkData,st,st_collision,blockPosition)
-			elif chunkData[i] == 0:
-				pass
-		st.set_material(chunkMaterial)
-		st.generate_normals()
-		var mesh:ArrayMesh = st.commit()
-		var staticBody:StaticBody3D = StaticBody3D.new()
-		var collisionShape:CollisionShape3D = CollisionShape3D.new()
-		meshInstance.position = Vector3.ZERO
-		meshInstance.mesh = mesh
-		meshInstance.extra_cull_margin = 10.0
-		var collisionMesh:ArrayMesh = st_collision.commit()
-		collisionShape.shape = collisionMesh.create_trimesh_shape()
-		staticBody.add_child(collisionShape)
-		container.add_child(chunk)
-		chunk.add_child(meshInstance)
-		chunk.add_child(staticBody)
-		chunk_done.emit()
-		return chunk
-		
+	## node that contains the data for the chunk
+	var chunk:Node3D = Node3D.new()
+	## the mesh instance, what allows you to see the chunks
+	var meshInstance:MeshInstance3D = MeshInstance3D.new()
+	var st:SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_collision:SurfaceTool = SurfaceTool.new()
+	st_collision.begin(Mesh.PRIMITIVE_TRIANGLES)
+	chunk.position = Vector3i(pos) * World.chunkSize
+	chunk.name = str(pos)
+	print("made chunk at " + str(pos))
+	for i in range(chunkData.size()):
+		if chunkData[i]:
+			var blockPosition = get_chunk_block_data_position(i)
+			make_block(world,pos,chunkData,st,st_collision,blockPosition)
+		elif chunkData[i] == 0:
+			pass
+	st.set_material(chunkMaterial)
+	st.generate_normals()
+	var mesh:ArrayMesh = st.commit()
+	var staticBody:StaticBody3D = StaticBody3D.new()
+	var collisionShape:CollisionShape3D = CollisionShape3D.new()
+	meshInstance.position = Vector3.ZERO
+	meshInstance.mesh = mesh
+	meshInstance.extra_cull_margin = 10.0
+	var collisionMesh:ArrayMesh = st_collision.commit()
+	collisionShape.shape = collisionMesh.create_trimesh_shape()
+	staticBody.add_child(collisionShape)
+	container.add_child(chunk)
+	chunk.add_child(meshInstance)
+	chunk.add_child(staticBody)
+	chunk_done.emit()
+	return chunk
+	
 func make_block(world:Dictionary, chunkPos:Vector3i, chunkData:Array[int], st:SurfaceTool, collision_st, pos:Vector3i) -> void:
 	# Keep your original index math layout
 	var current_index: int = pos.x + (pos.y * World.chunkSize.x) + (pos.z * World.chunkSize.x * World.chunkSize.y)
