@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://b3p5y4egkis3m"]
+
+[ext_resource type="Script" uid="uid://wrwxu3pout2y" path="res://resources/item_data.gd" id="1_3174t"]
+[ext_resource type="Texture2D" uid="uid://dhhavfiuk24tx" path="res://images/item_textures/crafting_table.png" id="2_t0dhk"]
+
+[resource]
+script = ExtResource("1_3174t")
+name = "Crafting Table"
+texture = ExtResource("2_t0dhk")
+places = "crafting_table_block"
+description = "crafts stuff (YOU NEED TO STAND NEAR IT, like 3 blocks)"
+metadata/_custom_type_script = "uid://wrwxu3pout2y"

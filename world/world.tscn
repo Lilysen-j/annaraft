@@ -26,7 +26,10 @@ noise_type = 3
 script = ExtResource("1_mmdvd")
 chunkMaker = NodePath("ChunkMaker")
 player = NodePath("CharacterBody3D")
+renderDistance = null
 tickTimer = NodePath("TickTimer")
+worldSeed = null
+useLocalTime = null
 
 [node name="CharacterBody3D" parent="." unique_id=754067624 instance=ExtResource("1_h5o24")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 128, 0)
@@ -44,9 +47,9 @@ script = ExtResource("3_fn3g3")
 
 [node name="ChunkMaker" type="Node" parent="." unique_id=446707884 node_paths=PackedStringArray("container")]
 script = ExtResource("4_sc4t8")
-container = NodePath("../ChunkContainer")
 chunkMaterial = SubResource("StandardMaterial3D_036b0")
 noise = SubResource("FastNoiseLite_036b0")
+container = NodePath("../ChunkContainer")
 
 [node name="TickTimer" type="Timer" parent="." unique_id=1962548634]
 process_callback = 0

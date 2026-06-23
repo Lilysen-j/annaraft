@@ -42,6 +42,7 @@ var yFromJump:float
 var footstepSounds = [load("res://sfx/Mutant1.wav"),load("res://sfx/Mutant2.wav"),load("res://sfx/Mutant3.wav"),load("res://sfx/Mutant.wav")]
 var isCrafting:bool = false
 var isNearCraftingTable:bool = false
+
 func _ready() -> void:
 	add_to_group("player")
 	if OS.get_name() == "Android" || OS.get_name() == "iOS":
@@ -59,6 +60,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
 	GlobalUI.ticked.connect(on_tick)
+
 func _process(delta: float) -> void:
 	var inputVector:Vector2 = Input.get_vector("move_left","move_right","move_up","move_down")
 	var inputAxis:float = Input.get_axis("move_jump","move_interact")
@@ -109,7 +111,7 @@ func _input(event: InputEvent) -> void:
 				play_sound(load(["res://sfx/Hit1.wav","res://sfx/Hit.wav"].pick_random()))
 			elif target is StaticBody3D:
 				play_sound(load("res://sfx/break.wav"))
-				var raycastGot:Vector3 = raycast.get_collision_point() - (raycast.get_collision_normal() * 0.1)
+				var raycastGot:Vector3 = raycast.get_collision_point() - (raycast.get_collision_normal() * 0.5)
 				block_broken.emit(Vector3i(floori(raycastGot.x),floori(raycastGot.y), floori(raycastGot.z)))
 				
 	if event.is_action_pressed("move_interact"):
@@ -118,8 +120,9 @@ func _input(event: InputEvent) -> void:
 			if target.has_method("interact"):
 				target.interact()
 				return
+				
 			if currentlySelected != null:
-				var raycastGot = raycast.get_collision_point() + (raycast.get_collision_normal() * 0.1)
+				var raycastGot = raycast.get_collision_point() + (raycast.get_collision_normal() * 0.5)
 				if currentlySelected.amount > 0:
 					block_placed.emit(Vector3i(floori(raycastGot.x),floori(raycastGot.y), floori(raycastGot.z)), currentlySelected.data.places)
 					currentlySelected.amount -= 1
@@ -129,8 +132,13 @@ func _input(event: InputEvent) -> void:
 						turnToAir.amount = 0
 						inventory[currentlySelectedIndex] = turnToAir
 						currentlySelected = inventory[currentlySelectedIndex]
-				play_sound(load("res://sfx/place.wav"))
-				GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
+					play_sound(load("res://sfx/place.wav"))
+					GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
+					
+				else:
+					var air = ItemStorage.new()
+					air.data = load("res://resources/items/air.tres")
+					currentlySelected = air
 	if event is InputEventMouseMotion:
 			rotation.y -= event.relative.x / sensitivity
 			camera.rotation.x -= event.relative.y / sensitivity
@@ -188,6 +196,7 @@ func _on_item_detector_area_body_entered(body: Node3D) -> void:
 					else:
 						return
 	GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
+
 ## our "has" function  because the resources dont come from gdscript??
 ## returns true if found in inventory
 func check_inventory_for_item_exist(item:ItemData) -> bool:
@@ -204,12 +213,14 @@ func check_inventory_for_item_index(item:ItemData) -> int:
 		if inventory[i].data == item:
 			return i
 	return -1
+
 func take_damage(damage:float) -> void:
 	hp -= damage
 	play_sound([load("res://sfx/Hurt2.wav"),load("res://sfx/Hurt.wav")].pick_random(),true)
 	if hp <= 0:
 		play_sound(load("res://sfx/Hurt2.wav"))
 		die()
+
 func on_tick() -> void:
 	if hp < 50.0:
 		hp += 1
@@ -226,6 +237,7 @@ func on_tick() -> void:
 			take_damage(yFromJump - position.y)
 			GlobalUI.changed_hp.emit(hp)
 		yFromJump = position.y
+
 func die() -> void:
 	deathScreen.show()
 	firstPersonHud.hide()
@@ -234,7 +246,21 @@ func die() -> void:
 	Engine.time_scale = 0.1
 	print("player dead!!")
 	pass
+## function to start crafting proccess
+func start_crafting() -> void:
+	isCrafting = true
+	isNearCraftingTable = true
+	GlobalUI.is_crafting.emit(isCrafting,isNearCraftingTable)
 
+## to toggle the isNearCraftingTable boolean
+func toggle_near_crafting_table() -> void:
+	match  isNearCraftingTable:
+		false:
+			isNearCraftingTable = true
+		true:
+			isNearCraftingTable = false
+		_:
+			isNearCraftingTable = false
 func _on_respawn_button_pressed() -> void:
 	deathScreen.hide()
 	firstPersonHud.show()

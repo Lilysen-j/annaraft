@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BlockData" format=3 uid="uid://h1224sqtdrxv"]
+
+[ext_resource type="Script" uid="uid://dwlaanb5dv88w" path="res://resources/block_data.gd" id="1_s5vvm"]
+
+[resource]
+script = ExtResource("1_s5vvm")
+drops = "crafting_table"
+metadata/_custom_type_script = "uid://dwlaanb5dv88w"

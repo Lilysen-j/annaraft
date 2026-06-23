@@ -5,9 +5,9 @@ class_name World
 @export var player:Player
 @export var renderDistance:int = 2
 # of 16: 1, 8, 1
-static var chunkSize:Vector3i = Vector3i(16,64,16)
+static var chunkSize:Vector3i = Vector3i(16,16,16)
 @export var tickTimer:Timer
-const worldSize:Vector3i = Vector3i(8,0,8)
+const worldSize:Vector3i = Vector3i(8,1,8)
 ## this is a vector3i and a Array[int]
 var world:Dictionary[Vector3i,Array]
 var chunkVisuals:Dictionary[Vector3i,Node3D]
@@ -16,6 +16,7 @@ var previousChunkPosition = Vector3i.MAX
 @export var useLocalTime:bool= true
 @onready var chunkContainer:Node3D = chunkMaker.container
 var itemsSpawnedArray:Array[ItemEntity] = []
+
 func _ready():
 	player.motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
 	player.block_broken.connect(on_block_broken)
@@ -34,22 +35,22 @@ func _ready():
 	chunkMaker.noise.noise_type = FastNoiseLite.TYPE_PERLIN
 	spawn_player(player)
 func _on_tick_timer_timeout() -> void:
-	print("tick")
-	var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),0,floori(player.position.z /float(chunkSize.z)))
+	var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),floori(player.position.y / float(chunkSize.y)),floori(player.position.z /float(chunkSize.z)))
 	if previousChunkPosition != playerChunkPosition:
 		previousChunkPosition = playerChunkPosition
 		print(playerChunkPosition)
 		for x in range(-renderDistance,renderDistance + 1):
 			for z in range(-renderDistance,renderDistance + 1):
+				for y in range(-renderDistance,renderDistance + 1):
 					var chunk:Node3D
-					var combinedChunkPosition = Vector3i(x,0,z) + playerChunkPosition
+					var combinedChunkPosition = Vector3i(x,y,z) + playerChunkPosition
 					if world.has(combinedChunkPosition):
 						if not chunkVisuals.has(combinedChunkPosition):
 							var data = world[combinedChunkPosition]
 							chunk = chunkMaker.make_chunk_visual(world,data,combinedChunkPosition)
 							chunkVisuals.get_or_add(combinedChunkPosition,chunk)
 							await get_tree().process_frame
-					elif combinedChunkPosition.x >= -worldSize.x && combinedChunkPosition.x <= worldSize.x && combinedChunkPosition.z >= -worldSize.z && combinedChunkPosition.z <= worldSize.z:
+					elif combinedChunkPosition.x >= -worldSize.x && combinedChunkPosition.x <= worldSize.x &&  combinedChunkPosition.y >= -worldSize.y && combinedChunkPosition.y <= worldSize.y && combinedChunkPosition.z >= -worldSize.z && combinedChunkPosition.z <= worldSize.z:
 						chunkMaker.make_chunk_data(world, combinedChunkPosition)
 						var data = world[combinedChunkPosition]
 						chunk = chunkMaker.make_chunk_visual(world,data,combinedChunkPosition)
@@ -65,12 +66,14 @@ func _on_tick_timer_timeout() -> void:
 				chunkVisuals[i].queue_free()
 				chunkVisuals.erase(i)
 				#world.erase(i)
+	player_block_check(playerChunkPosition)
 	GlobalUI.ticked.emit()
 
 func on_chunk_done() -> void:
 	player.motion_mode = CharacterBody3D.MOTION_MODE_GROUNDED
 	
-# THIS WAS AI GENERATED FUNCTION, USE AT WILL
+
+#THIS WAS AI GENERATED FUNCTION, USE AT WILL
 func update_chunk_visual(chunk_position: Vector3i):
 	# CRASH PREVENTION: If the neighbor chunk hasn't generated yet, skip it!
 	if not world.has(chunk_position): return
@@ -83,10 +86,10 @@ func update_chunk_visual(chunk_position: Vector3i):
 	var new_visual = chunkMaker.make_chunk_visual(world, data, chunk_position)
 	chunkVisuals[chunk_position] = new_visual
 	
-	# ALSO AI GENERATED
-	# general rule of thumb, if anything in here uses underscores as variable spaces
-	# that is ai, or at least has been rewritten by ai
-	# i use camelCase
+# ALSO AI GENERATED
+# general rule of thumb, if anything in here uses underscores as variable spaces
+# that is ai, or at least has been rewritten by ai
+# i use camelCase
 func trigger_smart_chunk_updates(cords: Vector3i, chunkPosition: Vector3i) -> void:
 	# 1. Always update the chunk the block belongs to
 	update_chunk_visual(chunkPosition)
@@ -139,7 +142,19 @@ func on_block_broken(cords:Vector3i) -> void:
 	trigger_smart_chunk_updates(cords,chunkPosition)
 	print("at: " + str(chunkPosition) +  "block:" + str(0) +  "broken at:" + str(index))
 
-
 func spawn_player(playerNode:CharacterBody3D) -> void:
 	var surface_height = chunkMaker.noise.get_noise_2d(0,0) + chunkSize.y
 	playerNode.global_position = Vector3(0.5,surface_height + 5.0,0.5)
+
+func player_block_check() -> void:
+	var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),floori(player.position.y / float(chunkSize.y)),floori(player.position.z /float(chunkSize.z)))
+	for x in range(3 - player.position.x, player.position.x + 3):
+		for y in range(3 - player.position.z, player.position.z + 3):
+			for z in range(3 - player.position.z, player.position.z + 3):
+				var playerBlockPos = chunkMaker.get_chunk_data_index(int(x) % 16,int(y) % 16,int(z) % 16)
+				if playerBlockPos != 0:
+					player.take_damage(5)
+					player.velocity *= 5
+				if playerBlockPos == GlobalData.blockDatabase.find(load("res://resources/blocks/crafting_table_block.tres")):
+					player.toggle_near_crafting_table()
+					player.start_crafting()

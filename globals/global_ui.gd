@@ -1,4 +1,5 @@
 extends Node
+
 @warning_ignore("unused_signal")
 signal showed_menu
 @warning_ignore("unused_signal")
@@ -20,4 +21,6 @@ signal start_dialog(personName:String,dialogName:String)
 @warning_ignore("unused_signal")
 signal end_dialog()
 @warning_ignore("unused_signal")
-signal is_crafting()
+signal start_crafting()
+@warning_ignore("unused_signal")
+signal stop_crafting()

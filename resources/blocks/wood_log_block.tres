@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BlockData" format=3 uid="uid://x4dojq5whvtg"]
+
+[ext_resource type="Script" uid="uid://dwlaanb5dv88w" path="res://resources/block_data.gd" id="1_ei3sf"]
+
+[resource]
+script = ExtResource("1_ei3sf")
+drops = "wood_log"
+metadata/_custom_type_script = "uid://dwlaanb5dv88w"
