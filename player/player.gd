@@ -42,7 +42,7 @@ var yFromJump:float
 var footstepSounds = [load("res://sfx/Mutant1.wav"),load("res://sfx/Mutant2.wav"),load("res://sfx/Mutant3.wav"),load("res://sfx/Mutant.wav")]
 var isCrafting:bool = false
 var isNearCraftingTable:bool = false
-
+var isSuffocating:bool = false
 func _ready() -> void:
 	add_to_group("player")
 	if OS.get_name() == "Android" || OS.get_name() == "iOS":
@@ -237,7 +237,8 @@ func on_tick() -> void:
 			take_damage(yFromJump - position.y)
 			GlobalUI.changed_hp.emit(hp)
 		yFromJump = position.y
-
+	if isSuffocating == true:
+		take_damage(exp(2 + hp))
 func die() -> void:
 	deathScreen.show()
 	firstPersonHud.hide()
@@ -251,7 +252,14 @@ func start_crafting() -> void:
 	isCrafting = true
 	isNearCraftingTable = true
 	GlobalUI.is_crafting.emit(isCrafting,isNearCraftingTable)
-
+func toggle_is_suffocating() -> void:
+	match isSuffocating:
+		false:
+			isSuffocating = true
+		true:
+			isSuffocating = false
+		_:
+			isSuffocating = true
 ## to toggle the isNearCraftingTable boolean
 func toggle_near_crafting_table() -> void:
 	match  isNearCraftingTable:

@@ -26,10 +26,7 @@ noise_type = 3
 script = ExtResource("1_mmdvd")
 chunkMaker = NodePath("ChunkMaker")
 player = NodePath("CharacterBody3D")
-renderDistance = null
 tickTimer = NodePath("TickTimer")
-worldSeed = null
-useLocalTime = null
 
 [node name="CharacterBody3D" parent="." unique_id=754067624 instance=ExtResource("1_h5o24")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 128, 0)

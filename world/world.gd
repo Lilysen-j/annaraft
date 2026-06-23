@@ -146,11 +146,15 @@ func spawn_player(playerNode:CharacterBody3D) -> void:
 	var surface_height = chunkMaker.noise.get_noise_2d(0,0) + chunkSize.y
 	playerNode.global_position = Vector3(0.5,surface_height + 5.0,0.5)
 
-func player_block_check() -> void:
-	var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),floori(player.position.y / float(chunkSize.y)),floori(player.position.z /float(chunkSize.z)))
+func player_block_check(currentPlayerChunk:Vector3i) -> void:
+	
+	var playerHeadBlock = world[currentPlayerChunk][chunkMaker.get_chunk_data_index(int(player.position.x ) % 16,int(player.position.y) % 16,int(player.position.z) % 16)]
+	if playerHeadBlock != GlobalData.blockDatabase.find(load("res://resources/blocks/air_block.tres")):
+		player.toggle_is_suffocating()
 	for x in range(3 - player.position.x, player.position.x + 3):
 		for y in range(3 - player.position.z, player.position.z + 3):
 			for z in range(3 - player.position.z, player.position.z + 3):
+				var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),floori(player.position.y / float(chunkSize.y)),floori(player.position.z /float(chunkSize.z)))
 				var playerBlockPos = chunkMaker.get_chunk_data_index(int(x) % 16,int(y) % 16,int(z) % 16)
 				if playerBlockPos != 0:
 					player.take_damage(5)
