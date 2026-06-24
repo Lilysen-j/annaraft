@@ -71,7 +71,7 @@ func make_chunk_visual(world:Dictionary, chunkData:Array[int],pos:Vector3i) -> N
 		var blockPosition:Vector3i = get_chunk_block_data_position(i)
 		if chunkData[i] != air:
 			make_block(world,pos,chunkData,st,st_collision,blockPosition)
-
+	st.index()
 	st.set_material(chunkMaterial)
 	st.generate_normals()
 	var mesh:ArrayMesh = st.commit()
@@ -127,7 +127,7 @@ func make_block(world:Dictionary, chunkPos:Vector3i, chunkData:Array[int], st:Su
 	for i in range(6):
 		var p = neighbors[i]
 		var is_air: bool = false
-		
+
 		# 1. Inline boundary check (Replaces the slow lambda function completely)
 		if p.x < 0 or p.x >= sx or p.y < 0 or p.y >= sy or p.z < 0 or p.z >= sz:
 			var nChunk = chunkPos + chunk_offsets[i]
@@ -140,11 +140,14 @@ func make_block(world:Dictionary, chunkPos:Vector3i, chunkData:Array[int], st:Su
 				var lx = (p.x % sx + sx) % sx
 				var ly = (p.y % sy + sy) % sy
 				var lz = (p.z % sz + sz) % sz
-				is_air = (nData[lx + (ly * sx) + (lz * xy_stride)] == GlobalData.blockDatabase.find(load("res://resources/blocks/air_block.tres")))
+				# FIXED: Use the cached 'air' variable
+				is_air = (nData[lx + (ly * sx) + (lz * xy_stride)] == air)
+
 		else:
 			# 2. Fast inside check using direct array indexing
-			is_air = (chunkData[p.x + (p.y * sx) + (p.z * xy_stride)] == GlobalData.blockDatabase.find(load("res://resources/blocks/air_block.tres")))
-		
+			# FIXED: Use the cached 'air' variable
+			is_air = (chunkData[p.x + (p.y * sx) + (p.z * xy_stride)] == air)
+			
 		# Generate faces matching your exact requirements
 		if is_air:
 			if blockData.visible:

@@ -82,7 +82,7 @@ func on_chunk_done() -> void:
 func update_chunk_visual(chunk_position: Vector3i):
 	# CRASH PREVENTION: If the neighbor chunk hasn't generated yet, skip it!
 	if not world.has(chunk_position): return
-	
+	print(chunkMaker.air)
 	if chunkVisuals.has(chunk_position):
 		chunkContainer.remove_child(chunkVisuals[chunk_position])
 		chunkVisuals[chunk_position].queue_free()
@@ -117,7 +117,7 @@ func trigger_smart_chunk_updates(cords: Vector3i, chunkPosition: Vector3i) -> vo
 		update_chunk_visual(chunkPosition + Vector3i(0, 0, -1))
 	elif local_z == chunkSize.z - 1:
 		update_chunk_visual(chunkPosition + Vector3i(0, 0, 1))
-		
+
 func on_block_placed(cords:Vector3i,id:String) -> void:
 	var chunkPosition:Vector3i = Vector3i(floori(cords.x / float(chunkSize.x)),floori(cords.y / float(chunkSize.y)),floori(cords.z /float(chunkSize.z)))
 	var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)
@@ -144,7 +144,7 @@ func on_block_broken(cords:Vector3i) -> void:
 		itemEntity.position = Vector3(cords.x + 0.5,cords.y + 0.5,cords.z + 0.5)
 		print("item position "+str(itemEntity.position))
 		add_child(itemEntity)
-	
+
 		
 
 	world[chunkPosition][index] = chunkMaker.air
