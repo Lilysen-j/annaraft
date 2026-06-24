@@ -281,7 +281,9 @@ func _on_respawn_button_pressed() -> void:
 	firstPersonHud.show()
 	if OS.get_name() == "Android" || OS.get_name() == "iOS":
 		mobileControlsPathCanvas.show()
-	position = Vector3(0,64,0)
+	position = Vector3(0,100,0)
+	hp = 100
+	Engine.time_scale = 1
 
 func _on_return_menu_button_2_pressed() -> void:
 	get_tree().change_scene_to_file("res://mainmenu/menu.tscn")

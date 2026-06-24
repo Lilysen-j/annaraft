@@ -23,6 +23,7 @@ stencil_flags = 2
 script = ExtResource("1_mmdvd")
 chunkMaker = NodePath("ChunkMaker")
 player = NodePath("CharacterBody3D")
+renderDistance = 1
 tickTimer = NodePath("TickTimer")
 
 [node name="CharacterBody3D" parent="." unique_id=754067624 instance=ExtResource("1_h5o24")]

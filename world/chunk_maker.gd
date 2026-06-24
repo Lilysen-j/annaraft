@@ -19,6 +19,7 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 			for x in range(World.chunkSize.x):
 				var gX = floori(x + (chunkPos.x * World.chunkSize.x))
 				var gZ = floori(z + (chunkPos.z * World.chunkSize.z))
+				
 				var height = floori(terrarainNoise.get_noise_2d(gX,gZ) * 16 + 64)
 				
 					#flat
@@ -34,20 +35,20 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 							#set_chunk_data_index(data,x,y,z,0)
 					#noise
 				for y in range(World.chunkSize.y):
-					
-					var gY = floori(y + World.chunkSize.y)
-					var depth = floori(height - gY)
-					var blockId:int = 0
-					if depth < 0:
-						blockId = [GlobalData.blockDatabase.find(load("res://resources/blocks/grass_block.tres")),GlobalData.blockDatabase.find(load("res://resources/blocks/greener_grass_block.tres")),GlobalData.blockDatabase.find(load("res://resources/blocks/greenest_grass_block.tres"))].pick_random()
-					elif depth >= 1 && depth < 25:
-						blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/red_clay_block.tres"))
-					elif depth >= 26 && depth < 63:
-						blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres"))
-					elif depth == 64:
-						blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/bluest_block.tres"))
-					else:
-						blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/air_block.tres"))
+					var gY = y + (chunkPos.y * World.chunkSize.y)
+					var blockId:int = GlobalData.blockDatabase.find(load("res://resources/blocks/air_block.tres"))
+					var depth = height - gY
+					if gY < height:
+						if depth == 1:
+							blockId = [GlobalData.blockDatabase.find(load("res://resources/blocks/grass_block.tres")),GlobalData.blockDatabase.find(load("res://resources/blocks/greener_grass_block.tres")),GlobalData.blockDatabase.find(load("res://resources/blocks/greenest_grass_block.tres"))].pick_random()
+						elif depth >= 2 && depth < 6:
+							blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/red_clay_block.tres"))
+						elif depth >= 6 && depth < 64:
+							blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres"))
+						elif depth == 64:
+							blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/bluest_block.tres"))
+						else:
+							blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/air_block.tres"))
 					data[ x + (y * World.chunkSize.x ) + (z * World.chunkSize.x * World.chunkSize.y)] =blockId
 		world.get_or_add(chunkPos,data)
 			
@@ -94,7 +95,7 @@ func make_block(world:Dictionary, chunkPos:Vector3i, chunkData:Array[int], st:Su
 	# Keep your original index math layout
 	var current_index: int = pos.x + (pos.y * World.chunkSize.x) + (pos.z * World.chunkSize.x * World.chunkSize.y)
 	var blockId:int = chunkData[current_index]
-	if blockId == 0: return
+	if blockId == GlobalData.blockDatabase.find(load("res://resources/blocks/air_block.tres")): return
 	
 	var blockData:BlockData = GlobalData.blockDatabase[blockId]
 	if blockData.visible == false && blockData.collision == false: return
@@ -141,10 +142,10 @@ func make_block(world:Dictionary, chunkPos:Vector3i, chunkData:Array[int], st:Su
 				var lx = (p.x % sx + sx) % sx
 				var ly = (p.y % sy + sy) % sy
 				var lz = (p.z % sz + sz) % sz
-				is_air = (nData[lx + (ly * sx) + (lz * xy_stride)] == 0)
+				is_air = (nData[lx + (ly * sx) + (lz * xy_stride)] == GlobalData.blockDatabase.find(load("res://resources/blocks/air_block.tres")))
 		else:
 			# 2. Fast inside check using direct array indexing
-			is_air = (chunkData[p.x + (p.y * sx) + (p.z * xy_stride)] == 0)
+			is_air = (chunkData[p.x + (p.y * sx) + (p.z * xy_stride)] == GlobalData.blockDatabase.find(load("res://resources/blocks/air_block.tres")))
 		
 		# Generate faces matching your exact requirements
 		if is_air:

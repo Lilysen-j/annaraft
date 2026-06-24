@@ -37,7 +37,7 @@ func _ready():
 	chunkMaker.moistNoise.frequency = 0.4
 	chunkMaker.terrarainNoise.noise_type = FastNoiseLite.TYPE_PERLIN
 	chunkMaker.moistNoise.noise_type = FastNoiseLite.TYPE_SIMPLEX
-	spawn_player()
+
 func _on_tick_timer_timeout() -> void:
 	var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),floori(player.position.y / float(chunkSize.y)),floori(player.position.z /float(chunkSize.z)))
 	if previousChunkPosition != playerChunkPosition:
@@ -70,7 +70,7 @@ func _on_tick_timer_timeout() -> void:
 				chunkVisuals[i].queue_free()
 				chunkVisuals.erase(i)
 				#world.erase(i)
-	if world[playerChunkPosition] != null:
+	if world.has(playerChunkPosition):
 		player_block_check(playerChunkPosition)
 	GlobalUI.ticked.emit()
 
@@ -147,9 +147,6 @@ func on_block_broken(cords:Vector3i) -> void:
 	trigger_smart_chunk_updates(cords,chunkPosition)
 	print("at: " + str(chunkPosition) +  "block:" + str(0) +  "broken at:" + str(index))
 
-func spawn_player() -> void:
-	var surfaceHeight = chunkMaker.terrarainNoise.get_noise_2d(0,0) + chunkSize.y
-	player.global_position = Vector3(0.5,surfaceHeight + 5,0.5)
 
 func player_block_check(currentPlayerChunk:Vector3i) -> void:
 	
@@ -164,9 +161,7 @@ func player_block_check(currentPlayerChunk:Vector3i) -> void:
 				for z in range(3 - player.position.z, player.position.z + 3):
 					var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),floori(player.position.y / float(chunkSize.y)),floori(player.position.z /float(chunkSize.z)))
 					var localBlockPos = chunkMaker.get_chunk_data_index(int(x) % 16,int(y) % 16,int(z) % 16)
-					if world[playerChunkPosition][localBlockPos] == GlobalData.blockDatabase.find(load("res://resources/blocks/crafting_table_block.tres")):
-						player.toggle_near_crafting_table()
-						player.start_crafting()
-	else:
-		print("doesnt exist!!!")
-		player.position = Vector3(0,0,0)
+					if world.has(playerChunkPosition):
+						if world[playerChunkPosition][localBlockPos] == GlobalData.blockDatabase.find(load("res://resources/blocks/crafting_table_block.tres")):
+							player.toggle_near_crafting_table()
+							player.start_crafting()
