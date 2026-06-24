@@ -44,8 +44,8 @@ func _on_tick_timer_timeout() -> void:
 		previousChunkPosition = playerChunkPosition
 		print(playerChunkPosition)
 		for x in range(-renderDistance,renderDistance + 1):
-			for z in range(-renderDistance,renderDistance + 1):
-				for y in range(-renderDistance,renderDistance + 1):
+			for y in range(-renderDistance,renderDistance + 1):
+				for z in range(-renderDistance,renderDistance + 1):
 					var chunk:Node3D
 					var combinedChunkPosition = Vector3i(x,y,z) + playerChunkPosition
 					if world.has(combinedChunkPosition):
@@ -100,13 +100,18 @@ func trigger_smart_chunk_updates(cords: Vector3i, chunkPosition: Vector3i) -> vo
 	update_chunk_visual(chunkPosition)
 	
 	# 2. Only update neighbors if the block sits on a local boundary edge
-	var local_x = posmod(cords.x, chunkSize.x)
-	var local_z = posmod(cords.z, chunkSize.z)
+	var local_x = cords.x - (chunkPosition.x * chunkSize.x)
+	var local_z = cords.z - (chunkPosition.z * chunkSize.z)
+	var local_y = cords.y - (chunkPosition.y * chunkSize.y)
 	
 	if local_x == 0:
 		update_chunk_visual(chunkPosition + Vector3i(-1, 0, 0))
 	elif local_x == chunkSize.x - 1:
 		update_chunk_visual(chunkPosition + Vector3i(1, 0, 0))
+	if local_y == 0:
+		update_chunk_visual(chunkPosition + Vector3i(0, -1, 0))
+	elif local_y == chunkSize.y - 1:
+		update_chunk_visual(chunkPosition + Vector3i(0, 1, 0))
 		
 	if local_z == 0:
 		update_chunk_visual(chunkPosition + Vector3i(0, 0, -1))
@@ -118,10 +123,9 @@ func on_block_placed(cords:Vector3i,id:String) -> void:
 	var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)
 	var dataPlace:String = "res://resources/blocks/" +id+".tres"
 	var blockId = GlobalData.blockDatabase.find(load(dataPlace))
-	if chunkPosition.y >= 1 || chunkPosition.y <= 0: 
-		world[chunkPosition][index] = blockId
-		trigger_smart_chunk_updates(cords,chunkPosition)
-		print("at: " + str(chunkPosition) +  "block:" + str(id) +  "placed at:" + str(index))
+	world[chunkPosition][index] = blockId
+	trigger_smart_chunk_updates(cords,chunkPosition)
+	print("at: " + str(chunkPosition) +  "block:" + str(id) +  "placed at:" + str(index))
 				
 func on_block_broken(cords:Vector3i) -> void:
 	var chunkPosition:Vector3i = Vector3i(floori(cords.x / float(chunkSize.x)),floori(cords.y / float(chunkSize.y)),floori(cords.z /float(chunkSize.z)))
@@ -143,7 +147,7 @@ func on_block_broken(cords:Vector3i) -> void:
 	
 		
 
-	world[chunkPosition][index] = 0
+	world[chunkPosition][index] = chunkMaker.air
 	trigger_smart_chunk_updates(cords,chunkPosition)
 	print("at: " + str(chunkPosition) +  "block:" + str(0) +  "broken at:" + str(index))
 
@@ -152,12 +156,12 @@ func player_block_check(currentPlayerChunk:Vector3i) -> void:
 	
 	var playerHeadBlock = world[currentPlayerChunk][chunkMaker.get_chunk_data_index(int(player.position.x ) % 16,int(player.position.y) % 16,int(player.position.z) % 16)]
 	if playerHeadBlock != null:
-		if playerHeadBlock != GlobalData.blockDatabase.find(load("res://resources/blocks/air_block.tres")):
-			player.toggle_is_suffocating()
-			player.velocity *= 5
-			
+		if playerHeadBlock != chunkMaker.air:
+			player.isSuffocating = true
+		else:
+			player.isSuffocating = false
 		for x in range(3 - player.position.x, player.position.x + 3):
-			for y in range(3 - player.position.z, player.position.z + 3):
+			for y in range(3 - player.position.z, player.position.y + 3):
 				for z in range(3 - player.position.z, player.position.z + 3):
 					var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),floori(player.position.y / float(chunkSize.y)),floori(player.position.z /float(chunkSize.z)))
 					var localBlockPos = chunkMaker.get_chunk_data_index(int(x) % 16,int(y) % 16,int(z) % 16)

@@ -10,7 +10,7 @@ class_name ChunkMaker
 @export var terrarainNoise:FastNoiseLite = FastNoiseLite.new()
 @export var moistNoise:FastNoiseLite = FastNoiseLite.new()
 signal chunk_done
-
+@onready var air = GlobalData.blockDatabase.find(load("res://resources/blocks/air_block.tres"))
 ## makes chunk data out of ints, many ints into a 1d array
 func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 		var data:Array[int]
@@ -20,7 +20,7 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 				var gX = floori(x + (chunkPos.x * World.chunkSize.x))
 				var gZ = floori(z + (chunkPos.z * World.chunkSize.z))
 				
-				var height = floori(terrarainNoise.get_noise_2d(gX,gZ) * 16 + 64)
+				var height = floori(terrarainNoise.get_noise_2d(gX,gZ) * 16 )
 				
 					#flat
 					#if gY <= 0:
@@ -36,7 +36,7 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 					#noise
 				for y in range(World.chunkSize.y):
 					var gY = y + (chunkPos.y * World.chunkSize.y)
-					var blockId:int = GlobalData.blockDatabase.find(load("res://resources/blocks/air_block.tres"))
+					var blockId:int = air
 					var depth = height - gY
 					if gY < height:
 						if depth == 1:
@@ -45,10 +45,9 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 							blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/red_clay_block.tres"))
 						elif depth >= 6 && depth < 64:
 							blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres"))
-						elif depth == 64:
+						else :
 							blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/bluest_block.tres"))
-						else:
-							blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/air_block.tres"))
+
 					data[ x + (y * World.chunkSize.x ) + (z * World.chunkSize.x * World.chunkSize.y)] =blockId
 		world.get_or_add(chunkPos,data)
 			
@@ -69,11 +68,10 @@ func make_chunk_visual(world:Dictionary, chunkData:Array[int],pos:Vector3i) -> N
 	chunk.name = str(pos)
 	print("made chunk at " + str(pos))
 	for i in range(chunkData.size()):
-		if chunkData[i]:
-			var blockPosition = get_chunk_block_data_position(i)
+		var blockPosition:Vector3i = get_chunk_block_data_position(i)
+		if chunkData[i] != air:
 			make_block(world,pos,chunkData,st,st_collision,blockPosition)
-		elif chunkData[i] == 0:
-			pass
+
 	st.set_material(chunkMaterial)
 	st.generate_normals()
 	var mesh:ArrayMesh = st.commit()
@@ -95,7 +93,7 @@ func make_block(world:Dictionary, chunkPos:Vector3i, chunkData:Array[int], st:Su
 	# Keep your original index math layout
 	var current_index: int = pos.x + (pos.y * World.chunkSize.x) + (pos.z * World.chunkSize.x * World.chunkSize.y)
 	var blockId:int = chunkData[current_index]
-	if blockId == GlobalData.blockDatabase.find(load("res://resources/blocks/air_block.tres")): return
+	if blockId == air: return
 	
 	var blockData:BlockData = GlobalData.blockDatabase[blockId]
 	if blockData.visible == false && blockData.collision == false: return
@@ -134,7 +132,7 @@ func make_block(world:Dictionary, chunkPos:Vector3i, chunkData:Array[int], st:Su
 		if p.x < 0 or p.x >= sx or p.y < 0 or p.y >= sy or p.z < 0 or p.z >= sz:
 			var nChunk = chunkPos + chunk_offsets[i]
 			
-			if not world.has(nChunk): 
+			if not world.has(nChunk) or world[nChunk].is_empty(): 
 				is_air = true
 			else:
 				var nData = world[nChunk]
@@ -177,11 +175,16 @@ func convert_vector3_to_face(direction:Vector3i) -> int:
 ## NOTE: 0 is top, 1 is bottom, 2 is right, 3 is left, 4 is front, 5 is back
 func make_face(st:SurfaceTool,pos:Vector3, face:int, id:int) -> void:
 	var totalTilesX:float = 9.0
+	var totalTilesY:float = 9.0
+	var tileX:int = id % int(totalTilesX)
+	@warning_ignore("integer_division")
+	var tileY:int = id / int(totalTilesY)
 	var tileWidth:float = 1.0 / totalTilesX
-	var l:float = id * tileWidth
+	var tileHeight:float = 1.0 / totalTilesY
+	var l:float = tileX * tileWidth
 	var r:float = l + tileWidth
-	var t:float = 0.0
-	var b:float = 1.0
+	var t:float = tileY * tileHeight
+	var b:float = t + tileHeight
 
 			
 	match face:

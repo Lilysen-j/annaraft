@@ -227,7 +227,7 @@ func on_tick() -> void:
 	if hp < 50.0:
 		hp += 1
 		GlobalUI.changed_hp.emit(hp)
-	if position.y < 0:
+	if position.y < -40:
 		position.y = 65
 		yFromJump = position.y
 	if !is_on_floor():
@@ -240,7 +240,8 @@ func on_tick() -> void:
 			GlobalUI.changed_hp.emit(hp)
 		yFromJump = position.y
 	if isSuffocating == true:
-		take_damage(exp(2 + hp))
+		take_damage(2)
+		position.y += 1
 func die() -> void:
 	deathScreen.show()
 	firstPersonHud.hide()
@@ -255,16 +256,6 @@ func start_crafting() -> void:
 	isCrafting = true
 	isNearCraftingTable = true
 	GlobalUI.is_crafting.emit(isCrafting,isNearCraftingTable)
-
-## toggles suffocation
-func toggle_is_suffocating() -> void:
-	match isSuffocating:
-		false:
-			isSuffocating = true
-		true:
-			isSuffocating = false
-		_:
-			isSuffocating = true
 
 ## to toggle the isNearCraftingTable boolean
 func toggle_near_crafting_table() -> void:
