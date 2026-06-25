@@ -88,23 +88,21 @@ func make_chunk_visual(world:Dictionary, chunkData:Array[int],pos:Vector3i) -> N
 	chunk.add_child(staticBody)
 	chunk_done.emit()
 	return chunk
-	
 func make_block(world:Dictionary, chunkPos:Vector3i, chunkData:Array[int], st:SurfaceTool, collision_st, pos:Vector3i) -> void:
-	# Keep your original index math layout
 	var current_index: int = pos.x + (pos.y * World.chunkSize.x) + (pos.z * World.chunkSize.x * World.chunkSize.y)
+	if current_index < 0 or current_index >= chunkData.size(): return
+	
 	var blockId:int = chunkData[current_index]
 	if blockId == air: return
 	
 	var blockData:BlockData = GlobalData.blockDatabase[blockId]
 	if blockData.visible == false && blockData.collision == false: return
 
-	# Local size variables for blazing fast comparisons
 	var sx: int = World.chunkSize.x
 	var sy: int = World.chunkSize.y
 	var sz: int = World.chunkSize.z
 	var xy_stride: int = sx * sy
 
-	# Directions: 0:Top (+Y), 1:Bottom (-Y), 2:Right (+X), 3:Left (-X), 4:Back (+Z), 5:Front (-Z)
 	var neighbors = [
 		Vector3i(pos.x, pos.y + 1, pos.z), # UP
 		Vector3i(pos.x, pos.y - 1, pos.z), # DOWN
@@ -114,7 +112,6 @@ func make_block(world:Dictionary, chunkPos:Vector3i, chunkData:Array[int], st:Su
 		Vector3i(pos.x, pos.y, pos.z - 1)  # FORWARD
 	]
 	
-	# Pre-calculated chunk offsets matching your exact neighbor math
 	var chunk_offsets = [
 		Vector3i(0, 1, 0),  # UP
 		Vector3i(0, -1, 0), # DOWN
@@ -126,36 +123,50 @@ func make_block(world:Dictionary, chunkPos:Vector3i, chunkData:Array[int], st:Su
 
 	for i in range(6):
 		var p = neighbors[i]
-		var is_air: bool = false
+		var is_transparent: bool = false
 
-		# 1. Inline boundary check (Replaces the slow lambda function completely)
+		# OUT-OF-BOUNDS NEIGHBOR CHECK
 		if p.x < 0 or p.x >= sx or p.y < 0 or p.y >= sy or p.z < 0 or p.z >= sz:
 			var nChunk = chunkPos + chunk_offsets[i]
-			
 			if not world.has(nChunk) or world[nChunk].is_empty(): 
-				is_air = true
+				is_transparent = true
 			else:
 				var nData = world[nChunk]
-				# Safe, inline coordinate wrapping matching your exact posi function
-				var lx = (p.x % sx + sx) % sx
-				var ly = (p.y % sy + sy) % sy
-				var lz = (p.z % sz + sz) % sz
-				# FIXED: Use the cached 'air' variable
-				is_air = (nData[lx + (ly * sx) + (lz * xy_stride)] == air)
-
+				var lx = posmod(p.x, sx)
+				var ly = posmod(p.y, sy)
+				var lz = posmod(p.z, sz)
+				var n_index = lx + (ly * sx) + (lz * xy_stride)
+				
+				if n_index >= 0 and n_index < nData.size():
+					var n_id = nData[n_index]
+					if n_id == air:
+						is_transparent = true
+					elif n_id >= 0 and n_id < GlobalData.blockDatabase.size():
+						is_transparent = !GlobalData.blockDatabase[n_id].visible
+					else:
+						is_transparent = true
+				else:
+					is_transparent = true
+		
+		# INTERNAL NEIGHBOR CHECK
 		else:
-			# 2. Fast inside check using direct array indexing
-			# FIXED: Use the cached 'air' variable
-			is_air = (chunkData[p.x + (p.y * sx) + (p.z * xy_stride)] == air)
+			var internal_index = p.x + (p.y * sx) + (p.z * xy_stride)
+			if internal_index >= 0 and internal_index < chunkData.size():
+				var n_id = chunkData[internal_index]
+				if n_id == air:
+					is_transparent = true
+				elif n_id >= 0 and n_id < GlobalData.blockDatabase.size():
+					is_transparent = !GlobalData.blockDatabase[n_id].visible
+				else:
+					is_transparent = true
+			else:
+				is_transparent = true
 			
-		# Generate faces matching your exact requirements
-		if is_air:
+		if is_transparent:
 			if blockData.visible:
 				make_face(st, pos, i, blockId)
 			if blockData.collision:
-				make_face(collision_st, pos, i, blockId)
-
-# Simple helper for wrapping coordinates
+				make_face(collision_st, pos, i, blockId)# Simple helper for wrapping coordinates
 func posi(val: int, size: int) -> int:
 	return (val % size + size) % size
 func convert_vector3_to_face(direction:Vector3i) -> int:

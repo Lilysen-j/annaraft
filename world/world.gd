@@ -43,9 +43,9 @@ func _on_tick_timer_timeout() -> void:
 	if previousChunkPosition != playerChunkPosition:
 		previousChunkPosition = playerChunkPosition
 		print(playerChunkPosition)
-		for x in range(-renderDistance,renderDistance + 1):
-			for y in range(-renderDistance,renderDistance + 1):
-				for z in range(-renderDistance,renderDistance + 1):
+		for x in range(-renderDistance,renderDistance ):
+			for y in range(-renderDistance,renderDistance ):
+				for z in range(-renderDistance,renderDistance ):
 					var chunk:Node3D
 					var combinedChunkPosition = Vector3i(x,y,z) + playerChunkPosition
 					if world.has(combinedChunkPosition):
@@ -76,21 +76,21 @@ func _on_tick_timer_timeout() -> void:
 
 func on_chunk_done() -> void:
 	player.motion_mode = CharacterBody3D.MOTION_MODE_GROUNDED
-	
+
 
 #THIS WAS AI GENERATED FUNCTION, USE AT WILL
 func update_chunk_visual(chunk_position: Vector3i):
-	# CRASH PREVENTION: If the neighbor chunk hasn't generated yet, skip it!
 	if not world.has(chunk_position): return
-	print(chunkMaker.air)
+	
 	if chunkVisuals.has(chunk_position):
-		chunkContainer.remove_child(chunkVisuals[chunk_position])
-		chunkVisuals[chunk_position].queue_free()
+		var old_chunk = chunkVisuals[chunk_position]
+		chunkContainer.remove_child(old_chunk)
+		old_chunk.queue_free()
 		chunkVisuals.erase(chunk_position)
+		
 	var data = world[chunk_position]
 	var new_visual = chunkMaker.make_chunk_visual(world, data, chunk_position)
 	chunkVisuals[chunk_position] = new_visual
-	
 # ALSO AI GENERATED
 # general rule of thumb, if anything in here uses underscores as variable spaces
 # that is ai, or at least has been rewritten by ai
@@ -99,25 +99,26 @@ func trigger_smart_chunk_updates(cords: Vector3i, chunkPosition: Vector3i) -> vo
 	# 1. Always update the chunk the block belongs to
 	update_chunk_visual(chunkPosition)
 	
-	# 2. Only update neighbors if the block sits on a local boundary edge
-	var local_x = cords.x - (chunkPosition.x * chunkSize.x)
-	var local_z = cords.z - (chunkPosition.z * chunkSize.z)
-	var local_y = cords.y - (chunkPosition.y * chunkSize.y)
+	# 2. Use posmod to get correct local chunk coordinates (handles negative positions perfectly)
+	var local_x = posmod(cords.x, World.chunkSize.x)
+	var local_y = posmod(cords.y, World.chunkSize.y)
+	var local_z = posmod(cords.z, World.chunkSize.z)
 	
+	# 3. Only update neighbors if the block sits on a local boundary edge
 	if local_x == 0:
 		update_chunk_visual(chunkPosition + Vector3i(-1, 0, 0))
-	elif local_x == chunkSize.x - 1:
+	elif local_x == World.chunkSize.x - 1:
 		update_chunk_visual(chunkPosition + Vector3i(1, 0, 0))
+		
 	if local_y == 0:
 		update_chunk_visual(chunkPosition + Vector3i(0, -1, 0))
-	elif local_y == chunkSize.y - 1:
+	elif local_y == World.chunkSize.y - 1:
 		update_chunk_visual(chunkPosition + Vector3i(0, 1, 0))
 		
 	if local_z == 0:
 		update_chunk_visual(chunkPosition + Vector3i(0, 0, -1))
-	elif local_z == chunkSize.z - 1:
+	elif local_z == World.chunkSize.z - 1:
 		update_chunk_visual(chunkPosition + Vector3i(0, 0, 1))
-
 func on_block_placed(cords:Vector3i,id:String) -> void:
 	var chunkPosition:Vector3i = Vector3i(floori(cords.x / float(chunkSize.x)),floori(cords.y / float(chunkSize.y)),floori(cords.z /float(chunkSize.z)))
 	var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)
@@ -131,26 +132,29 @@ func on_block_broken(cords:Vector3i) -> void:
 	var chunkPosition:Vector3i = Vector3i(floori(cords.x / float(chunkSize.x)),floori(cords.y / float(chunkSize.y)),floori(cords.z /float(chunkSize.z)))
 	var index = chunkMaker.get_chunk_data_index(cords.x,cords.y,cords.z)
 	var droppedDataItem:ItemData
+	
+	# Fetch drop data before we destroy the block
 	var dropName:String = GlobalData.blockDatabase[world[chunkPosition][index]].drops
-	if dropName != "" && dropName != null:
+	if dropName != "":
 		if ResourceLoader.exists("res://resources/items/"+dropName+".tres"):
 			droppedDataItem = load("res://resources/items/"+dropName+".tres")
 		else:
 			print(dropName + " does not exist!!")
 			droppedDataItem = load("res://resources/items/generic_cube.tres")
-			print("spawning itemEntity")
+		print("spawning itemEntity")
 		var itemEntity:ItemEntity = preload("res://item/item_entity.tscn").instantiate()
 		itemEntity.itemData = droppedDataItem
 		itemEntity.position = Vector3(cords.x + 0.5,cords.y + 0.5,cords.z + 0.5)
 		print("item position "+str(itemEntity.position))
 		add_child(itemEntity)
 
-		
+	# FORCE Godot to update the dictionary reference by reassigning it entirely
+	var chunk_array = world[chunkPosition]
+	chunk_array[index] = chunkMaker.air
+	world[chunkPosition] = chunk_array 
 
-	world[chunkPosition][index] = chunkMaker.air
 	trigger_smart_chunk_updates(cords,chunkPosition)
-	print("at: " + str(chunkPosition) +  "block:" + str(0) +  "broken at:" + str(index))
-
+	print("at: " + str(chunkPosition) +  " block: 0 broken at: " + str(index))
 
 func player_block_check(currentPlayerChunk:Vector3i) -> void:
 	

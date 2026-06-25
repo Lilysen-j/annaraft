@@ -245,6 +245,7 @@ func on_tick() -> void:
 func die() -> void:
 	deathScreen.show()
 	firstPersonHud.hide()
+	Input.mouse_mode = Input.MouseMode.MOUSE_MODE_VISIBLE
 	if OS.get_name() == "Android" || OS.get_name() == "iOS":
 		mobileControlsPathCanvas.hide()
 	Engine.time_scale = 0.1
