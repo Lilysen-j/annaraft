@@ -43,7 +43,7 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 							blockId = [GlobalData.blockDatabase.find(load("res://resources/blocks/grass_block.tres")),GlobalData.blockDatabase.find(load("res://resources/blocks/greener_grass_block.tres")),GlobalData.blockDatabase.find(load("res://resources/blocks/greenest_grass_block.tres"))].pick_random()
 						elif depth >= 2 && depth < 6:
 							blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/red_clay_block.tres"))
-						elif depth >= 6 && depth < 64:
+						elif depth >= 6 && depth < 16:
 							blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres"))
 						else :
 							blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/bluest_block.tres"))
