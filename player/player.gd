@@ -42,7 +42,6 @@ var yFromJump:float
 var footstepSounds = [load("res://sfx/Mutant1.wav"),load("res://sfx/Mutant2.wav"),load("res://sfx/Mutant3.wav"),load("res://sfx/Mutant.wav")]
 var isCrafting:bool = false
 var isNearCraftingTable:bool = false
-var isSuffocating:bool = false
 func _ready() -> void:
 	add_to_group("player")
 	if OS.get_name() == "Android" || OS.get_name() == "iOS":
@@ -220,7 +219,7 @@ func take_damage(damage:float) -> void:
 	hp -= damage
 	play_sound([load("res://sfx/Hurt2.wav"),load("res://sfx/Hurt.wav")].pick_random(),true)
 	if hp <= 0:
-		play_sound(load("res://sfx/Hurt2.wav"))
+		play_sound(load("res://sfx/dieth.wav"))
 		die()
 
 func on_tick() -> void:
@@ -228,7 +227,7 @@ func on_tick() -> void:
 		hp += 1
 		GlobalUI.changed_hp.emit(hp)
 	if position.y < -40:
-		position.y = 65
+		position.y = 120
 		yFromJump = position.y
 	if !is_on_floor():
 		if position.y > yFromJump:

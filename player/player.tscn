@@ -13,8 +13,7 @@
 [ext_resource type="Texture2D" uid="uid://ckxi037f6v8ek" path="res://images/hotbar_textures/manabar.png" id="10_2ieo8"]
 [ext_resource type="Script" uid="uid://cg4uv2gsaydf4" path="res://player/dialog.gd" id="12_ebec5"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_i3pqv"]
-size = Vector3(1, 1, 0.1222229)
+[sub_resource type="SphereShape3D" id="SphereShape3D_ai45w"]
 
 [sub_resource type="Shader" id="Shader_1jxqw"]
 code = "shader_type canvas_item;
@@ -57,7 +56,7 @@ texture = ExtResource("2_i3pqv")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2140226717]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0044403076)
-shape = SubResource("BoxShape3D_i3pqv")
+shape = SubResource("SphereShape3D_ai45w")
 debug_color = Color(1, 1, 1, 1)
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1334655673]
@@ -123,6 +122,7 @@ select_mode = 1
 max_columns = 5
 
 [node name="CraftPanel" type="PanelContainer" parent="Inventory/Control" unique_id=72164008]
+visible = false
 layout_mode = 0
 offset_left = -551.0
 offset_top = -156.0

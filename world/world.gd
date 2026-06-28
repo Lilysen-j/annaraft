@@ -71,7 +71,7 @@ func _on_tick_timer_timeout() -> void:
 				chunkVisuals.erase(i)
 				#world.erase(i)
 	if world.has(playerChunkPosition):
-		player_block_check(playerChunkPosition)
+		player_block_check()
 	GlobalUI.ticked.emit()
 
 func on_chunk_done() -> void:
@@ -156,14 +156,8 @@ func on_block_broken(cords:Vector3i) -> void:
 	trigger_smart_chunk_updates(cords,chunkPosition)
 	print("at: " + str(chunkPosition) +  " block: 0 broken at: " + str(index))
 
-func player_block_check(currentPlayerChunk:Vector3i) -> void:
+func player_block_check() -> void:
 	
-	var playerHeadBlock = world[currentPlayerChunk][chunkMaker.get_chunk_data_index(int(player.position.x ) % 16,int(player.position.y) % 16,int(player.position.z) % 16)]
-	if playerHeadBlock != null:
-		if playerHeadBlock != chunkMaker.air:
-			player.isSuffocating = true
-		else:
-			player.isSuffocating = false
 		for x in range(3 - player.position.x, player.position.x + 3):
 			for y in range(3 - player.position.z, player.position.y + 3):
 				for z in range(3 - player.position.z, player.position.z + 3):

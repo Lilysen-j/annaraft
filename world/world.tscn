@@ -47,6 +47,7 @@ chunkMaterial = SubResource("StandardMaterial3D_036b0")
 
 [node name="TickTimer" type="Timer" parent="." unique_id=1962548634]
 process_callback = 0
+wait_time = 0.1
 
 [node name="CharacterBody3D2" parent="." unique_id=1524606816 instance=ExtResource("7_sc4t8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 128, 0)
