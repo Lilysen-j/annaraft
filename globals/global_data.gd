@@ -8,7 +8,6 @@ func load_block_files() -> void:
 		var exportFile:String = file.trim_suffix(".remap")
 		if exportFile.get_extension() == "tres":
 			print("block found " + str(exportFile))
-			print("id:" + str(blockDatabase.size()))
 			blockDatabase.push_back(load("res://resources/blocks/"+exportFile))
 		else:
 			print("found something disgusting in res://resources/blocks/")

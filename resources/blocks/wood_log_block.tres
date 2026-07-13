@@ -5,4 +5,5 @@
 [resource]
 script = ExtResource("1_ei3sf")
 drops = "wood_log"
+id = 12
 metadata/_custom_type_script = "uid://dwlaanb5dv88w"

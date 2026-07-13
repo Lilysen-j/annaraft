@@ -7,4 +7,5 @@ script = ExtResource("1_n0lqa")
 drops = "red_clay"
 collision = false
 visible = false
+id = 7
 metadata/_custom_type_script = "uid://dwlaanb5dv88w"

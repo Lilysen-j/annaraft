@@ -6,4 +6,5 @@
 script = ExtResource("1_o7w3a")
 collision = false
 visible = false
+id = -1
 metadata/_custom_type_script = "uid://dwlaanb5dv88w"

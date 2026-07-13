@@ -5,4 +5,5 @@
 [resource]
 script = ExtResource("1_wbkpy")
 drops = "grass"
+id = 3
 metadata/_custom_type_script = "uid://dwlaanb5dv88w"

@@ -11,3 +11,4 @@ class_name BlockData
 @export var liquid:bool = false
 ## how fast a block breaks in seconds
 @export var breakSpeed:float = 10.0
+@export var id:int = 0

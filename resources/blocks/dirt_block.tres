@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BlockData" format=3 uid="uid://bwpvg2lav5w66"]
+
+[ext_resource type="Script" uid="uid://dwlaanb5dv88w" path="res://resources/block_data.gd" id="1_dqsg3"]
+
+[resource]
+script = ExtResource("1_dqsg3")
+drops = "Dirt"
+friction = 1.7530000000000001
+id = 6
+metadata/_custom_type_script = "uid://dwlaanb5dv88w"

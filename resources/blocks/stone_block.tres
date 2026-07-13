@@ -6,4 +6,5 @@
 script = ExtResource("1_7w64x")
 drops = "stone"
 friction = 3.16
+id = 8
 metadata/_custom_type_script = "uid://dwlaanb5dv88w"

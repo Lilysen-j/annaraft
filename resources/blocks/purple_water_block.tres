@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="BlockData" format=3 uid="uid://mvbyts4k0maf"]
+
+[ext_resource type="Script" uid="uid://dwlaanb5dv88w" path="res://resources/block_data.gd" id="1_vrwdd"]
+
+[resource]
+script = ExtResource("1_vrwdd")
+drops = "purple_water_block"
+id = 14
+metadata/_custom_type_script = "uid://dwlaanb5dv88w"

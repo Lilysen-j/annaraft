@@ -97,10 +97,10 @@ func make_block(world:Dictionary, chunkPos:Vector3i, chunkData:Array[int], st:Su
 	var current_index: int = pos.x + (pos.y * World.chunkSize.x) + (pos.z * World.chunkSize.x * World.chunkSize.y)
 	if current_index < 0 or current_index >= chunkData.size(): return
 	
-	var blockId:int = chunkData[current_index]
-	if blockId == air: return
+	var block:int = chunkData[current_index]
+	if block == air: return
 	
-	var blockData:BlockData = GlobalData.blockDatabase[blockId]
+	var blockData:BlockData = GlobalData.blockDatabase[block]
 	if blockData.visible == false && blockData.collision == false: return
 
 	var sx: int = World.chunkSize.x
@@ -167,11 +167,11 @@ func make_block(world:Dictionary, chunkPos:Vector3i, chunkData:Array[int], st:Su
 			else:
 				is_transparent = true
 			
-		if is_transparent:
-			if blockData.visible:
-				make_face(st, pos, i, blockId)
-			if blockData.collision:
-				make_face(collision_st, pos, i, blockId)# Simple helper for wrapping coordinates
+		if is_transparent == true:
+			if blockData.visible == true:
+				make_face(st, pos, i, blockData.id)
+			if blockData.collision == true:
+				make_face(collision_st, pos, i, blockData.id)# Simple helper for wrapping coordinates
 func posi(val: int, size: int) -> int:
 	return (val % size + size) % size
 func convert_vector3_to_face(direction:Vector3i) -> int:
