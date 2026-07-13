@@ -9,19 +9,22 @@ class_name ChunkMaker
 
 @export var terrarainNoise:FastNoiseLite = FastNoiseLite.new()
 @export var moistNoise:FastNoiseLite = FastNoiseLite.new()
+@export var heatNoise:FastNoiseLite = FastNoiseLite.new()
 signal chunk_done
-@onready var air = GlobalData.blockDatabase.find(load("res://resources/blocks/air_block.tres"))
+@onready var bedrock:int = GlobalData.blockDatabase.find(load("res://resources/blocks/bluest_block.tres"))
+@onready var air:int = GlobalData.blockDatabase.find(load("res://resources/blocks/air_block.tres"))
 ## makes chunk data out of ints, many ints into a 1d array
 func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 		var data:Array[int]
 		data.resize( World.chunkSize.x  *  World.chunkSize.y  *  World.chunkSize.z )
 		for z in range(World.chunkSize.z):
 			for x in range(World.chunkSize.x):
-				var gX = floori(x + (chunkPos.x * World.chunkSize.x))
-				var gZ = floori(z + (chunkPos.z * World.chunkSize.z))
-				
-				var height = floori(terrarainNoise.get_noise_2d(gX,gZ) * 16 )
-				
+				var gX:int = floori(x + (chunkPos.x * World.chunkSize.x))
+				var gZ:int = floori(z + (chunkPos.z * World.chunkSize.z))
+				var moist:float = moistNoise.get_noise_2d(gX,gZ)
+				var heat:float = heatNoise.get_noise_2d(gX,gZ)
+				var biome:Dictionary = get_biome(heat,moist)
+				var height:int = floori(biome.get("height",1.0) + terrarainNoise.get_noise_2d(gX,gZ) * 16 )
 					#flat
 					#if gY <= 0:
 						#set_chunk_data_index(data,x,y,z,1)
@@ -34,19 +37,21 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 					#else:
 							#set_chunk_data_index(data,x,y,z,0)
 					#noise
+					
 				for y in range(World.chunkSize.y):
-					var gY = y + (chunkPos.y * World.chunkSize.y)
+					var gY:int = y + (chunkPos.y * World.chunkSize.y)
+					
 					var blockId:int = air
-					var depth = height - gY
+					var depth:int = height - gY
 					if gY < height:
 						if depth == 1:
-							blockId = [GlobalData.blockDatabase.find(load("res://resources/blocks/grass_block.tres")),GlobalData.blockDatabase.find(load("res://resources/blocks/greener_grass_block.tres")),GlobalData.blockDatabase.find(load("res://resources/blocks/greenest_grass_block.tres"))].pick_random()
+							blockId = biome["surface"]
 						elif depth >= 2 && depth < 6:
-							blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/red_clay_block.tres"))
+							blockId = biome["subsurface"]
 						elif depth >= 6 && depth < 16:
-							blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres"))
+							blockId = biome["deep"]
 						else :
-							blockId = GlobalData.blockDatabase.find(load("res://resources/blocks/bluest_block.tres"))
+							blockId = bedrock
 
 					data[ x + (y * World.chunkSize.x ) + (z * World.chunkSize.x * World.chunkSize.y)] =blockId
 		world.get_or_add(chunkPos,data)
@@ -282,3 +287,50 @@ func get_chunk_block_data_position(index:int) -> Vector3i:
 	@warning_ignore("integer_division")
 	var bz = index / (World.chunkSize.x * World.chunkSize.y)
 	return Vector3i(bx,by,bz)
+
+## get biome
+func get_biome(heat: float, moisture: float) -> Dictionary:
+	# Note: Replace the load() paths with your actual block resources for Sand, Snow, etc.
+	# Using your existing blocks as fallbacks where applicable.
+	
+	if heat > 0.2:
+		if moisture < -0.2:
+			# DESERT
+			return {
+				"name": "AHHHH Desert",
+				"surface": GlobalData.blockDatabase.find(load("res://resources/blocks/red_clay_block.tres")), # Swap with sand later
+				"subsurface": GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres")), # Swap with sandstone later\			
+				"deep": GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres")),
+				"base_height": 4.0,       # Lower baseline
+				"height_amplitude": 4.0   # Flatter terrain
+			}
+		else:
+			# JUNGLE / TROPICAL
+			return {
+				"name": "Warm Jungle",
+				"surface": GlobalData.blockDatabase.find(load("res://resources/blocks/greenest_grass_block.tres")),
+				"subsurface": GlobalData.blockDatabase.find(load("res://resources/blocks/red_clay_block.tres")), # Swap with dirt later
+				"deep": GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres")),
+				"base_height": 8.0,
+				"height_amplitude": 12.0  # More varied terrain
+			}
+	elif heat < -0.2:
+		# SNOW / TUNDRA
+		return {
+			"name": "Icy Tundra",
+			"surface": GlobalData.blockDatabase.find(load("res://resources/blocks/bluest_block.tres")), # Swap with snow later
+			"subsurface": GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres")),
+			"deep": GlobalData.blockDatabase.find(load("res://resources/blocks/water_block.tres")),
+			"base_height": 12.0,      # Higher baseline
+			"height_amplitude": 16.0  # Mountainous
+		}
+	else:
+		# PLAINS / FOREST (Default)
+		return {
+			"name": "Boring Rolling Hills",
+			"surface": GlobalData.blockDatabase.find(load("res://resources/blocks/grass_block.tres")),
+			"subsurface": GlobalData.blockDatabase.find(load("res://resources/blocks/red_clay_block.tres")), # Swap with dirt later
+			"deep": GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres")),
+			"base_height": 6.0,
+			"height_amplitude": 8.0
+		}

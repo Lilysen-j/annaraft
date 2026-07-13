@@ -238,9 +238,6 @@ func on_tick() -> void:
 			take_damage(yFromJump - position.y)
 			GlobalUI.changed_hp.emit(hp)
 		yFromJump = position.y
-	if isSuffocating == true:
-		take_damage(2)
-		position.y += 1
 func die() -> void:
 	deathScreen.show()
 	firstPersonHud.hide()
