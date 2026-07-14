@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1_dqsg3")
 drops = "Dirt"
-friction = 1.7530000000000001
-id = 6
+friction = 1.753
+id = 5
 metadata/_custom_type_script = "uid://dwlaanb5dv88w"

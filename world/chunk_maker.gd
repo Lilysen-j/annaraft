@@ -24,7 +24,7 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 				var moist:float = moistNoise.get_noise_2d(gX,gZ)
 				var heat:float = heatNoise.get_noise_2d(gX,gZ)
 				var biome:Dictionary = get_biome(heat,moist)
-				var height:int = floori(biome.get("height",1.0) + terrarainNoise.get_noise_2d(gX,gZ) * 16 )
+				var height:int = floori(biome.get("height_amplitude",1.0) + terrarainNoise.get_noise_2d(gX,gZ) * 16 + biome.get("base_height",1.0))
 					#flat
 					#if gY <= 0:
 						#set_chunk_data_index(data,x,y,z,1)
@@ -42,7 +42,7 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 					var gY:int = y + (chunkPos.y * World.chunkSize.y)
 					
 					var blockId:int = air
-					var depth:int = height - gY
+					var depth:int = height - gY 
 					if gY < height:
 						if depth == 1:
 							blockId = biome["surface"]
@@ -329,8 +329,8 @@ func get_biome(heat: float, moisture: float) -> Dictionary:
 		return {
 			"name": "Boring Rolling Hills",
 			"surface": GlobalData.blockDatabase.find(load("res://resources/blocks/grass_block.tres")),
-			"subsurface": GlobalData.blockDatabase.find(load("res://resources/blocks/red_clay_block.tres")), # Swap with dirt later
+			"subsurface": GlobalData.blockDatabase.find(load("res://resources/blocks/dirt_block.tres")), # Swap with dirt later
 			"deep": GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres")),
 			"base_height": 6.0,
-			"height_amplitude": 8.0
+			"height_amplitude": 0.0
 		}

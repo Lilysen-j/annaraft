@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1_ologd")
 drops = "furnace"
-id = 9
+id = 8
 metadata/_custom_type_script = "uid://dwlaanb5dv88w"
