@@ -5,5 +5,7 @@
 [resource]
 script = ExtResource("1_r8h4r")
 collision = false
-id = 11
+liquid = true
+swimabble = true
+id = 12
 metadata/_custom_type_script = "uid://dwlaanb5dv88w"

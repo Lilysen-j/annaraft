@@ -42,6 +42,7 @@ var yFromJump:float
 var footstepSounds = [load("res://sfx/Mutant1.wav"),load("res://sfx/Mutant2.wav"),load("res://sfx/Mutant3.wav"),load("res://sfx/Mutant.wav")]
 var isCrafting:bool = false
 var isNearCraftingTable:bool = false
+var firstPerson:bool = true
 func _ready() -> void:
 	add_to_group("player")
 	if OS.get_name() == "Android" || OS.get_name() == "iOS":
@@ -90,10 +91,12 @@ func _input(event: InputEvent) -> void:
 			GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
 		currentlySelected = inventory[currentlySelectedIndex]
 	if event.is_action_pressed("open_menu"):
+		firstPerson = false
 		play_sound(load("res://sfx/LongBlip.wav"))
 		GlobalUI.showed_menu.emit()
 		
 	if event.is_action_pressed("open_inventory"):
+		firstPerson = false
 		Input.mouse_mode = Input.MOUSE_MODE_CONFINED
 		play_sound(load("res://sfx/Blip4.wav"))
 		if isInventoryOpen == false:
@@ -138,12 +141,13 @@ func _input(event: InputEvent) -> void:
 					var air = ItemStorage.new()
 					air.data = load("res://resources/items/air.tres")
 					currentlySelected = air
-	if event is InputEventMouseMotion:
+	if event is InputEventMouseMotion and firstPerson == true:
 			rotation.y -= event.relative.x / sensitivity
 			camera.rotation.x -= event.relative.y / sensitivity
 			camera.rotation.x = clamp(camera.rotation.x,deg_to_rad(-90),deg_to_rad(90))
 
 func is_menu_or_inventory_closed() -> void:
+	firstPerson = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func play_sound(sfx:AudioStream,pitchRandom:bool = false) -> void:
@@ -227,7 +231,7 @@ func on_tick() -> void:
 		hp += 1
 		GlobalUI.changed_hp.emit(hp)
 	if position.y < -40:
-		position.y = 120
+		position.y = 200
 		yFromJump = position.y
 	if !is_on_floor():
 		if position.y > yFromJump:
@@ -239,6 +243,7 @@ func on_tick() -> void:
 			GlobalUI.changed_hp.emit(hp)
 		yFromJump = position.y
 func die() -> void:
+	firstPerson = false
 	deathScreen.show()
 	firstPersonHud.hide()
 	Input.mouse_mode = Input.MouseMode.MOUSE_MODE_VISIBLE
@@ -265,6 +270,7 @@ func toggle_near_crafting_table() -> void:
 			isNearCraftingTable = false
 
 func _on_respawn_button_pressed() -> void:
+	firstPerson = true
 	deathScreen.hide()
 	firstPersonHud.show()
 	if OS.get_name() == "Android" || OS.get_name() == "iOS":

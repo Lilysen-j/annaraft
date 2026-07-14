@@ -24,7 +24,7 @@ func make_chunk_data(world:Dictionary,chunkPos:Vector3i):
 				var moist:float = moistNoise.get_noise_2d(gX,gZ)
 				var heat:float = heatNoise.get_noise_2d(gX,gZ)
 				var biome:Dictionary = get_biome(heat,moist)
-				var height:int = floori(biome.get("height_amplitude",1.0) + terrarainNoise.get_noise_2d(gX,gZ) * 16 + biome.get("base_height",1.0))
+				var height:int =  floori(biome.get("height_amplitude",0.0) + terrarainNoise.get_noise_2d(gX,gZ) )
 					#flat
 					#if gY <= 0:
 						#set_chunk_data_index(data,x,y,z,1)
@@ -301,8 +301,7 @@ func get_biome(heat: float, moisture: float) -> Dictionary:
 				"surface": GlobalData.blockDatabase.find(load("res://resources/blocks/red_clay_block.tres")), # Swap with sand later
 				"subsurface": GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres")), # Swap with sandstone later\			
 				"deep": GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres")),
-				"base_height": 4.0,       # Lower baseline
-				"height_amplitude": 4.0   # Flatter terrain
+				"height_amplitude": -4.0   # Flatter terrain
 			}
 		else:
 			# JUNGLE / TROPICAL
@@ -311,8 +310,7 @@ func get_biome(heat: float, moisture: float) -> Dictionary:
 				"surface": GlobalData.blockDatabase.find(load("res://resources/blocks/greenest_grass_block.tres")),
 				"subsurface": GlobalData.blockDatabase.find(load("res://resources/blocks/red_clay_block.tres")), # Swap with dirt later
 				"deep": GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres")),
-				"base_height": 8.0,
-				"height_amplitude": 12.0  # More varied terrain
+				"height_amplitude": 8.0  # More varied terrain
 			}
 	elif heat < -0.2:
 		# SNOW / TUNDRA
@@ -321,8 +319,7 @@ func get_biome(heat: float, moisture: float) -> Dictionary:
 			"surface": GlobalData.blockDatabase.find(load("res://resources/blocks/bluest_block.tres")), # Swap with snow later
 			"subsurface": GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres")),
 			"deep": GlobalData.blockDatabase.find(load("res://resources/blocks/water_block.tres")),
-			"base_height": 12.0,      # Higher baseline
-			"height_amplitude": 16.0  # Mountainous
+			"height_amplitude": 12.0  # Mountainous
 		}
 	else:
 		# PLAINS / FOREST (Default)
@@ -331,6 +328,5 @@ func get_biome(heat: float, moisture: float) -> Dictionary:
 			"surface": GlobalData.blockDatabase.find(load("res://resources/blocks/grass_block.tres")),
 			"subsurface": GlobalData.blockDatabase.find(load("res://resources/blocks/dirt_block.tres")), # Swap with dirt later
 			"deep": GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres")),
-			"base_height": 6.0,
 			"height_amplitude": 0.0
 		}

@@ -17,17 +17,13 @@ config/version="green"
 config/tags=PackedStringArray("game", "public")
 run/main_scene="uid://dln4ttu45i23a"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/image="uid://d1stwvalynxk6"
 config/icon="uid://bkcv8m0kdqb7y"
 
 [autoload]
 
 GlobalData="*uid://bcp4aa07g54hy"
 GlobalUI="*uid://b7b44gnbow3jb"
-
-[display]
-
-window/stretch/mode="viewport"
-window/stretch/scale_mode="integer"
 
 [dotnet]
 
