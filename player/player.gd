@@ -177,16 +177,6 @@ func _on_item_detector_area_body_entered(body: Node3D) -> void:
 			play_sound(load("res://sfx/Pickup8.wav"),true)
 			GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
 				
-		elif check_inventory_for_item_exist(newSlot.data):
-			var whereItem = check_inventory_for_item_index(newSlot.data)
-			if inventory[whereItem].amount <= inventory[whereItem].data.stackSize:
-				inventory[whereItem].amount = clamp(inventory[whereItem].amount + 1,0,inventory[whereItem].data.stackSize)
-				inventory[whereItem].data = newSlot.data
-				updated_inventory.emit(inventory)
-				print("added " + body.itemData.name + " to inventory")
-				body.queue_free()
-				play_sound(load("res://sfx/Pickup8.wav"),true)
-				GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
 		elif check_inventory_for_item_exist(load("res://resources/items/air.tres")):
 			var airslot:int = check_inventory_for_item_index(load("res://resources/items/air.tres"))
 			print("trie found air at " + str(airslot))
@@ -197,6 +187,17 @@ func _on_item_detector_area_body_entered(body: Node3D) -> void:
 			body.queue_free()
 			play_sound(load("res://sfx/Pickup8.wav"),true)
 			GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
+		elif check_inventory_for_item_exist(newSlot.data):
+			var whereItem = check_inventory_for_item_index(newSlot.data)
+			if inventory[whereItem].amount <= inventory[whereItem].data.stackSize:
+				inventory[whereItem].amount = clamp(inventory[whereItem].amount + 1,0,inventory[whereItem].data.stackSize)
+				inventory[whereItem].data = newSlot.data
+				updated_inventory.emit(inventory)
+				print("added " + body.itemData.name + " to inventory")
+				body.queue_free()
+				play_sound(load("res://sfx/Pickup8.wav"),true)
+				GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
+
 		else:
 			pass
 

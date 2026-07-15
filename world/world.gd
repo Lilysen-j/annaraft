@@ -5,7 +5,7 @@ class_name World
 @export var player:Player
 @export var renderDistance:int = 2
 # this is in 1 meter blocks so 1 chunk is 4096 blocks
-static var chunkSize:Vector3i = Vector3i(16,16,16)
+static var chunkSize:Vector3i = Vector3i(8,8,8)
 @export var tickTimer:Timer
 const worldSize:Vector3i = Vector3i(8,8,8)
 ## this is a vector3i and a Array[int]
@@ -157,13 +157,12 @@ func on_block_broken(cords:Vector3i) -> void:
 	print("at: " + str(chunkPosition) +  " block: 0 broken at: " + str(index))
 
 func player_block_check() -> void:
-	
-		for x in range(3 - player.position.x, player.position.x + 3):
-			for y in range(3 - player.position.z, player.position.y + 3):
-				for z in range(3 - player.position.z, player.position.z + 3):
-					var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),floori(player.position.y / float(chunkSize.y)),floori(player.position.z /float(chunkSize.z)))
-					var localBlockPos = chunkMaker.get_chunk_data_index(int(x) % 16,int(y) % 16,int(z) % 16)
-					if world.has(playerChunkPosition):
-						if world[playerChunkPosition][localBlockPos] == GlobalData.blockDatabase.find(load("res://resources/blocks/crafting_table_block.tres")):
-							player.toggle_near_crafting_table()
-							player.start_crafting()
+	for x in range(3 - player.position.x, player.position.x + 3):
+		for y in range(3 - player.position.z, player.position.y + 3):
+			for z in range(3 - player.position.z, player.position.z + 3):
+				var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),floori(player.position.y / float(chunkSize.y)),floori(player.position.z /float(chunkSize.z)))
+				var localBlockPos = chunkMaker.get_chunk_data_index(int(x) % 16,int(y) % 16,int(z) % 16)
+				if world.has(playerChunkPosition):
+					if world[playerChunkPosition][localBlockPos] == GlobalData.blockDatabase.find(load("res://resources/blocks/crafting_table_block.tres")):
+						player.toggle_near_crafting_table()
+						player.start_crafting()
