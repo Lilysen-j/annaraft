@@ -160,44 +160,47 @@ func play_sound(sfx:AudioStream,pitchRandom:bool = false) -> void:
 func _on_item_detector_area_body_entered(body: Node3D) -> void:
 	if not body is ItemEntity:
 		return
-	else:
+	elif body is ItemEntity:
 		GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
 		var newSlot = ItemStorage.new()
 		newSlot.data = body.itemData
-		newSlot.amount += 1
-		if !check_inventory_for_item_exist(newSlot.data):
+		var airslot:int = check_inventory_for_item_index(load("res://resources/items/air.tres"))
+		## for the item you grabbed DOES NOT exist in inventory already
+		if check_inventory_for_item_exist(newSlot.data) == false:
 			print("new item being added. " + str(newSlot))
-			var airslot:int = check_inventory_for_item_index(load("res://resources/items/air.tres"))
 			print("trie found air at " + str(airslot))
 			inventory[airslot].data = newSlot.data
-			inventory[airslot].amount += 1
 			updated_inventory.emit(inventory)
 			print("added " + body.itemData.name + " to inventory")
 			body.queue_free()
 			play_sound(load("res://sfx/Pickup8.wav"),true)
 			GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
-				
-		elif check_inventory_for_item_exist(load("res://resources/items/air.tres")):
-			var airslot:int = check_inventory_for_item_index(load("res://resources/items/air.tres"))
-			print("trie found air at " + str(airslot))
-			inventory[airslot].data = newSlot.data
-			inventory[airslot].amount += 1
-			updated_inventory.emit(inventory)
-			print("added " + body.itemData.name + " to inventory")
-			body.queue_free()
-			play_sound(load("res://sfx/Pickup8.wav"),true)
-			GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
-		elif check_inventory_for_item_exist(newSlot.data):
-			var whereItem = check_inventory_for_item_index(newSlot.data)
-			if inventory[whereItem].amount <= inventory[whereItem].data.stackSize:
-				inventory[whereItem].amount = clamp(inventory[whereItem].amount + 1,0,inventory[whereItem].data.stackSize)
+		## if item already exist in inventory
+		elif check_inventory_for_item_exist(newSlot.data) == true:
+			var whereItem = check_inventory_for_item_index(newSlot.data,true)
+			if  inventory[whereItem].amount == inventory[whereItem].data.stackSize:
+				print("item being updated. " + str(newSlot))
+				airslot = check_inventory_for_item_index(load("res://resources/items/air.tres"))
+				print("trie found NEW air at " + str(airslot))
+				inventory[airslot].data = newSlot.data
+				updated_inventory.emit(inventory)
+				print("added " + body.itemData.name + " to inventory")
+				body.queue_free()
+				play_sound(load("res://sfx/Pickup8.wav"),true)
+				GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
+			## less than stackSize
+			if inventory[whereItem].amount < inventory[whereItem].data.stackSize:
+				inventory[whereItem].amount = clamp(inventory[whereItem].amount + 1,1,inventory[whereItem].data.stackSize + 1)
 				inventory[whereItem].data = newSlot.data
 				updated_inventory.emit(inventory)
 				print("added " + body.itemData.name + " to inventory")
 				body.queue_free()
 				play_sound(load("res://sfx/Pickup8.wav"),true)
 				GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
+				## is stacksize
 
+			if inventory[whereItem].amount > inventory[whereItem].data.stackSize:
+				pass
 		else:
 			pass
 
@@ -205,21 +208,25 @@ func _on_item_detector_area_body_entered(body: Node3D) -> void:
 
 ## our "has" function  because the resources dont come from gdscript??
 ## returns true if found in inventory
+## stack is if check for slots for stackSize or the maximum size, returns true if not
 func check_inventory_for_item_exist(item:ItemData) -> bool:
 	for i in inventory.size():
 		if inventory[i].data == item:
 			return true
 	return false
 	
-
 ## our "find" function similar to "check_inventory_for_item_exist" because the resources dont come from gdscript??
 ## returns the index of the data
-func check_inventory_for_item_index(item:ItemData) -> int:
-	for i in inventory.size():
-		if inventory[i].data == item:
-			return i
+func check_inventory_for_item_index(item:ItemData, belowStack:bool = false) -> int:
+	if belowStack == true:
+		for i in inventory.size():
+			if inventory[i].data == item && inventory[i].amount < inventory[i].data.stackSize:
+				return i
+	else:
+		for i in inventory.size():
+			if inventory[i].data == item:
+				return i
 	return -1
-
 func take_damage(damage:float) -> void:
 	hp -= damage
 	play_sound([load("res://sfx/Hurt2.wav"),load("res://sfx/Hurt.wav")].pick_random(),true)

@@ -129,7 +129,6 @@ func make_block(world:Dictionary, chunkPos:Vector3i, chunkData:Array[int], st:Su
 	for i in range(6):
 		var p = neighbors[i]
 		var is_transparent: bool = false
-
 		# OUT-OF-BOUNDS NEIGHBOR CHECK
 		if p.x < 0 or p.x >= sx or p.y < 0 or p.y >= sy or p.z < 0 or p.z >= sz:
 			var nChunk = chunkPos + chunk_offsets[i]
@@ -298,7 +297,7 @@ func get_biome(heat: float, moisture: float) -> Dictionary:
 			# DESERT
 			return {
 				"name": "AHHHH Desert",
-				"surface": GlobalData.blockDatabase.find(load("res://resources/blocks/red_clay_block.tres")), # Swap with sand later
+				"surface": GlobalData.blockDatabase.find(load("res://resources/blocks/dirt_block.tres")), # Swap with sand later
 				"subsurface": GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres")), # Swap with sandstone later\			
 				"deep": GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres")),
 				"height_amplitude": -4.0   # Flatter terrain
@@ -308,7 +307,7 @@ func get_biome(heat: float, moisture: float) -> Dictionary:
 			return {
 				"name": "Warm Jungle",
 				"surface": GlobalData.blockDatabase.find(load("res://resources/blocks/greenest_grass_block.tres")),
-				"subsurface": GlobalData.blockDatabase.find(load("res://resources/blocks/red_clay_block.tres")), # Swap with dirt later
+				"subsurface": GlobalData.blockDatabase.find(load("res://resources/blocks/dirt_block.tres")), # Swap with dirt later
 				"deep": GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres")),
 				"height_amplitude": 8.0  # More varied terrain
 			}
@@ -316,9 +315,9 @@ func get_biome(heat: float, moisture: float) -> Dictionary:
 		# SNOW / TUNDRA
 		return {
 			"name": "Icy Tundra",
-			"surface": GlobalData.blockDatabase.find(load("res://resources/blocks/bluest_block.tres")), # Swap with snow later
+			"surface": GlobalData.blockDatabase.find(load("res://resources/blocks/water_block.tres")), # Swap with snow later
 			"subsurface": GlobalData.blockDatabase.find(load("res://resources/blocks/stone_block.tres")),
-			"deep": GlobalData.blockDatabase.find(load("res://resources/blocks/water_block.tres")),
+			"deep": GlobalData.blockDatabase.find(load("res://resources/blocks/alice_blue_block.tres")),
 			"height_amplitude": 12.0  # Mountainous
 		}
 	else:

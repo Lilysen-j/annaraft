@@ -3,7 +3,7 @@ extends Node3D
 class_name World
 @export var chunkMaker:ChunkMaker
 @export var player:Player
-@export var renderDistance:int = 2
+@export var renderDistance:Vector3i = Vector3i(2,2,2)
 # this is in 1 meter blocks so 1 chunk is 4096 blocks
 static var chunkSize:Vector3i = Vector3i(8,8,8)
 @export var tickTimer:Timer
@@ -22,8 +22,6 @@ func _ready():
 	player.block_broken.connect(on_block_broken)
 	player.block_placed.connect(on_block_placed)
 	print_rich("[wave][color=green]World gen start[color=green][wave]")
-	print(world.keys())
-
 	tickTimer.autostart = true
 	tickTimer.start()
 	if useLocalTime == true:
@@ -43,9 +41,9 @@ func _on_tick_timer_timeout() -> void:
 	if previousChunkPosition != playerChunkPosition:
 		previousChunkPosition = playerChunkPosition
 		print(playerChunkPosition)
-		for x in range(-renderDistance,renderDistance ):
-			for y in range(-renderDistance,renderDistance ):
-				for z in range(-renderDistance,renderDistance ):
+		for x in range(-renderDistance.x,renderDistance.x ):
+			for y in range(-renderDistance.y,renderDistance.y ):
+				for z in range(-renderDistance.z,renderDistance.z ):
 					var chunk:Node3D
 					var combinedChunkPosition = Vector3i(x,y,z) + playerChunkPosition
 					if world.has(combinedChunkPosition):
@@ -62,7 +60,7 @@ func _on_tick_timer_timeout() -> void:
 						chunkVisuals.get_or_add(combinedChunkPosition,chunk)
 		var chunkRemove:Array[Vector3i]
 		for i in chunkVisuals.keys():
-			if abs(i.x - playerChunkPosition.x) > renderDistance ||  abs(i.y - playerChunkPosition.y) > renderDistance || abs(i.z - playerChunkPosition.z) > renderDistance:
+			if abs(i.x - playerChunkPosition.x) > renderDistance.x ||  abs(i.y - playerChunkPosition.y) > renderDistance.y || abs(i.z - playerChunkPosition.z) > renderDistance.z:
 				chunkRemove.append(i)
 		for i in chunkRemove:
 			if chunkVisuals.has(i):
@@ -94,7 +92,7 @@ func update_chunk_visual(chunk_position: Vector3i):
 # ALSO AI GENERATED
 # general rule of thumb, if anything in here uses underscores as variable spaces
 # that is ai, or at least has been rewritten by ai
-# i use camelCase
+# i use camelCase unless you tell me NOT to use it
 func trigger_smart_chunk_updates(cords: Vector3i, chunkPosition: Vector3i) -> void:
 	# 1. Always update the chunk the block belongs to
 	update_chunk_visual(chunkPosition)
