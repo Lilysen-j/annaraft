@@ -14,7 +14,7 @@ config/name="ANNARAFT"
 config/description="hay minecraf but girloe
 "
 config/version="green"
-config/tags=PackedStringArray("game", "public")
+config/tags=PackedStringArray("3d", "core", "game", "public", "voxel")
 run/main_scene="uid://dln4ttu45i23a"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/image="uid://d1stwvalynxk6"
