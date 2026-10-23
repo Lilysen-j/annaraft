@@ -2,10 +2,9 @@
 
 [ext_resource type="Script" uid="uid://bloyqc45ehp7v" path="res://player/gui/pausemenu.gd" id="1_0mw5b"]
 
-[node name="PauseMenuCanvasLayer2" type="CanvasLayer" unique_id=1808624968 node_paths=PackedStringArray("blurRect")]
+[node name="PauseMenuCanvasLayer2" type="CanvasLayer" unique_id=1808624968]
 process_mode = 3
 script = ExtResource("1_0mw5b")
-blurRect = NodePath("BlurRect")
 
 [node name="BlurRect" type="ColorRect" parent="." unique_id=1539237202]
 modulate = Color(1, 1, 1, 0)
@@ -51,7 +50,26 @@ layout_mode = 2
 size_flags_vertical = 8
 text = "Return to OS"
 
+[node name="HBoxContainer" type="HBoxContainer" parent="HFlowContainer" unique_id=1177852086]
+layout_mode = 2
+
+[node name="SaveButton" type="Button" parent="HFlowContainer/HBoxContainer" unique_id=875134485]
+layout_mode = 2
+text = "Save"
+
+[node name="LoadButton" type="Button" parent="HFlowContainer/HBoxContainer" unique_id=644970645]
+layout_mode = 2
+text = "Load"
+
+[node name="SaveLoadDialog" type="FileDialog" parent="." unique_id=210131516]
+access = 1
+use_native_dialog = true
+
 [connection signal="pressed" from="HFlowContainer/ContinueButton" to="." method="_on_continue_button_pressed"]
 [connection signal="pressed" from="HFlowContainer/OptionsButton" to="." method="_on_options_button_pressed"]
 [connection signal="pressed" from="HFlowContainer/ReturnMenuButton" to="." method="_on_return_menu_button_pressed"]
 [connection signal="pressed" from="HFlowContainer/ReturnOSButton" to="." method="_on_return_os_button_pressed"]
+[connection signal="pressed" from="HFlowContainer/HBoxContainer/SaveButton" to="." method="_on_save_button_pressed"]
+[connection signal="pressed" from="HFlowContainer/HBoxContainer/LoadButton" to="." method="_on_load_button_pressed"]
+[connection signal="canceled" from="SaveLoadDialog" to="." method="_on_save_load_dialog_canceled"]
+[connection signal="confirmed" from="SaveLoadDialog" to="." method="_on_save_load_dialog_confirmed"]

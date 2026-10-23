@@ -13,7 +13,9 @@ var world:Dictionary[Vector3i,Array]
 var chunkVisuals:Dictionary[Vector3i,Node3D]
 var previousChunkPosition = Vector3i.MAX
 @export var worldSeed:String = "ANNARAFT"
+## combines world seed and local tiime
 @export var useLocalTime:bool= true
+@export var randomizeSeedWithNumbers:bool = false
 @onready var chunkContainer:Node3D = chunkMaker.container
 var itemsSpawnedArray:Array[ItemEntity] = []
 
@@ -24,17 +26,32 @@ func _ready():
 	print_rich("[wave][color=green]World gen start[color=green][wave]")
 	tickTimer.autostart = true
 	tickTimer.start()
+
 	if useLocalTime == true:
 		chunkMaker.terrarainNoise.seed  = worldSeed.hash() + Time.get_datetime_string_from_system(true,false).hash()
 		chunkMaker.moistNoise.seed  = worldSeed.hash() + Time.get_datetime_string_from_system(true,false).hash()
+		seed(worldSeed.hash() + Time.get_datetime_string_from_system(true,false).hash())
 	else:
 		chunkMaker.terrarainNoise.seed = worldSeed.hash()
 		chunkMaker.moistNoise.seed = worldSeed.hash()
-	chunkMaker.chunk_done.connect(on_chunk_done)
+		
+	if randomizeSeedWithNumbers == true:
+		chunkMaker.terrarainNoise.seed += randi_range(0, 1000000)
+		chunkMaker.moistNoise.seed += randi_range(0, 1000000)
+		seed(randi_range(0, 1000000))
 	chunkMaker.terrarainNoise.frequency = 0.02
 	chunkMaker.moistNoise.frequency = 0.4
 	chunkMaker.terrarainNoise.noise_type = FastNoiseLite.TYPE_PERLIN
 	chunkMaker.moistNoise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	
+	# we have to load the game chunks before spawning the player
+	# preferably to a point where the render distance is loaded
+	for x in range(-renderDistance.x,renderDistance.x ):
+		for y in range(-renderDistance.y,renderDistance.y ):
+			for z in range(-renderDistance.z,renderDistance.z ):
+				await chunkMaker.chunk_done
+	print_rich("[rainbow][b]chunks loaded, player realeased[/b][/rainbow]")
+	player.motion_mode = CharacterBody3D.MOTION_MODE_GROUNDED
 
 func _on_tick_timer_timeout() -> void:
 	var playerChunkPosition:Vector3i = Vector3i(floori(player.position.x / float(chunkSize.x)),floori(player.position.y / float(chunkSize.y)),floori(player.position.z /float(chunkSize.z)))
@@ -72,8 +89,6 @@ func _on_tick_timer_timeout() -> void:
 		player_block_check()
 	GlobalUI.ticked.emit()
 
-func on_chunk_done() -> void:
-	player.motion_mode = CharacterBody3D.MOTION_MODE_GROUNDED
 
 
 #THIS WAS AI GENERATED FUNCTION, USE AT WILL

@@ -1,6 +1,8 @@
 extends CanvasLayer
-@export var blurRect:ColorRect
-
+@onready var blurRect:ColorRect = $BlurRect
+@onready var file_dialog:FileDialog = $SaveLoadDialog
+enum LoadSaveEnum {save, load} 
+var save_load_state:LoadSaveEnum = LoadSaveEnum.save
 func _ready() -> void:
 	GlobalUI.showed_menu.connect(on_open_pause_menu)
 	GlobalUI.closed_menu.connect(on_close_pause_menu)
@@ -35,7 +37,6 @@ func _on_return_os_button_pressed() -> void:
 	get_tree().quit()
 	
 func on_close_pause_menu() -> void:
-	
 	var blurtween = blurRect.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	blurtween.tween_property(blurRect,"modulate",Color(0.388, 0.388, 0.388, 0.0),0.2)
 	await blurtween.finished
@@ -43,3 +44,21 @@ func on_close_pause_menu() -> void:
 	get_tree().paused = false
 
 	
+
+
+func _on_save_button_pressed() -> void:
+	save_load_state = LoadSaveEnum.save
+	file_dialog.show()
+
+
+func _on_load_button_pressed() -> void:
+	save_load_state = LoadSaveEnum.load
+	file_dialog.show()
+
+
+func _on_save_load_dialog_canceled() -> void:
+	file_dialog.hide()
+
+
+func _on_save_load_dialog_confirmed() -> void:
+	file_dialog.hide()
