@@ -48,7 +48,6 @@ func on_close_pause_menu() -> void:
 
 func _on_save_button_pressed() -> void:
 	save_load_state = LoadSaveEnum.save
-	file_dialog.show()
 
 
 func _on_load_button_pressed() -> void:
