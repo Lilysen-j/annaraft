@@ -24,6 +24,7 @@ config/icon="uid://bkcv8m0kdqb7y"
 
 GlobalData="*uid://bcp4aa07g54hy"
 GlobalUI="*uid://b7b44gnbow3jb"
+GlobalSave="*uid://7d6h513aprop"
 
 [dotnet]
 

@@ -10,3 +10,4 @@ var render_distance:Vector3i = Vector3i(2,2,2)
 var chunk_size:Vector3i = Vector3i(8,8,8)
 var world_seed:String = "ANNARAFT"
 var items_spawned_array:Array[ItemEntity] = []
+var world_name:String = ""

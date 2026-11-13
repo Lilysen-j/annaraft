@@ -12,3 +12,4 @@ var player_jump:int = 5
 var player_is_crafting:bool = false
 var player_is_near_crafting_table:bool = false
 var player_first_person:bool = true
+var name:Array[String]

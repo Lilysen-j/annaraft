@@ -43,6 +43,7 @@ var footstepSounds = [load("res://sfx/Mutant1.wav"),load("res://sfx/Mutant2.wav"
 var isCrafting:bool = false
 var isNearCraftingTable:bool = false
 var firstPerson:bool = true
+
 func _ready() -> void:
 	add_to_group("player")
 	if OS.get_name() == "Android" || OS.get_name() == "iOS":
@@ -250,6 +251,7 @@ func on_tick() -> void:
 			take_damage(yFromJump - position.y)
 			GlobalUI.changed_hp.emit(hp)
 		yFromJump = position.y
+		
 func die() -> void:
 	firstPerson = false
 	deathScreen.show()

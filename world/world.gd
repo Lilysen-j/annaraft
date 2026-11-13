@@ -20,6 +20,9 @@ var previousChunkPosition = Vector3i.MAX
 var itemsSpawnedArray:Array[ItemEntity] = []
 
 func _ready():
+	GlobalSave.give_data_of_world
+	GlobalSave.send_data_of_world.connect(give_world_save_data)
+	
 	player.motion_mode = player.MOTION_MODE_FLOATING
 	player.block_broken.connect(on_block_broken)
 	player.block_placed.connect(on_block_placed)
@@ -179,3 +182,7 @@ func player_block_check() -> void:
 					if world[playerChunkPosition][localBlockPos] == GlobalData.blockDatabase.find(load("res://resources/blocks/crafting_table_block.tres")):
 						player.toggle_near_crafting_table()
 						player.start_crafting()
+
+
+func give_world_save_data() -> void:
+	GlobalSave.send_data_of_world.emit()
