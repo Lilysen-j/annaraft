@@ -3,17 +3,19 @@ hello. this is the annaraft repository for the video game annaraft made in godot
 you are free to make changes to the code on your own versions.
 
 i would prefer you to not contribute to the game as it is my game, fork or clone it instead.
-
+---
 TO DEVELOP LOCALLY
-you need to get a copy of godot engine (latest release preferably)
-https://godotengine.org/
+1. you need to get a copy of [godot engine](https://godotengine.org/) (latest release preferably)
 
-then select the project.godot file.
+2. press import or scan in the annaraft directory
 
+3. then select the project.godot file.
+---
 TO INSTALL
-go to itch.io
-https://lyishere.itch.io/annaraft
+1. go to [itch.io](https://lyishere.itch.io/annaraft)
 
-install the version for your operating system
+
+2. install the version for your operating system
+
 linux, or windows
 we dont offer mac downloads because i dont have a mac.
