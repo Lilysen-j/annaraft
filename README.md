@@ -17,5 +17,6 @@ TO INSTALL
 
 2. install the version for your operating system
 
-linux, or windows
+linux, or windows.
+
 we dont offer mac downloads because i dont have a mac.
