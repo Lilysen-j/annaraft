@@ -61,6 +61,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
 	GlobalUI.ticked.connect(on_tick)
+	GlobalSave.give_data_of_player.connect(give_player_save_data)
 
 func _process(delta: float) -> void:
 	var inputVector:Vector2 = Input.get_vector("move_left","move_right","move_up","move_down")
@@ -291,3 +292,6 @@ func _on_respawn_button_pressed() -> void:
 
 func _on_return_menu_button_2_pressed() -> void:
 	get_tree().change_scene_to_file("res://mainmenu/menu.tscn")
+
+func give_player_save_data() -> void:
+	GlobalSave.send_data_of_player.emit()

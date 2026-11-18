@@ -1,14 +1,15 @@
 extends Node
 var world_file_path:String = "user://worlds"
 var player_file_path:String = "user://players"
-signal give_data_of_player()
-signal give_data_of_world()
-signal send_data_of_player()
-signal send_data_of_world()
+signal give_data_of_player
+signal give_data_of_world
+signal send_data_of_player(ps:PlayerSave)
+signal send_data_of_world(ws:WorldSave)
 func player_save()-> void:
 	var player_save:PlayerSave = PlayerSave.new()
 	await give_data_of_player
 	await send_data_of_player
+	
 	if DirAccess.dir_exists_absolute(player_file_path + player_save.name[0]):
 		ResourceSaver.save(player_save, player_file_path + player_save.name[0],ResourceSaver.FLAG_COMPRESS)
 	else:
