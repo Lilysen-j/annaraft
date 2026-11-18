@@ -6,11 +6,13 @@ func _ready() -> void:
 	GlobalUI.closed_menu.connect(on_close_pause_menu)
 	
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("move_interact") || event.is_action_pressed("move_break") || event.is_action_pressed("open_menu"):
+	if event.is_action_pressed("open_menu") && visible:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
 func on_open_pause_menu() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
+	GlobalUI.closed_inventory.emit()
 	self.show()
 	var blurtween = blurRect.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	blurtween.tween_property(blurRect,"modulate",Color(1.0, 0.801, 0.826, 0.157),0.5)
@@ -27,7 +29,7 @@ func _on_return_menu_button_pressed() -> void:
 	GlobalUI.closed_menu.emit()
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	get_tree().change_scene_to_file("res://menu.tscn")
+	get_tree().change_scene_to_file("res://mainmenu/menu.tscn")
 	
 
 
