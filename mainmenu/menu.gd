@@ -3,14 +3,18 @@ extends Control
 @export var versionlabelColor:Color = Color.PALE_GREEN
 @export var musicPlayer:AudioStreamPlayer
 @export var sfxPlayer:AudioStreamPlayer
-@export var payLink:LinkButton
 func _ready() -> void:
 	var operating_system:String = OS.get_name()
+	match operating_system:
+		"Windows":
+			$OSICON.texture = preload("res://mainmenu/osicons/windowsgicon.jpg")
+		"Linux":
+			$OSICON.texture = preload("res://mainmenu/osicons/linuxgicon.png")
+		"macOS":
+			$OSICON.texture = preload("res://mainmenu/osicons/applegicon.png")
+		"Web":
+			$OSICON.texture = preload("res://mainmenu/osicons/webgicon.png")
 	versionlabel.modulate = versionlabelColor
-	if operating_system == "Windows" || operating_system == "macOS" || operating_system == "Linux" || operating_system == "BSD" || operating_system == "Android" || operating_system == "iOS":
-		payLink.hide()
-	elif  operating_system == "Web":
-		payLink.show()
 func _on_singleplayer_pressed() -> void:
 	play_sound([load("res://sfx/Blip4.wav"),load("res://sfx/LongBlip.wav")].pick_random())
 	await get_tree().process_frame

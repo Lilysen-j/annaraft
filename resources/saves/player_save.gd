@@ -7,9 +7,8 @@ var is_inventory_open:bool = false
 var currently_selected:ItemStorage
 var currently_selected_index:int = 0
 var inventory:Array[ItemStorage]
-var player_speed:int = 5
-var player_jump:int = 5
 var player_is_crafting:bool = false
 var player_is_near_crafting_table:bool = false
 var player_first_person:bool = true
 var name:Array[String]
+var current_velocity:Vector3

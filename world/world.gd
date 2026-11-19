@@ -20,8 +20,7 @@ var previousChunkPosition = Vector3i.MAX
 var itemsSpawnedArray:Array[ItemEntity] = []
 
 func _ready():
-	GlobalSave.give_data_of_world
-	GlobalSave.send_data_of_world.connect(give_world_save_data)
+	GlobalSave.given_data_of_world.connect(give_world_save_data)
 	
 	player.motion_mode = player.MOTION_MODE_FLOATING
 	player.block_broken.connect(on_block_broken)
@@ -185,4 +184,11 @@ func player_block_check() -> void:
 
 
 func give_world_save_data() -> void:
-	GlobalSave.send_data_of_world.emit()
+	var world_save:WorldSave = WorldSave.new()
+	world_save.chunk_size = chunkSize
+	world_save.render_distance = renderDistance
+	world_save.world_seed = worldSeed
+	world_save.world_name = worldSeed
+	world_save.items_spawned_array = itemsSpawnedArray
+	world_save.world = world
+	GlobalSave.sended_data_of_world.emit(world_save)

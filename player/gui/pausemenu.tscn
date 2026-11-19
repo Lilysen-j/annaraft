@@ -52,15 +52,68 @@ layout_mode = 2
 size_flags_vertical = 8
 text = "Return to OS"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="HFlowContainer" unique_id=1177852086]
-layout_mode = 2
-
-[node name="SaveButton" type="Button" parent="HFlowContainer/HBoxContainer" unique_id=875134485]
+[node name="SaveButton" type="Button" parent="HFlowContainer" unique_id=875134485]
 layout_mode = 2
 text = "Save"
+
+[node name="WorldNamePanelContainer" type="PanelContainer" parent="." unique_id=221470807]
+visible = false
+offset_left = 283.0
+offset_top = 133.0
+offset_right = 511.0
+offset_bottom = 272.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="WorldNamePanelContainer" unique_id=682869944]
+layout_mode = 2
+
+[node name="RichTextLabel" type="RichTextLabel" parent="WorldNamePanelContainer/VBoxContainer" unique_id=1623264169]
+layout_mode = 2
+bbcode_enabled = true
+text = "[rainbow][wave]
+name world?
+[/wave][/rainbow]"
+fit_content = true
+horizontal_alignment = 1
+
+[node name="LineEdit" type="LineEdit" parent="WorldNamePanelContainer/VBoxContainer" unique_id=2073565288]
+layout_mode = 2
+placeholder_text = "enter name of world"
+alignment = 1
+
+[node name="SubmitsButton" type="Button" parent="WorldNamePanelContainer/VBoxContainer" unique_id=1564185618]
+layout_mode = 2
+text = "submit"
+
+[node name="PlayerNamePanelContainer" type="PanelContainer" parent="." unique_id=352625312]
+visible = false
+offset_left = 283.0
+offset_top = 133.0
+offset_right = 511.0
+offset_bottom = 272.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PlayerNamePanelContainer" unique_id=1297220210]
+layout_mode = 2
+
+[node name="RichTextLabel" type="RichTextLabel" parent="PlayerNamePanelContainer/VBoxContainer" unique_id=63706399]
+layout_mode = 2
+bbcode_enabled = true
+text = "[rainbow][wave]
+your name?
+[/wave][/rainbow]"
+fit_content = true
+horizontal_alignment = 1
+
+[node name="LineEdit" type="LineEdit" parent="PlayerNamePanelContainer/VBoxContainer" unique_id=351070172]
+layout_mode = 2
+placeholder_text = "enter your name(s)"
+alignment = 1
+
+[node name="SubmitsButton" type="Button" parent="PlayerNamePanelContainer/VBoxContainer" unique_id=1776486451]
+layout_mode = 2
+text = "submit"
 
 [connection signal="pressed" from="HFlowContainer/ContinueButton" to="." method="_on_continue_button_pressed"]
 [connection signal="pressed" from="HFlowContainer/OptionsButton" to="." method="_on_options_button_pressed"]
 [connection signal="pressed" from="HFlowContainer/ReturnMenuButton" to="." method="_on_return_menu_button_pressed"]
 [connection signal="pressed" from="HFlowContainer/ReturnOSButton" to="." method="_on_return_os_button_pressed"]
-[connection signal="pressed" from="HFlowContainer/HBoxContainer/SaveButton" to="." method="_on_save_button_pressed"]
+[connection signal="pressed" from="HFlowContainer/SaveButton" to="." method="_on_save_button_pressed"]

@@ -1,16 +1,23 @@
 extends Node
 var world_file_path:String = "user://worlds"
 var player_file_path:String = "user://players"
-signal give_data_of_player
-signal give_data_of_world
-signal send_data_of_player(player_save:PlayerSave)
-signal send_data_of_world(ws:WorldSave)
-
-func player_save()-> void:
+signal given_data_of_player
+signal given_data_of_world
+signal sended_data_of_player(ps:PlayerSave)
+signal sended_data_of_world(ws:WorldSave)
+func _ready() -> void:
+	sended_data_of_player.connect(save_player)
+	sended_data_of_world.connect(save_world)
+## file that saves player
+## lean file saving to user://
+## arguments should be PlayerSave, the resource type. not any other things
+func save_player(arguments: Array = [])-> void:
+	
 	var player_save:PlayerSave = PlayerSave.new()
-	await give_data_of_player
-	await send_data_of_player
-	player_save 
+	given_data_of_player.emit()
+	await given_data_of_player
+	await sended_data_of_player
+	player_save  = arguments[0]
 	## put player data transphere
 	
 	if DirAccess.dir_exists_absolute(player_file_path + player_save.name[0]):
@@ -21,13 +28,17 @@ func player_save()-> void:
 			push_error(file_save_path, "is not opening.", DirAccess.get_open_error())
 		else:
 			ResourceSaver.save(player_save, player_file_path + player_save.name[0],ResourceSaver.FLAG_COMPRESS)
-func world_save()-> void:
+## function that saves world to file
+## probably makes a bloated file
+## arguments should be WorldSave, the resource type. not any other things
+func save_world(arguments: Array = [])-> void:
 	var world_save:WorldSave = WorldSave.new()
-	await  give_data_of_world
-	await  send_data_of_world
+	given_data_of_world.emit()
+	await  given_data_of_world
+	await  sended_data_of_world
 	
 	## put world data transphere here
-	world_save
+	world_save = arguments[0]
 	if DirAccess.dir_exists_absolute(world_file_path + world_save.world_name):
 		ResourceSaver.save(world_save, world_file_path + world_save.world_name,ResourceSaver.FLAG_COMPRESS)
 	else:

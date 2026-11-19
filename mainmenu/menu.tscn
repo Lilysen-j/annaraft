@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://cop747ucgg57p" path="res://images/leave.png" id="4_ecwwl"]
 [ext_resource type="Texture2D" uid="uid://cxebssxoqrgvr" path="res://images/options.png" id="5_kk3ma"]
 
-[node name="Control" type="Control" unique_id=1312165739 node_paths=PackedStringArray("versionlabel", "musicPlayer", "sfxPlayer", "payLink")]
+[node name="Control" type="Control" unique_id=1312165739 node_paths=PackedStringArray("versionlabel", "musicPlayer", "sfxPlayer")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -15,10 +15,9 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ouk20")
 versionlabel = NodePath("VersionLabel")
-versionlabelColor = Color(0, 1, 0, 1)
+versionlabelColor = Color(0.828152, 0.87676406, 0, 1)
 musicPlayer = NodePath("MusicAudioStreamPlayer")
 sfxPlayer = NodePath("SfxAudio")
-payLink = NodePath("CanvasGroup/GVIVE ME THE DOOLLAR")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1769678832]
 layout_mode = 0
@@ -69,14 +68,6 @@ disabled = true
 text = "OPTIONS"
 icon = ExtResource("5_kk3ma")
 
-[node name="GVIVE ME THE DOOLLAR" type="LinkButton" parent="CanvasGroup" unique_id=1046889125]
-offset_left = 155.0
-offset_top = 239.0
-offset_right = 538.0
-offset_bottom = 279.0
-text = "get desktop version *AND NOT THE WEB VERSION"
-uri = "https://lyishere.itch.io/annaraft/purchase"
-
 [node name="MusicAudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1187932093]
 stream = ExtResource("3_mae5d")
 autoplay = true
@@ -85,16 +76,18 @@ autoplay = true
 
 [node name="VersionLabel" type="RichTextLabel" parent="." unique_id=2121810097]
 layout_mode = 0
-offset_left = -197.00003
-offset_top = 231.00003
-offset_right = 6.722275
-offset_bottom = 300.00003
+offset_left = -261.0
+offset_top = 238.00003
+offset_right = -57.277695
+offset_bottom = 307.00003
 rotation = -0.018385649
 bbcode_enabled = true
-text = "[wave]GREEN VERSION 
-PATCH 1 
-RUN 840[/wave]"
+text = "[wave]YELLOW VERSION  
+RUN:1044[/wave]"
 fit_content = true
+
+[node name="OSICON" type="Sprite2D" parent="." unique_id=691244149]
+position = Vector2(504, 245)
 
 [connection signal="pressed" from="CanvasGroup/SINGLEPLAYER" to="." method="_on_singleplayer_pressed"]
 [connection signal="pressed" from="CanvasGroup/GOODBYE" to="." method="_on_goodbye_pressed"]
