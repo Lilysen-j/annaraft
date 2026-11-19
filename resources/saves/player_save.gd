@@ -12,3 +12,5 @@ var player_is_near_crafting_table:bool = false
 var player_first_person:bool = true
 var name:Array[String]
 var current_velocity:Vector3
+var pronouns:Array[String]
+var species:String
