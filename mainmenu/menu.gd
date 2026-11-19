@@ -52,15 +52,34 @@ func play_sound(sfx:AudioStream) -> void:
 
 
 func _on_player_submits_button_pressed() -> void:
+	play_sound([load("res://sfx/Blip4.wav"),load("res://sfx/LongBlip.wav")].pick_random())
+	await get_tree().process_frame
 	$PlayerEditPanelContainer.hide()
-
+	$WorldPlayerSelection.show()
 
 func _on_world_submits_button_pressed() -> void:
+	play_sound([load("res://sfx/Blip4.wav"),load("res://sfx/LongBlip.wav")].pick_random())
+	await get_tree().process_frame
 	$WorldEditPanelContainer.hide()
-
+	$WorldPlayerSelection.show()
 
 func _on_start_game_button_pressed() -> void:
 	play_sound([load("res://sfx/Blip4.wav"),load("res://sfx/LongBlip.wav")].pick_random())
 	await get_tree().process_frame
 	get_tree().change_scene_to_file("res://world/world.tscn")
 	
+
+
+func _on_create_new_world_pressed() -> void:
+	play_sound([load("res://sfx/Blip4.wav"),load("res://sfx/LongBlip.wav")].pick_random())
+	await get_tree().process_frame
+	$WorldEditPanelContainer/VBoxContainer/LineEdit.text = ""
+	$WorldPlayerSelection.hide()
+	$WorldEditPanelContainer.show()
+
+func _on_create_new_player_pressed() -> void:
+	play_sound([load("res://sfx/Blip4.wav"),load("res://sfx/LongBlip.wav")].pick_random())
+	await get_tree().process_frame
+	$PlayerEditPanelContainer/VBoxContainer/LineEdit.text = ""
+	$WorldPlayerSelection.hide()
+	$PlayerEditPanelContainer.show()
