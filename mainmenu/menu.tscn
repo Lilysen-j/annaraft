@@ -6,6 +6,9 @@
 [ext_resource type="Texture2D" uid="uid://cop747ucgg57p" path="res://images/leave.png" id="4_ecwwl"]
 [ext_resource type="Texture2D" uid="uid://cxebssxoqrgvr" path="res://images/options.png" id="5_kk3ma"]
 
+[sub_resource type="LabelSettings" id="LabelSettings_yptct"]
+font_size = 8
+
 [sub_resource type="LabelSettings" id="LabelSettings_to6r5"]
 font_size = 8
 
@@ -107,43 +110,121 @@ or madeline / bridget / lilly"
 [node name="WorldEditPanelContainer" type="PanelContainer" parent="." unique_id=1103749726]
 visible = false
 layout_mode = 0
-offset_left = -174.0
-offset_top = -126.0
-offset_right = 371.0
-offset_bottom = 187.0
+offset_left = -188.0
+offset_top = -245.0
+offset_right = 357.0
+offset_bottom = 288.0
 
 [node name="VBoxContainer" type="VBoxContainer" parent="WorldEditPanelContainer" unique_id=424050051]
 layout_mode = 2
 
-[node name="RichTextLabel" type="RichTextLabel" parent="WorldEditPanelContainer/VBoxContainer" unique_id=204207663]
+[node name="LabelOfBox" type="RichTextLabel" parent="WorldEditPanelContainer/VBoxContainer" unique_id=204207663]
 layout_mode = 2
 bbcode_enabled = true
 text = "[rainbow][wave]
-name world?
+world creation box
 [/wave][/rainbow]"
 fit_content = true
-horizontal_alignment = 1
+horizontal_alignment = 3
 
-[node name="LineEdit" type="LineEdit" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1573081101]
+[node name="Label" type="Label" parent="WorldEditPanelContainer/VBoxContainer" unique_id=772206141]
+layout_mode = 2
+text = "name of world"
+
+[node name="NameLineEdit" type="LineEdit" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1573081101]
 layout_mode = 2
 placeholder_text = "enter name of world"
 alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1577692314]
+layout_mode = 2
+
+[node name="SeedLabel2" type="Label" parent="WorldEditPanelContainer/VBoxContainer" unique_id=2052904300]
+layout_mode = 2
+text = "seed of world"
+
+[node name="SeedLineEdit2" type="LineEdit" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1886913830]
+layout_mode = 2
+placeholder_text = "any number or w0rds (they will be converted)"
+alignment = 1
+
+[node name="UseLocalTimeinSeedCheckBox" type="CheckBox" parent="WorldEditPanelContainer/VBoxContainer" unique_id=709960662]
+layout_mode = 2
+text = "Use Local Time in Seed"
+
+[node name="RandomizeSeedWithNumbersCheckBox2" type="CheckBox" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1386754061]
+layout_mode = 2
+text = "Randomize Seed with Numbers"
+
+[node name="HSeparator3" type="HSeparator" parent="WorldEditPanelContainer/VBoxContainer" unique_id=778666151]
+layout_mode = 2
+
+[node name="WorldDifLabel2" type="Label" parent="WorldEditPanelContainer/VBoxContainer" unique_id=985291512]
+layout_mode = 2
+text = "world difficulty"
+
+[node name="DiffucultyOptionButton" type="OptionButton" parent="WorldEditPanelContainer/VBoxContainer" unique_id=161099401]
+layout_mode = 2
+selected = 0
+item_count = 2
+popup/item_0/text = "Intended"
+popup/item_0/id = 0
+popup/item_1/text = "not intended"
+popup/item_1/id = 1
+
+[node name="HSeparator2" type="HSeparator" parent="WorldEditPanelContainer/VBoxContainer" unique_id=388316689]
+layout_mode = 2
+
+[node name="HSeparator4" type="HSeparator" parent="WorldEditPanelContainer/VBoxContainer" unique_id=122685920]
+layout_mode = 2
+
+[node name="WorldSizeLabel3" type="Label" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1933044104]
+layout_mode = 2
+text = "world size"
+
+[node name="WorldSizeHelp" type="Label" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1418523472]
+layout_mode = 2
+text = "i recommend you pick a number between 8 and 16"
+label_settings = SubResource("LabelSettings_yptct")
+
+[node name="WorldSpinBox" type="SpinBox" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1122088713]
+layout_mode = 2
+value = 8.0
+prefix = "world size"
+
+[node name="HSeparator5" type="HSeparator" parent="WorldEditPanelContainer/VBoxContainer" unique_id=829388925]
+layout_mode = 2
+
+[node name="RenderDistLabel4" type="Label" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1594072870]
+layout_mode = 2
+text = "render distance"
+
+[node name="RenderDistHelp" type="Label" parent="WorldEditPanelContainer/VBoxContainer" unique_id=422089039]
+layout_mode = 2
+text = "pick 4 please"
+label_settings = SubResource("LabelSettings_yptct")
+
+[node name="RenderDistSpinBox2" type="SpinBox" parent="WorldEditPanelContainer/VBoxContainer" unique_id=387536433]
+layout_mode = 2
+value = 4.0
+prefix = "render distance"
 
 [node name="SubmitsButton" type="Button" parent="WorldEditPanelContainer/VBoxContainer" unique_id=206919858]
 layout_mode = 2
 text = "submit"
 
 [node name="PlayerEditPanelContainer" type="PanelContainer" parent="." unique_id=497100747]
+visible = false
 layout_mode = 0
-offset_left = -128.0
-offset_top = -149.0
-offset_right = 357.0
-offset_bottom = 231.0
+offset_left = -164.0
+offset_top = -212.0
+offset_right = 321.0
+offset_bottom = 236.0
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PlayerEditPanelContainer" unique_id=1830947048]
 layout_mode = 2
 
-[node name="RichTextLabel2" type="RichTextLabel" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=1648029613]
+[node name="LabelOfBox" type="RichTextLabel" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=1648029613]
 layout_mode = 2
 size_flags_vertical = 0
 bbcode_enabled = true

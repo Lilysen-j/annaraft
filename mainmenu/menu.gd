@@ -73,13 +73,15 @@ func _on_start_game_button_pressed() -> void:
 func _on_create_new_world_pressed() -> void:
 	play_sound([load("res://sfx/Blip4.wav"),load("res://sfx/LongBlip.wav")].pick_random())
 	await get_tree().process_frame
-	$WorldEditPanelContainer/VBoxContainer/LineEdit.text = ""
+	$WorldEditPanelContainer/VBoxContainer/NameLineEdit.text = ""
+	$WorldEditPanelContainer/VBoxContainer/SeedLineEdit2.text = ""
 	$WorldPlayerSelection.hide()
 	$WorldEditPanelContainer.show()
 
 func _on_create_new_player_pressed() -> void:
 	play_sound([load("res://sfx/Blip4.wav"),load("res://sfx/LongBlip.wav")].pick_random())
 	await get_tree().process_frame
-	$PlayerEditPanelContainer/VBoxContainer/LineEdit.text = ""
+	$PlayerEditPanelContainer/VBoxContainer/NameLineEdit.text = ""
+	$PlayerEditPanelContainer/VBoxContainer/PronounLineEdit2.text = ""
 	$WorldPlayerSelection.hide()
 	$PlayerEditPanelContainer.show()
