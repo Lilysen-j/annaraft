@@ -3,12 +3,15 @@ var world_file_path:String = "user://worlds"
 var player_file_path:String = "user://players"
 signal give_data_of_player
 signal give_data_of_world
-signal send_data_of_player(ps:PlayerSave)
+signal send_data_of_player(player_save:PlayerSave)
 signal send_data_of_world(ws:WorldSave)
+
 func player_save()-> void:
 	var player_save:PlayerSave = PlayerSave.new()
 	await give_data_of_player
 	await send_data_of_player
+	player_save 
+	## put player data transphere
 	
 	if DirAccess.dir_exists_absolute(player_file_path + player_save.name[0]):
 		ResourceSaver.save(player_save, player_file_path + player_save.name[0],ResourceSaver.FLAG_COMPRESS)
@@ -22,6 +25,9 @@ func world_save()-> void:
 	var world_save:WorldSave = WorldSave.new()
 	await  give_data_of_world
 	await  send_data_of_world
+	
+	## put world data transphere here
+	world_save
 	if DirAccess.dir_exists_absolute(world_file_path + world_save.world_name):
 		ResourceSaver.save(world_save, world_file_path + world_save.world_name,ResourceSaver.FLAG_COMPRESS)
 	else:
