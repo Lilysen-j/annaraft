@@ -32,7 +32,7 @@ position = Vector2(68, 21)
 
 [node name="CanvasGroup" type="CanvasGroup" parent="." unique_id=93821656]
 
-[node name="Label" type="Label" parent="CanvasGroup" unique_id=2124928569]
+[node name="GAMETITLE" type="Label" parent="CanvasGroup" unique_id=2124928569]
 offset_left = -258.0
 offset_top = -138.00002
 offset_right = -173.0
@@ -88,6 +88,15 @@ fit_content = true
 
 [node name="OSICON" type="Sprite2D" parent="." unique_id=691244149]
 position = Vector2(504, 245)
+
+[node name="RichTextLabel" type="RichTextLabel" parent="." unique_id=1101225427]
+layout_mode = 0
+offset_left = 184.0
+offset_top = 216.0
+offset_right = 359.0
+offset_bottom = 329.0
+text = "copyright 2026 by ly.is.here
+or madeline / bridget / lilly"
 
 [connection signal="pressed" from="CanvasGroup/SINGLEPLAYER" to="." method="_on_singleplayer_pressed"]
 [connection signal="pressed" from="CanvasGroup/GOODBYE" to="." method="_on_goodbye_pressed"]
