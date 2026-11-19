@@ -17,8 +17,10 @@ func _ready() -> void:
 	versionlabel.modulate = versionlabelColor
 func _on_singleplayer_pressed() -> void:
 	play_sound([load("res://sfx/Blip4.wav"),load("res://sfx/LongBlip.wav")].pick_random())
+	$MainMenuCanvasGroup.hide()
+	
 	await get_tree().process_frame
-	get_tree().change_scene_to_file("res://world/world.tscn")
+	$WorldPlayerSelection.show()
 
 
 func _on_goodbye_pressed() -> void:
@@ -34,3 +36,19 @@ func play_sound(sfx:AudioStream) -> void:
 	sfxPlayer.stream = sfx
 	sfxPlayer.pitch_scale = randf_range(0.4,2.0)
 	sfxPlayer.play()
+
+
+
+func _on_player_submits_button_pressed() -> void:
+	$PlayerEditPanelContainer.hide()
+
+
+func _on_world_submits_button_pressed() -> void:
+	$WorldEditPanelContainer.hide()
+
+
+func _on_start_game_button_pressed() -> void:
+	play_sound([load("res://sfx/Blip4.wav"),load("res://sfx/LongBlip.wav")].pick_random())
+	await get_tree().process_frame
+	get_tree().change_scene_to_file("res://world/world.tscn")
+	

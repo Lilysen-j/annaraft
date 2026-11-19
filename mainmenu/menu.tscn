@@ -30,9 +30,9 @@ color = Color(0, 0, 0, 1)
 [node name="Camera2D" type="Camera2D" parent="." unique_id=565735477]
 position = Vector2(68, 21)
 
-[node name="CanvasGroup" type="CanvasGroup" parent="." unique_id=93821656]
+[node name="MainMenuCanvasGroup" type="CanvasGroup" parent="." unique_id=93821656]
 
-[node name="GAMETITLE" type="Label" parent="CanvasGroup" unique_id=2124928569]
+[node name="GAMETITLE" type="Label" parent="MainMenuCanvasGroup" unique_id=2124928569]
 offset_left = -258.0
 offset_top = -138.00002
 offset_right = -173.0
@@ -40,7 +40,7 @@ offset_bottom = -108.000015
 scale = Vector2(2.3622203, 2.3622203)
 text = "ANNARAFT"
 
-[node name="SINGLEPLAYER" type="Button" parent="CanvasGroup" unique_id=1432438576]
+[node name="SINGLEPLAYER" type="Button" parent="MainMenuCanvasGroup" unique_id=1432438576]
 offset_left = -6.0
 offset_top = -102.0
 offset_right = 116.0
@@ -49,7 +49,7 @@ scale = Vector2(2, 2)
 text = "SINGLEPLAYER"
 icon = ExtResource("3_l48gv")
 
-[node name="GOODBYE" type="Button" parent="CanvasGroup" unique_id=870775759]
+[node name="GOODBYE" type="Button" parent="MainMenuCanvasGroup" unique_id=870775759]
 offset_left = -4.0
 offset_top = 108.0
 offset_right = 82.0
@@ -58,7 +58,7 @@ scale = Vector2(2.005773, 2.005773)
 text = "GOODBYE"
 icon = ExtResource("4_ecwwl")
 
-[node name="ASK OPTION" type="Button" parent="CanvasGroup" unique_id=1378758631]
+[node name="ASK OPTION" type="Button" parent="MainMenuCanvasGroup" unique_id=1378758631]
 offset_left = -10.0
 offset_top = -2.0
 offset_right = 69.0
@@ -98,6 +98,115 @@ offset_bottom = 329.0
 text = "copyright 2026 by ly.is.here
 or madeline / bridget / lilly"
 
-[connection signal="pressed" from="CanvasGroup/SINGLEPLAYER" to="." method="_on_singleplayer_pressed"]
-[connection signal="pressed" from="CanvasGroup/GOODBYE" to="." method="_on_goodbye_pressed"]
+[node name="WorldEditPanelContainer" type="PanelContainer" parent="." unique_id=1103749726]
+visible = false
+layout_mode = 0
+offset_left = -174.0
+offset_top = -126.0
+offset_right = 371.0
+offset_bottom = 187.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="WorldEditPanelContainer" unique_id=424050051]
+layout_mode = 2
+
+[node name="RichTextLabel" type="RichTextLabel" parent="WorldEditPanelContainer/VBoxContainer" unique_id=204207663]
+layout_mode = 2
+bbcode_enabled = true
+text = "[rainbow][wave]
+name world?
+[/wave][/rainbow]"
+fit_content = true
+horizontal_alignment = 1
+
+[node name="LineEdit" type="LineEdit" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1573081101]
+layout_mode = 2
+placeholder_text = "enter name of world"
+alignment = 1
+
+[node name="SubmitsButton" type="Button" parent="WorldEditPanelContainer/VBoxContainer" unique_id=206919858]
+layout_mode = 2
+text = "submit"
+
+[node name="PlayerEditPanelContainer" type="PanelContainer" parent="." unique_id=497100747]
+visible = false
+layout_mode = 0
+offset_left = -128.0
+offset_top = -149.0
+offset_right = 357.0
+offset_bottom = 231.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PlayerEditPanelContainer" unique_id=1830947048]
+layout_mode = 2
+
+[node name="RichTextLabel" type="RichTextLabel" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=1036575256]
+layout_mode = 2
+bbcode_enabled = true
+text = "[rainbow][wave]
+your name?
+[/wave][/rainbow]"
+fit_content = true
+horizontal_alignment = 1
+
+[node name="LineEdit" type="LineEdit" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=1645385576]
+layout_mode = 2
+placeholder_text = "enter your name(s)"
+alignment = 1
+
+[node name="SubmitsButton" type="Button" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=963003063]
+layout_mode = 2
+text = "submit"
+
+[node name="WorldPlayerSelection" type="VBoxContainer" parent="." unique_id=2123105238]
+visible = false
+layout_mode = 0
+offset_left = -423.0
+offset_top = -262.0
+offset_right = 437.0
+offset_bottom = 318.0
+
+[node name="PLAYINGTHEACTUALGAMESPLIT" type="HSplitContainer" parent="WorldPlayerSelection" unique_id=582970763]
+layout_mode = 2
+size_flags_vertical = 3
+split_offsets = PackedInt32Array(-92)
+touch_dragger_enabled = true
+split_offset = -92
+
+[node name="WorldList" type="PanelContainer" parent="WorldPlayerSelection/PLAYINGTHEACTUALGAMESPLIT" unique_id=18708676]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="WorldPlayerSelection/PLAYINGTHEACTUALGAMESPLIT/WorldList" unique_id=2033485297]
+layout_mode = 2
+
+[node name="RichTextLabel" type="RichTextLabel" parent="WorldPlayerSelection/PLAYINGTHEACTUALGAMESPLIT/WorldList" unique_id=454249990]
+layout_mode = 2
+size_flags_vertical = 0
+bbcode_enabled = true
+text = "[wave]List of worlds[/wave]"
+fit_content = true
+
+[node name="PlayerList" type="PanelContainer" parent="WorldPlayerSelection/PLAYINGTHEACTUALGAMESPLIT" unique_id=716952814]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="WorldPlayerSelection/PLAYINGTHEACTUALGAMESPLIT/PlayerList" unique_id=421625505]
+layout_mode = 2
+
+[node name="RichTextLabel" type="RichTextLabel" parent="WorldPlayerSelection/PLAYINGTHEACTUALGAMESPLIT/PlayerList" unique_id=237626711]
+layout_mode = 2
+size_flags_vertical = 0
+bbcode_enabled = true
+text = "[wave]List of players[/wave]"
+fit_content = true
+horizontal_alignment = 2
+
+[node name="StartGameButton" type="Button" parent="WorldPlayerSelection" unique_id=1641439956]
+layout_mode = 2
+text = "start world as charater"
+
+[connection signal="pressed" from="MainMenuCanvasGroup/SINGLEPLAYER" to="." method="_on_singleplayer_pressed"]
+[connection signal="pressed" from="MainMenuCanvasGroup/GOODBYE" to="." method="_on_goodbye_pressed"]
 [connection signal="finished" from="MusicAudioStreamPlayer" to="." method="_on_audio_stream_player_finished"]
+[connection signal="pressed" from="WorldEditPanelContainer/VBoxContainer/SubmitsButton" to="." method="_on_world_submits_button_pressed"]
+[connection signal="pressed" from="PlayerEditPanelContainer/VBoxContainer/SubmitsButton" to="." method="_on_player_submits_button_pressed"]
+[connection signal="pressed" from="WorldPlayerSelection/StartGameButton" to="." method="_on_start_game_button_pressed"]
