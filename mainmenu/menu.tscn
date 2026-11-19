@@ -6,6 +6,12 @@
 [ext_resource type="Texture2D" uid="uid://cop747ucgg57p" path="res://images/leave.png" id="4_ecwwl"]
 [ext_resource type="Texture2D" uid="uid://cxebssxoqrgvr" path="res://images/options.png" id="5_kk3ma"]
 
+[sub_resource type="LabelSettings" id="LabelSettings_to6r5"]
+font_size = 8
+
+[sub_resource type="LabelSettings" id="LabelSettings_tqjhq"]
+font_size = 9
+
 [node name="Control" type="Control" unique_id=1312165739 node_paths=PackedStringArray("versionlabel", "musicPlayer", "sfxPlayer")]
 layout_mode = 3
 anchors_preset = 15
@@ -128,7 +134,6 @@ layout_mode = 2
 text = "submit"
 
 [node name="PlayerEditPanelContainer" type="PanelContainer" parent="." unique_id=497100747]
-visible = false
 layout_mode = 0
 offset_left = -128.0
 offset_top = -149.0
@@ -138,19 +143,99 @@ offset_bottom = 231.0
 [node name="VBoxContainer" type="VBoxContainer" parent="PlayerEditPanelContainer" unique_id=1830947048]
 layout_mode = 2
 
+[node name="RichTextLabel2" type="RichTextLabel" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=1648029613]
+layout_mode = 2
+size_flags_vertical = 0
+bbcode_enabled = true
+text = "[rainbow]
+[wave]player creation box[/wave] [/rainbow]"
+fit_content = true
+horizontal_alignment = 3
+
 [node name="RichTextLabel" type="RichTextLabel" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=1036575256]
 layout_mode = 2
 bbcode_enabled = true
-text = "[rainbow][wave]
+text = "[wave]
 your name?
-[/wave][/rainbow]"
+[/wave]"
 fit_content = true
-horizontal_alignment = 1
 
-[node name="LineEdit" type="LineEdit" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=1645385576]
+[node name="NameHelp" type="Label" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=1526305738]
+layout_mode = 2
+text = "multiple names are picked at random. example of use: \"lilly, madeline, bridget\".
+not including the qoutation marks."
+label_settings = SubResource("LabelSettings_to6r5")
+
+[node name="NameLineEdit" type="LineEdit" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=1645385576]
 layout_mode = 2
 placeholder_text = "enter your name(s)"
 alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=259252046]
+layout_mode = 2
+
+[node name="PlayerDifLabel" type="Label" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=814604936]
+layout_mode = 2
+text = "Player Difficulty Selection"
+
+[node name="CharacterDiff" type="OptionButton" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=1429905727]
+layout_mode = 2
+alignment = 1
+selected = 0
+item_count = 4
+popup/item_0/text = "Drop Nothing (wait times)"
+popup/item_0/id = 3
+popup/item_1/text = "Drop Coins Only"
+popup/item_1/id = 0
+popup/item_2/text = "Drop All Items"
+popup/item_2/id = 1
+popup/item_3/text = "Die"
+popup/item_3/id = 2
+
+[node name="HSeparator2" type="HSeparator" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=473705322]
+layout_mode = 2
+
+[node name="SpeciesLabel" type="Label" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=594473025]
+layout_mode = 2
+text = "Species "
+
+[node name="SpeciesLabel2" type="Label" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=1401835699]
+layout_mode = 2
+text = "this does nothing but modify your appeance for now..."
+label_settings = SubResource("LabelSettings_tqjhq")
+
+[node name="SpeciesDiff" type="OptionButton" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=661935579]
+layout_mode = 2
+alignment = 1
+selected = 0
+item_count = 4
+popup/item_0/text = "HumanFolk"
+popup/item_0/id = 0
+popup/item_1/text = "CatFolk"
+popup/item_1/id = 1
+popup/item_2/text = "StoneFolk"
+popup/item_2/id = 2
+popup/item_3/text = "CheckerFolk"
+popup/item_3/id = 2
+
+[node name="HSeparator3" type="HSeparator" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=2057424997]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=433509112]
+layout_mode = 2
+text = "Pronouns"
+
+[node name="PronounHelp" type="Label" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=702646073]
+layout_mode = 2
+text = "example: e, eirs, eir, "
+label_settings = SubResource("LabelSettings_to6r5")
+
+[node name="PronounLineEdit2" type="LineEdit" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=1357561093]
+layout_mode = 2
+placeholder_text = "pronouns, enter, in, this,"
+
+[node name="HSeparator4" type="HSeparator" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=712767534]
+layout_mode = 2
 
 [node name="SubmitsButton" type="Button" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=963003063]
 layout_mode = 2

@@ -5,6 +5,9 @@ signal given_data_of_player
 signal given_data_of_world
 signal sended_data_of_player(ps:PlayerSave)
 signal sended_data_of_world(ws:WorldSave)
+
+var current_player:PlayerSave
+var current_world:WorldSave
 func _ready() -> void:
 	sended_data_of_player.connect(save_player)
 	sended_data_of_world.connect(save_world)
