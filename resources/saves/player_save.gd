@@ -10,7 +10,7 @@ var inventory:Array[ItemStorage]
 var player_is_crafting:bool = false
 var player_is_near_crafting_table:bool = false
 var player_first_person:bool = true
-var name:Array[String]
+var name:PackedStringArray
 var current_velocity:Vector3
 var pronouns:PackedStringArray
 var species:int

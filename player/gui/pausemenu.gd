@@ -46,5 +46,5 @@ func on_close_pause_menu() -> void:
 
 
 func _on_save_button_pressed() -> void:
-	GlobalSave.save_player()
-	GlobalSave.save_world()
+	GlobalSave.inworld_based_save_player()
+	GlobalSave.inworld_based_save_world()

@@ -24,7 +24,8 @@ func _ready() -> void:
 func _on_singleplayer_pressed() -> void:
 	play_sound([load("res://sfx/Blip4.wav"),load("res://sfx/LongBlip.wav")].pick_random())
 	$MainMenuCanvasGroup.hide()
-	
+	GlobalSave.get_worlds()
+	GlobalSave.get_players()
 
 	await get_tree().process_frame
 	$WorldPlayerSelection.show()
@@ -55,17 +56,20 @@ func _on_player_submits_button_pressed() -> void:
 		player_save.name = str(player_name).split("/",false)
 	if player_name.contains(",") == true:
 		player_save.name = str(player_name).split(",",false)
+	if player_name != "":
+		player_save.name.append(player_name)
 		
 	var player_pronouns:String = %PronounLineEdit2.text
 	if player_pronouns.contains(",") == true:
 		player_save.pronouns = str(player_pronouns).split(",",false)
 	if player_pronouns.contains("/") == true:
 		player_save.pronouns = str(player_pronouns).split("/",false)
-	
+	if player_pronouns != "":
+		player_save.pronouns.append(player_pronouns) 
 	player_save.difficulty = %CharacterDiff.get_selected_id()
 	player_save.species = %SpeciesDiff.get_selected_id()
 	
-	GlobalSave.save_player([player_save])
+	GlobalSave.mainmenu_based_save_player([player_save])
 	$PlayerEditPanelContainer.hide()
 	$WorldPlayerSelection.show()
 	summon_player_and_world_gui_buttons()
@@ -81,7 +85,7 @@ func _on_world_submits_button_pressed() -> void:
 	world_save.render_distance = Vector3(rndr_dist,rndr_dist,rndr_dist)
 	var chnk_sze = %WorldSpinBox.value
 	world_save.chunk_size = Vector3(chnk_sze,chnk_sze,chnk_sze)
-	GlobalSave.save_world([world_save])
+	GlobalSave.mainmenu_based_save_world([world_save])
 	$WorldEditPanelContainer.hide()
 	$WorldPlayerSelection.show()
 	summon_player_and_world_gui_buttons()
