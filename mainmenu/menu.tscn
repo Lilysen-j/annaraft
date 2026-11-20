@@ -118,6 +118,11 @@ offset_bottom = 288.0
 [node name="VBoxContainer" type="VBoxContainer" parent="WorldEditPanelContainer" unique_id=424050051]
 layout_mode = 2
 
+[node name="ExitButton" type="Button" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1714296979]
+layout_mode = 2
+text = "Exit
+"
+
 [node name="LabelOfBox" type="RichTextLabel" parent="WorldEditPanelContainer/VBoxContainer" unique_id=204207663]
 layout_mode = 2
 bbcode_enabled = true
@@ -132,6 +137,7 @@ layout_mode = 2
 text = "name of world"
 
 [node name="NameLineEdit" type="LineEdit" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1573081101]
+unique_name_in_owner = true
 layout_mode = 2
 placeholder_text = "enter name of world"
 alignment = 1
@@ -144,15 +150,18 @@ layout_mode = 2
 text = "seed of world"
 
 [node name="SeedLineEdit2" type="LineEdit" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1886913830]
+unique_name_in_owner = true
 layout_mode = 2
 placeholder_text = "any number or w0rds (they will be converted)"
 alignment = 1
 
 [node name="UseLocalTimeinSeedCheckBox" type="CheckBox" parent="WorldEditPanelContainer/VBoxContainer" unique_id=709960662]
+unique_name_in_owner = true
 layout_mode = 2
 text = "Use Local Time in Seed"
 
 [node name="RandomizeSeedWithNumbersCheckBox2" type="CheckBox" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1386754061]
+unique_name_in_owner = true
 layout_mode = 2
 text = "Randomize Seed with Numbers"
 
@@ -188,6 +197,7 @@ text = "i recommend you pick a number between 8 and 16"
 label_settings = SubResource("LabelSettings_yptct")
 
 [node name="WorldSpinBox" type="SpinBox" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1122088713]
+unique_name_in_owner = true
 layout_mode = 2
 value = 8.0
 prefix = "world size"
@@ -205,6 +215,7 @@ text = "pick 4 please"
 label_settings = SubResource("LabelSettings_yptct")
 
 [node name="RenderDistSpinBox2" type="SpinBox" parent="WorldEditPanelContainer/VBoxContainer" unique_id=387536433]
+unique_name_in_owner = true
 layout_mode = 2
 value = 4.0
 prefix = "render distance"
@@ -224,6 +235,11 @@ offset_bottom = 236.0
 [node name="VBoxContainer" type="VBoxContainer" parent="PlayerEditPanelContainer" unique_id=1830947048]
 layout_mode = 2
 
+[node name="ExitButton" type="Button" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=131645775]
+layout_mode = 2
+text = "Exit
+"
+
 [node name="LabelOfBox" type="RichTextLabel" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=1648029613]
 layout_mode = 2
 size_flags_vertical = 0
@@ -241,13 +257,14 @@ your name?
 [/wave]"
 fit_content = true
 
-[node name="NameHelp" type="Label" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=1526305738]
+[node name="WorldNameHelp" type="Label" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=1526305738]
 layout_mode = 2
 text = "multiple names are picked at random. example of use: \"lilly, madeline, bridget\".
 not including the qoutation marks."
 label_settings = SubResource("LabelSettings_to6r5")
 
-[node name="NameLineEdit" type="LineEdit" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=1645385576]
+[node name="WorldNameLineEdit" type="LineEdit" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=1645385576]
+unique_name_in_owner = true
 layout_mode = 2
 placeholder_text = "enter your name(s)"
 alignment = 1
@@ -260,6 +277,7 @@ layout_mode = 2
 text = "Player Difficulty Selection"
 
 [node name="CharacterDiff" type="OptionButton" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=1429905727]
+unique_name_in_owner = true
 layout_mode = 2
 alignment = 1
 selected = 0
@@ -286,6 +304,7 @@ text = "this does nothing but modify your appeance for now..."
 label_settings = SubResource("LabelSettings_tqjhq")
 
 [node name="SpeciesDiff" type="OptionButton" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=661935579]
+unique_name_in_owner = true
 layout_mode = 2
 alignment = 1
 selected = 0
@@ -312,6 +331,7 @@ text = "example: e, eirs, eir, "
 label_settings = SubResource("LabelSettings_to6r5")
 
 [node name="PronounLineEdit2" type="LineEdit" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=1357561093]
+unique_name_in_owner = true
 layout_mode = 2
 placeholder_text = "pronouns, enter, in, this,"
 
@@ -329,6 +349,11 @@ offset_left = -423.0
 offset_top = -262.0
 offset_right = 437.0
 offset_bottom = 318.0
+
+[node name="ExitButton" type="Button" parent="WorldPlayerSelection" unique_id=155381014]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Exit"
 
 [node name="PLAYINGTHEACTUALGAMESPLIT" type="HSplitContainer" parent="WorldPlayerSelection" unique_id=582970763]
 layout_mode = 2
@@ -384,8 +409,11 @@ text = "start world as charater"
 [connection signal="pressed" from="MainMenuCanvasGroup/SINGLEPLAYER" to="." method="_on_singleplayer_pressed"]
 [connection signal="pressed" from="MainMenuCanvasGroup/GOODBYE" to="." method="_on_goodbye_pressed"]
 [connection signal="finished" from="MusicAudioStreamPlayer" to="." method="_on_audio_stream_player_finished"]
+[connection signal="pressed" from="WorldEditPanelContainer/VBoxContainer/ExitButton" to="." method="_on_world_edit_exit_button_pressed"]
 [connection signal="pressed" from="WorldEditPanelContainer/VBoxContainer/SubmitsButton" to="." method="_on_world_submits_button_pressed"]
+[connection signal="pressed" from="PlayerEditPanelContainer/VBoxContainer/ExitButton" to="." method="_on_player_edit_exit_button_pressed"]
 [connection signal="pressed" from="PlayerEditPanelContainer/VBoxContainer/SubmitsButton" to="." method="_on_player_submits_button_pressed"]
+[connection signal="pressed" from="WorldPlayerSelection/ExitButton" to="." method="_on_world_player_exit_button_pressed"]
 [connection signal="pressed" from="WorldPlayerSelection/PLAYINGTHEACTUALGAMESPLIT/WorldList/CreateNewWorld" to="." method="_on_create_new_world_pressed"]
 [connection signal="pressed" from="WorldPlayerSelection/PLAYINGTHEACTUALGAMESPLIT/PlayerList/CreateNewPlayer" to="." method="_on_create_new_player_pressed"]
 [connection signal="pressed" from="WorldPlayerSelection/StartGameButton" to="." method="_on_start_game_button_pressed"]
