@@ -21,3 +21,4 @@ func _process(delta: float) -> void:
 		set_physics_process(true)
 		show()
 		set_process(true)
+		itemData.position = position

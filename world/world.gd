@@ -189,6 +189,9 @@ func give_world_save_data() -> void:
 	world_save.render_distance = renderDistance
 	world_save.world_seed = worldSeed
 	world_save.world_name = worldSeed
-	world_save.items_spawned_array = itemsSpawnedArray
+	var itemsInWorld:Array[ItemData] = []
+	for _a in itemsSpawnedArray:
+		itemsInWorld.append(_a.data)
+	world_save.items_spawned_array = itemsInWorld 
 	world_save.world = world
 	GlobalSave.sended_data_of_world.emit(world_save)

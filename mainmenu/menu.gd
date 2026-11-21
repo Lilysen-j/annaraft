@@ -24,18 +24,15 @@ func _ready() -> void:
 func _on_singleplayer_pressed() -> void:
 	play_sound([load("res://sfx/Blip4.wav"),load("res://sfx/LongBlip.wav")].pick_random())
 	$MainMenuCanvasGroup.hide()
-	GlobalSave.get_worlds()
-	GlobalSave.get_players()
-
+	summon_player_and_world_gui_buttons()
 	await get_tree().process_frame
 	$WorldPlayerSelection.show()
-
-
+	
+	
 func _on_goodbye_pressed() -> void:
 	play_sound(load("res://sfx/LongBlip.wav"))
 	await get_tree().process_frame
 	get_tree().quit()
-
 
 func _on_audio_stream_player_finished() -> void:
 	musicPlayer.play()
@@ -44,8 +41,6 @@ func play_sound(sfx:AudioStream) -> void:
 	sfxPlayer.stream = sfx
 	sfxPlayer.pitch_scale = randf_range(0.4,2.0)
 	sfxPlayer.play()
-
-
 
 func _on_player_submits_button_pressed() -> void:
 	play_sound([load("res://sfx/Blip4.wav"),load("res://sfx/LongBlip.wav")].pick_random())
@@ -94,14 +89,11 @@ func _on_start_game_button_pressed() -> void:
 	await get_tree().process_frame
 	get_tree().change_scene_to_file("res://world/world.tscn")
 	
-
-
 func _on_create_new_world_pressed() -> void:
 	play_sound([load("res://sfx/Blip4.wav"),load("res://sfx/LongBlip.wav")].pick_random())
 	await get_tree().process_frame
 	%NameLineEdit.text = ""
 	%SeedLineEdit2.text = ""
-	
 	$WorldPlayerSelection.hide()
 	$WorldEditPanelContainer.show()
 	
@@ -112,7 +104,6 @@ func _on_create_new_player_pressed() -> void:
 	%PronounLineEdit2.text = ""
 	$WorldPlayerSelection.hide()
 	$PlayerEditPanelContainer.show()
-
 
 func _on_world_player_exit_button_pressed() -> void:
 	$WorldPlayerSelection.hide()
@@ -127,17 +118,22 @@ func _on_world_edit_exit_button_pressed() -> void:
 	$WorldPlayerSelection.show()
 
 func summon_player_and_world_gui_buttons() -> void:
+	for child in player_v_box_container.get_children():
+		child.queue_free()
+	for child in world_v_box_container.get_children():
+		child.queue_free()
+	
 	var already_exist_player_saves = GlobalSave.get_players()
 	for x in already_exist_player_saves:
 		var dyn_h_box:HFlowContainer = HFlowContainer.new()
 		var player_name:Label = Label.new()
-		player_name.text = x.name
+		player_name.text = x.name[0]
 		dyn_h_box.add_child(player_name)
 		var player_select:CheckBox = CheckBox.new()
 		player_select.text = "select"
 		dyn_h_box.add_child(player_select)
 		player_v_box_container.add_child(dyn_h_box)
-		print("made player save_gui")
+		print(str(x) +" made player save_gui")
 		
 	var already_exist_world_saves = GlobalSave.get_worlds()
 	for y in already_exist_world_saves:
@@ -149,5 +145,5 @@ func summon_player_and_world_gui_buttons() -> void:
 		world_select.text = "select"
 		dyn_h_box.add_child(world_select)
 		world_v_box_container.add_child(dyn_h_box)
-		print("made world save gui")
+		print(str(y) + " made world save gui")
 		

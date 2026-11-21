@@ -17,3 +17,5 @@ class_name ItemData
 ## how fast this item breaks a block, this is used exponentially to break something 
 ## so exp(breakTier - breakSpeed)
 @export var breakTier:float = 1.0
+## where the thing is in the world
+@export var position:Vector3
