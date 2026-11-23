@@ -6,6 +6,10 @@ signal given_data_of_world
 signal sended_data_of_player(ps:PlayerSave)
 signal sended_data_of_world(ws:WorldSave)
 
+@warning_ignore("unused_signal")
+signal loaded_player_into_world(ps:PlayerSave)
+@warning_ignore("unused_signal")
+signal loaded_world_onto_world(ws:WorldSave)
 var current_player:PlayerSave
 var current_world:WorldSave
 func _ready() -> void:
@@ -21,15 +25,16 @@ func inworld_based_save_player(arguments: Array = [])-> void:
 	await given_data_of_player
 	print("cycle of  save")
 	if arguments[0] is PlayerSave :
-		if DirAccess.dir_exists_absolute(player_file_path + arguments[0].name[0]):
-			ResourceSaver.save(arguments[0], player_file_path + arguments[0].name[0] + ".res",ResourceSaver.FLAG_COMPRESS)
-			print("player save sucessful at", arguments[0], player_file_path + arguments[0].name[0] )
+		if DirAccess.dir_exists_absolute(player_file_path ):
+			var resource_file = ResourceSaver.save(arguments[0], player_file_path.path_join( arguments[0].name[0] + ".res"),ResourceSaver.FLAG_COMPRESS)
+			if resource_file != OK:
+				print("player save unsucessfull ay ",  player_file_path.path_join( arguments[0].name[0] + ".res"))
+			else:
+				print("player save sucessful at",  player_file_path.path_join( arguments[0].name[0] + ".res"))
 		else:
-			make_player_folder()
-			var file_save_path = player_file_path + arguments[0].player_name[0]
-			DirAccess.make_dir_absolute(file_save_path)
-			ResourceSaver.save(arguments[0], file_save_path + arguments[0].name[0] + ".res",ResourceSaver.FLAG_COMPRESS)
-			print("file saved at", arguments[0], file_save_path + arguments[0].name[0])
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(player_file_path))
+			ResourceSaver.save(arguments[0], player_file_path.path_join( arguments[0].name[0]  + ".res"),ResourceSaver.FLAG_COMPRESS)
+			print("file saved at", arguments[0], player_file_path.path_join( arguments[0].name[0]  + ".res"))
 
 ## NOTE this is for the world not the mainmenu, use mainmenu_based_save_world instead!!
 ## function that saves world to file
@@ -40,33 +45,38 @@ func inworld_based_save_world(arguments: Array = [])-> void:
 	await given_data_of_world
 	print("cycle of world save")
 	if arguments[0] is WorldSave:
-		if DirAccess.dir_exists_absolute(world_file_path + arguments[0].world_name):
-			ResourceSaver.save(arguments[0], world_file_path + arguments[0].world_name +".res",ResourceSaver.FLAG_COMPRESS)
-			print("world save sucessful at ", arguments[0], world_file_path + arguments[0].world_name)
+		if DirAccess.dir_exists_absolute(world_file_path):
+			var resource_file = ResourceSaver.save( arguments[0], world_file_path.path_join(arguments[0].world_name +".res"),ResourceSaver.FLAG_COMPRESS)
+			if resource_file != OK:
+				print("world save unsuessful at",  world_file_path.path_join(arguments[0].world_name), error_string(resource_file))
+			else:
+				print("saving world was a a success!!!", world_file_path.path_join(arguments[0].world_name))
 		else:
-			make_world_folder()
-			var file_save_path = world_file_path + arguments[0].world_name
-			DirAccess.make_dir_absolute(file_save_path)
-			ResourceSaver.save(arguments[0], file_save_path + arguments[0].world_name + ".res",ResourceSaver.FLAG_COMPRESS)
-			print("file saved at", arguments[0], file_save_path + arguments[0].name[0])
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(world_file_path))
+			ResourceSaver.save(arguments[0], world_file_path.path_join(arguments[0].world_name + ".res"),ResourceSaver.FLAG_COMPRESS)
+			print("file saved at", arguments[0], world_file_path.path_join(arguments[0].name[0]))
 ## REDO THIS PATH JOIN THING LATER NOT NOW
+# the time is now to do that path rewrite
 ## NOTE this is for the mainmenu not the world, use inworld_based_save_player instead!!
 ## file that saves player
 ## lean file saving to user://
 ## arguments should be PlayerSave, the resource type. not any other things
 func mainmenu_based_save_player(arguments: Array = [])-> void:
-	var player_save:PlayerSave = PlayerSave.new()
+
 	print("main menu player save start")
-	player_save = arguments[0]
 	# not sure why this while loop is here, a fail safe perhaps.
 	# no this is a cluster fuck that kills the game when it loops over and over, a trip mine
-	if player_save is PlayerSave:
+	if arguments[0] is PlayerSave:
 		if DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(player_file_path)):
-			ResourceSaver.save(player_save, player_file_path.path_join( player_save.name[0] + ".res"),ResourceSaver.FLAG_COMPRESS)
-			print("player save sucessful at ", player_save, player_file_path.path_join( player_save.name[0]) )
+			var resource_file = ResourceSaver.save(arguments[0], player_file_path.path_join( arguments[0].name[0] + ".res"),ResourceSaver.FLAG_COMPRESS)
+			if resource_file != OK:
+				print("player save unsucessfull ay ",  player_file_path.path_join( arguments[0].name[0] + ".res"))
+			else:
+				print("player save sucessful at",  player_file_path.path_join( arguments[0].name[0] + ".res"))
+			print("player save sucessful at ", arguments[0], player_file_path.path_join( arguments[0].name[0]) )
 		else:
-			ResourceSaver.save(player_save, world_file_path.path_join(player_save.name[0] + ".res"),ResourceSaver.FLAG_COMPRESS)
-			print("file saved at", player_save, world_file_path.path_join( player_save.name[0]))
+			ResourceSaver.save(arguments[0], world_file_path.path_join(arguments[0].name[0] + ".res"),ResourceSaver.FLAG_COMPRESS)
+			print("file saved at", arguments[0], world_file_path.path_join( arguments[0].name[0]))
 
 ## NOTE this is for the mainmenu not the world, use inworld_based_save_world instead!!
 ## function that saves world to file

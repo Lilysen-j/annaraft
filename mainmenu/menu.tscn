@@ -6,6 +6,9 @@
 [ext_resource type="Texture2D" uid="uid://cop747ucgg57p" path="res://images/leave.png" id="4_ecwwl"]
 [ext_resource type="Texture2D" uid="uid://cxebssxoqrgvr" path="res://images/options.png" id="5_kk3ma"]
 
+[sub_resource type="LabelSettings" id="LabelSettings_8atwg"]
+font_size = 8
+
 [sub_resource type="LabelSettings" id="LabelSettings_yptct"]
 font_size = 8
 
@@ -184,23 +187,38 @@ popup/item_1/id = 1
 [node name="HSeparator2" type="HSeparator" parent="WorldEditPanelContainer/VBoxContainer" unique_id=388316689]
 layout_mode = 2
 
-[node name="HSeparator4" type="HSeparator" parent="WorldEditPanelContainer/VBoxContainer" unique_id=122685920]
-layout_mode = 2
-
-[node name="WorldSizeLabel3" type="Label" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1933044104]
+[node name="WorldSizeLabel2" type="Label" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1580455429]
 layout_mode = 2
 text = "world size"
 
-[node name="WorldSizeHelp" type="Label" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1418523472]
+[node name="WorldSizeHelpLabel3" type="Label" parent="WorldEditPanelContainer/VBoxContainer" unique_id=172137507]
+layout_mode = 2
+text = "amount of chunks in each direction before worldend"
+label_settings = SubResource("LabelSettings_8atwg")
+
+[node name="WorldSizeSpinBox" type="SpinBox" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1956268041]
+unique_name_in_owner = true
+layout_mode = 2
+value = 8.0
+prefix = "World Size"
+
+[node name="HSeparator4" type="HSeparator" parent="WorldEditPanelContainer/VBoxContainer" unique_id=122685920]
+layout_mode = 2
+
+[node name="ChunkSizeLabel3" type="Label" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1933044104]
+layout_mode = 2
+text = "chunk size"
+
+[node name="ChunkSizeHelp" type="Label" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1418523472]
 layout_mode = 2
 text = "i recommend you pick a number between 8 and 16"
 label_settings = SubResource("LabelSettings_yptct")
 
-[node name="WorldSpinBox" type="SpinBox" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1122088713]
+[node name="ChunkSpinBox" type="SpinBox" parent="WorldEditPanelContainer/VBoxContainer" unique_id=1122088713]
 unique_name_in_owner = true
 layout_mode = 2
 value = 8.0
-prefix = "world size"
+prefix = "chunk size"
 
 [node name="HSeparator5" type="HSeparator" parent="WorldEditPanelContainer/VBoxContainer" unique_id=829388925]
 layout_mode = 2
@@ -303,7 +321,7 @@ layout_mode = 2
 text = "this does nothing but modify your appeance for now..."
 label_settings = SubResource("LabelSettings_tqjhq")
 
-[node name="SpeciesDiff" type="OptionButton" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=661935579]
+[node name="SpeciesChoice" type="OptionButton" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=661935579]
 unique_name_in_owner = true
 layout_mode = 2
 alignment = 1
@@ -366,15 +384,19 @@ split_offset = -92
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="WorldVBoxContainer" type="VBoxContainer" parent="WorldPlayerSelection/PLAYINGTHEACTUALGAMESPLIT/WorldList" unique_id=2033485297]
+[node name="VBoxContainer" type="VBoxContainer" parent="WorldPlayerSelection/PLAYINGTHEACTUALGAMESPLIT/WorldList" unique_id=112532816]
 layout_mode = 2
 
-[node name="RichTextLabel" type="RichTextLabel" parent="WorldPlayerSelection/PLAYINGTHEACTUALGAMESPLIT/WorldList" unique_id=454249990]
+[node name="RichTextLabel" type="RichTextLabel" parent="WorldPlayerSelection/PLAYINGTHEACTUALGAMESPLIT/WorldList/VBoxContainer" unique_id=454249990]
 layout_mode = 2
-size_flags_vertical = 0
 bbcode_enabled = true
 text = "[wave]List of worlds[/wave]"
 fit_content = true
+
+[node name="WorldVBoxContainer" type="VBoxContainer" parent="WorldPlayerSelection/PLAYINGTHEACTUALGAMESPLIT/WorldList/VBoxContainer" unique_id=2033485297]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 1
 
 [node name="CreateNewWorld" type="Button" parent="WorldPlayerSelection/PLAYINGTHEACTUALGAMESPLIT/WorldList" unique_id=1537446090]
 layout_mode = 2
@@ -385,10 +407,10 @@ text = "create new world"
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="PlayerVBoxContainer" type="VBoxContainer" parent="WorldPlayerSelection/PLAYINGTHEACTUALGAMESPLIT/PlayerList" unique_id=421625505]
+[node name="VBoxContainer" type="VBoxContainer" parent="WorldPlayerSelection/PLAYINGTHEACTUALGAMESPLIT/PlayerList" unique_id=1774459763]
 layout_mode = 2
 
-[node name="RichTextLabel" type="RichTextLabel" parent="WorldPlayerSelection/PLAYINGTHEACTUALGAMESPLIT/PlayerList" unique_id=237626711]
+[node name="RichTextLabel" type="RichTextLabel" parent="WorldPlayerSelection/PLAYINGTHEACTUALGAMESPLIT/PlayerList/VBoxContainer" unique_id=237626711]
 layout_mode = 2
 size_flags_vertical = 0
 bbcode_enabled = true
@@ -396,12 +418,17 @@ text = "[wave]List of players[/wave]"
 fit_content = true
 horizontal_alignment = 2
 
+[node name="PlayerVBoxContainer" type="VBoxContainer" parent="WorldPlayerSelection/PLAYINGTHEACTUALGAMESPLIT/PlayerList/VBoxContainer" unique_id=421625505]
+unique_name_in_owner = true
+layout_mode = 2
+
 [node name="CreateNewPlayer" type="Button" parent="WorldPlayerSelection/PLAYINGTHEACTUALGAMESPLIT/PlayerList" unique_id=37260488]
 layout_mode = 2
 size_flags_vertical = 8
 text = "create new player"
 
 [node name="StartGameButton" type="Button" parent="WorldPlayerSelection" unique_id=1641439956]
+unique_name_in_owner = true
 layout_mode = 2
 disabled = true
 text = "start world as charater"

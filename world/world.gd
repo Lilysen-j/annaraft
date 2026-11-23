@@ -7,7 +7,7 @@ class_name World
 # this is in 1 meter blocks so 1 chunk is 4096 blocks
 static var chunkSize:Vector3i = Vector3i(8,8,8)
 @export var tickTimer:Timer
-const worldSize:Vector3i = Vector3i(8,8,8)
+var worldSize:Vector3i = Vector3i(8,8,8)
 ## this is a vector3i and a Array[int]
 var world:Dictionary[Vector3i,Array]
 var chunkVisuals:Dictionary[Vector3i,Node3D]
@@ -18,10 +18,10 @@ var previousChunkPosition = Vector3i.MAX
 @export var randomizeSeedWithNumbers:bool = false
 @onready var chunkContainer:Node3D = chunkMaker.container
 var itemsSpawnedArray:Array[ItemEntity] = []
-
+var loaded_world_data:WorldSave
 func _ready():
 	GlobalSave.given_data_of_world.connect(give_world_save_data)
-	
+	GlobalSave.loaded_world_onto_world.connect(load_world_save_data)
 	player.motion_mode = player.MOTION_MODE_FLOATING
 	player.block_broken.connect(on_block_broken)
 	player.block_placed.connect(on_block_placed)
@@ -195,3 +195,20 @@ func give_world_save_data() -> void:
 	world_save.items_spawned_array = itemsInWorld 
 	world_save.world = world
 	GlobalSave.sended_data_of_world.emit(world_save)
+
+
+func load_world_save_data(world_save:WorldSave) -> void:
+	loaded_world_data.chunk_size = world_save.chunk_size
+	loaded_world_data.render_distance = world_save.render_distance
+	loaded_world_data.world_seed = world_save.world_seed
+	loaded_world_data.world_name = world_save.world_name
+	for _b in loaded_world_data.items_spawned_array:
+		var NewItemEntity:ItemEntity = ItemEntity.new()
+		NewItemEntity.itemData = _b
+		NewItemEntity.position = _b.position
+		itemsSpawnedArray.append(NewItemEntity)
+	loaded_world_data.world = world_save.world
+	loaded_world_data.randomize_seed_with_numbers = world_save.randomize_seed_with_numbers
+	loaded_world_data.use_local_time_in_seed = world_save.use_local_time_in_seed
+	loaded_world_data.world_size = world_save.chunk_size
+	print("loaded into ", world_save.world_name + "!!!! *savefly*")

@@ -36,14 +36,14 @@ var isInventoryOpen:bool = false
 ## when inventory updates
 signal updated_inventory(inventory:Array[ItemStorage])
 ## health
-var hp:float = 100.0
+var hp:float = 100.000
 ## when you jump or is in air, store y
 var yFromJump:float
 var footstepSounds = [load("res://sfx/Mutant1.wav"),load("res://sfx/Mutant2.wav"),load("res://sfx/Mutant3.wav"),load("res://sfx/Mutant.wav")]
 var isCrafting:bool = false
 var isNearCraftingTable:bool = false
 var firstPerson:bool = true
-
+var loaded_player_save:PlayerSave
 func _ready() -> void:
 	add_to_group("player")
 	if OS.get_name() == "Android" || OS.get_name() == "iOS":
@@ -62,7 +62,8 @@ func _ready() -> void:
 	GlobalUI.updated_hotbar.emit(currentlySelectedIndex,inventory)
 	GlobalUI.ticked.connect(on_tick)
 	GlobalSave.given_data_of_player.connect(give_player_save_data)
-
+	GlobalSave.loaded_player_into_world.connect(load_player_save_data)
+	
 func _process(delta: float) -> void:
 	var inputVector:Vector2 = Input.get_vector("move_left","move_right","move_up","move_down")
 	var inputAxis:float = Input.get_axis("move_jump","move_interact")
@@ -307,3 +308,17 @@ func give_player_save_data() -> void:
 	player_save.player_position = position
 	player_save.current_velocity = velocity
 	GlobalSave.sended_data_of_player.emit(player_save)
+
+func load_player_save_data(player_save:PlayerSave) -> void:
+	loaded_player_save.currently_selected = player_save.currently_selected 
+	loaded_player_save.currently_selected_index = player_save.currently_selected_index 
+	loaded_player_save.hp = player_save.hp 
+	loaded_player_save.inventory = player_save.inventory
+	loaded_player_save.is_inventory_open = player_save.is_inventory_open 
+	loaded_player_save.name = player_save.name
+	loaded_player_save.player_first_person = player_save.player_first_person
+	loaded_player_save.player_is_crafting = player_save.player_is_crafting 
+	loaded_player_save.player_is_near_crafting_table = player_save.player_is_near_crafting_table 
+	loaded_player_save.player_position = player_save.player_position 
+	loaded_player_save.current_velocity = player_save.current_velocity 	
+	position = loaded_player_save.player_position

@@ -13,3 +13,4 @@ class_name WorldSave
 @export var world_name:String = "plus"
 @export var use_local_time_in_seed:bool= false
 @export var randomize_seed_with_numbers:bool = false
+@export var world_size:Vector3i = Vector3i(8,8,8)
