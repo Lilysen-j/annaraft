@@ -1,5 +1,11 @@
 extends CharacterBody3D
+## TTHE {:AYER OPF THE VIDE O GAME
+## THIS IS THERE PHYISCAL WORLD MODEL THING
 class_name Player
+## THIS IS THE MOST IMPORTANT THING HERE
+## I RECOMMEND YOU KEEP MAKING NEW VARIABLES HERE  AS YOU HAVE BEEN DOING BUT 
+## SAVE A PARRELE IN PlayerSave WHEN IT NEES TO BE SAVED
+@export var loaded_player_save:PlayerSave = PlayerSave.new()
 ## camera
 @export var camera:Camera3D
 ## sensitivty of camera movement
@@ -7,9 +13,9 @@ class_name Player
 ## plays footset sounds, uses play_sound
 @export var sfxPlayer:AudioStreamPlayer2D
 ## how fast the player moves, a block in a second so 5 for a block
-@export var SPEED:int = 5
+@export var SPEED:int = loaded_player_save.speed
 ## how far the player jumps, 5 is one block
-@export var JUMP:int = 5
+@export var JUMP:int = loaded_player_save.jump
 ## the break / place raycast
 @export var raycast:RayCast3D
 ## when block breaks, sends position of block breakage
@@ -24,37 +30,36 @@ signal block_placed(pos:Vector3i,id:int)
 @export var dialogBox:CanvasLayer
 @export_category("inventory")
 ## the size of inventoryto  in slots, 
-@export var inventorySize:int = 20
+@export var inventorySize:int = loaded_player_save.inventory_size
 ## inventory, just a bunchh of ItemStorage that contains the data
-@export var inventory:Array[ItemStorage]
+@export var inventory:Array[ItemStorage] = loaded_player_save.inventory
 ## where you start in the inventory
-@export var inventoryStart:int = 0
+var inventoryStart:int = loaded_player_save.inventory_start
 ## currently selected item in hotbar
-var currentlySelected:ItemStorage
+var currentlySelected:ItemStorage = loaded_player_save.currently_selected
+## index of the currently selected in hotpar, usually SET, not by you of cources.
 var currentlySelectedIndex:int = 0
-var isInventoryOpen:bool = false
+var isInventoryOpen:bool = loaded_player_save.is_inventory_open
 ## when inventory updates
 signal updated_inventory(inventory:Array[ItemStorage])
 ## health
-var hp:float = 100.000
+var hp:float = loaded_player_save.hp
 ## when you jump or is in air, store y
 var yFromJump:float
 var footstepSounds = [load("res://sfx/Mutant1.wav"),load("res://sfx/Mutant2.wav"),load("res://sfx/Mutant3.wav"),load("res://sfx/Mutant.wav")]
-var isCrafting:bool = false
-var isNearCraftingTable:bool = false
-var firstPerson:bool = true
-var loaded_player_save:PlayerSave
+var isCrafting:bool = loaded_player_save.player_is_crafting
+var isNearCraftingTable:bool = loaded_player_save.player_is_near_crafting_table
+var firstPerson:bool = loaded_player_save.player_first_person
+var mana:float = loaded_player_save.mana
+var species:int = loaded_player_save.species
+
 func _ready() -> void:
 	add_to_group("player")
+	await GlobalSave.loaded_player_into_world
 	if OS.get_name() == "Android" || OS.get_name() == "iOS":
 		mobileControlsPathCanvas.show()
 	else:
 		mobileControlsPathCanvas.hide()
-	inventory.resize(20)
-	for i in inventory.size():
-		var slot:ItemStorage = ItemStorage.new()
-		slot.data = load("res://resources/items/air.tres")
-		inventory[i] = slot
 	currentlySelected = inventory[inventoryStart]
 	GlobalUI.closed_inventory.connect(is_menu_or_inventory_closed)
 	GlobalUI.closed_menu.connect(is_menu_or_inventory_closed)
@@ -322,3 +327,4 @@ func load_player_save_data(player_save:PlayerSave) -> void:
 	loaded_player_save.player_position = player_save.player_position 
 	loaded_player_save.current_velocity = player_save.current_velocity 	
 	position = loaded_player_save.player_position
+	velocity = loaded_player_save.current_velocity

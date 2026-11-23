@@ -113,10 +113,10 @@ or madeline / bridget / lilly"
 [node name="WorldEditPanelContainer" type="PanelContainer" parent="." unique_id=1103749726]
 visible = false
 layout_mode = 0
-offset_left = -188.0
-offset_top = -245.0
-offset_right = 357.0
-offset_bottom = 288.0
+offset_left = -207.0
+offset_top = -299.0
+offset_right = 338.0
+offset_bottom = 347.0
 
 [node name="VBoxContainer" type="VBoxContainer" parent="WorldEditPanelContainer" unique_id=424050051]
 layout_mode = 2

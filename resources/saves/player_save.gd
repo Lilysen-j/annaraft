@@ -10,7 +10,7 @@ class_name PlayerSave
 ## currently_selected item, uses currently_selected_index
 @export var currently_selected:ItemStorage
 ## currently selected index of item
-@export var currently_selected_index:int = 0
+@export var currently_selected_index:int
 ## array of inventory
 @export var inventory:Array[ItemStorage]
 ## are they crafting or not
@@ -36,4 +36,14 @@ class_name PlayerSave
 ## how far the player jumps, 5 is one block
 @export var jump:int = 5
 ## mana amount
-@export var manaLint = 10
+@export var mana:float = 10
+## WHERE YOU START IN THE INVENTORY
+@export var inventory_start:int = 0
+
+
+func _create_an_functioonal_inventory() -> void:
+	inventory.resize(inventory_size)
+	for i in inventory.size():
+		var slot:ItemStorage = ItemStorage.new()
+		slot.data = load("res://resources/items/air.tres")
+		inventory[i] = slot

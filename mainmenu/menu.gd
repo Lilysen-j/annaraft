@@ -70,6 +70,7 @@ func _on_player_submits_button_pressed() -> void:
 		player_save.pronouns.append(player_pronouns) 
 	player_save.difficulty = %CharacterDiff.get_selected_id()
 	player_save.species = %SpeciesChoice.get_selected_id()
+	player_save._create_an_functioonal_inventory()
 	menu_state = MenuState.PLAYERWORLDSELECT
 	GlobalSave.mainmenu_based_save_player([player_save])
 	$PlayerEditPanelContainer.hide()
@@ -98,8 +99,8 @@ func _on_start_game_button_pressed() -> void:
 	play_sound([load("res://sfx/Blip4.wav"),load("res://sfx/LongBlip.wav")].pick_random())
 	GlobalSave.current_world = GlobalSave.get_worlds()[currently_selected_world]
 	GlobalSave.current_player = GlobalSave.get_players()[currently_selected_player]
-	GlobalSave.loaded_player_into_world.emit(currently_selected_player)
-	GlobalSave.loaded_world_onto_world.emit(currently_selected_world)
+	GlobalSave.loaded_player_into_world.emit(GlobalSave.current_player)
+	GlobalSave.loaded_world_onto_world.emit(GlobalSave.current_world)
 	await get_tree().process_frame
 	get_tree().change_scene_to_file("res://world/world.tscn")
 	
@@ -168,10 +169,10 @@ func summon_player_and_world_gui_buttons() -> void:
 		var world_size:Label = Label.new()
 		var chunk_size:Label = Label.new()
 		var world_seed:Label = Label.new()
-		world_size.text = str("size: "+y.world_size)
-		chunk_size.text = str("chunk_size: "+y.chunk_size)
+		world_size.text = "size: "+str(y.world_size.x)
+		chunk_size.text = "chunk_size: "+str(y.chunk_size.x)
 		world_name.text = y.world_name
-		world_seed.text = str("world_seed: "+y.world_seed)
+		world_seed.text = "world_seed: "+str(y.world_seed)
 		dyn_h_box.add_child(world_name)
 		dyn_h_box.add_child(world_size)
 		dyn_h_box.add_child(chunk_size)
