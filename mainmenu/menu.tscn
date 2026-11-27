@@ -1,10 +1,15 @@
 [gd_scene format=3 uid="uid://dln4ttu45i23a"]
 
 [ext_resource type="Script" uid="uid://2vbgim5grqnp" path="res://mainmenu/menu.gd" id="1_ouk20"]
+[ext_resource type="Shader" uid="uid://bpteofaap8obh" path="res://mainmenu/menubackground.gdshader" id="2_hk2ti"]
+[ext_resource type="Texture2D" uid="uid://cqndw0lyf8avy" path="res://images/item_textures/grass.png" id="3_jsclt"]
 [ext_resource type="Texture2D" uid="uid://bpmr4gauhx2sa" path="res://images/singleplayer.png" id="3_l48gv"]
 [ext_resource type="AudioStream" uid="uid://dpkfg6agk1nyg" path="res://music/duck-al.ogg" id="3_mae5d"]
 [ext_resource type="Texture2D" uid="uid://cop747ucgg57p" path="res://images/leave.png" id="4_ecwwl"]
 [ext_resource type="Texture2D" uid="uid://cxebssxoqrgvr" path="res://images/options.png" id="5_kk3ma"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tqjhq"]
+shader = ExtResource("2_hk2ti")
 
 [sub_resource type="LabelSettings" id="LabelSettings_8atwg"]
 font_size = 8
@@ -31,13 +36,16 @@ versionlabelColor = Color(0.828152, 0.87676406, 0, 1)
 musicPlayer = NodePath("MusicAudioStreamPlayer")
 sfxPlayer = NodePath("SfxAudio")
 
-[node name="ColorRect" type="ColorRect" parent="." unique_id=1769678832]
+[node name="BackGroundTexture" type="TextureRect" parent="." unique_id=237865451]
+material = SubResource("ShaderMaterial_tqjhq")
 layout_mode = 0
 offset_left = -645.0
 offset_top = -585.0
 offset_right = 859.0
 offset_bottom = 478.0
-color = Color(0, 0, 0, 1)
+texture = ExtResource("3_jsclt")
+expand_mode = 2
+stretch_mode = 1
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=565735477]
 position = Vector2(68, 21)
@@ -76,7 +84,6 @@ offset_top = -2.0
 offset_right = 69.0
 offset_bottom = 29.0
 scale = Vector2(2.005773, 2.005773)
-disabled = true
 text = "OPTIONS"
 icon = ExtResource("5_kk3ma")
 
@@ -334,7 +341,7 @@ popup/item_1/id = 1
 popup/item_2/text = "StoneFolk"
 popup/item_2/id = 2
 popup/item_3/text = "CheckerFolk"
-popup/item_3/id = 2
+popup/item_3/id = 3
 
 [node name="HSeparator3" type="HSeparator" parent="PlayerEditPanelContainer/VBoxContainer" unique_id=2057424997]
 layout_mode = 2

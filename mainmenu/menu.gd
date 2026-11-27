@@ -7,7 +7,7 @@ extends Control
 @onready var player_v_box_container: VBoxContainer = %PlayerVBoxContainer
 @onready var world_v_box_container: VBoxContainer = %WorldVBoxContainer
 var menu_state:MenuState
-enum MenuState {TOPLEVEL, PLAYERWORLDSELECT, OPTIONS, PLAYERCREATION, WORLDCREATION}
+enum MenuState {TOPLEVEL, PLAYERWORLDSELECT, OPTIONS, PLAYERCREATION, WORLDCREATION, LEFTGAME}
 var world_button_group:ButtonGroup = ButtonGroup.new()
 var player_button_group:ButtonGroup = ButtonGroup.new()
 var currently_selected_player:int = -1
@@ -25,6 +25,8 @@ func _ready() -> void:
 			$OSICON.texture = preload("res://mainmenu/osicons/webgicon.png")
 	versionlabel.modulate = versionlabelColor
 	menu_state = MenuState.TOPLEVEL
+	$BackGroundTexture.texture= GlobalData.itemDatabase.pick_random().texture
+	
 	GlobalSave.make_player_folder()
 	GlobalSave.make_world_folder()
 func _on_singleplayer_pressed() -> void:
@@ -38,6 +40,7 @@ func _on_singleplayer_pressed() -> void:
 	
 func _on_goodbye_pressed() -> void:
 	play_sound(load("res://sfx/LongBlip.wav"))
+	menu_state = MenuState.LEFTGAME
 	await get_tree().process_frame
 	get_tree().quit()
 
@@ -70,7 +73,7 @@ func _on_player_submits_button_pressed() -> void:
 		player_save.pronouns.append(player_pronouns) 
 	player_save.difficulty = %CharacterDiff.get_selected_id()
 	player_save.species = %SpeciesChoice.get_selected_id()
-	player_save._create_an_functioonal_inventory()
+	player_save.create_an_functioonal_inventory()
 	menu_state = MenuState.PLAYERWORLDSELECT
 	GlobalSave.mainmenu_based_save_player([player_save])
 	$PlayerEditPanelContainer.hide()
@@ -193,3 +196,18 @@ func _process(_delta:float) -> void:
 			%StartGameButton.disabled = false
 		else:
 			%StartGameButton.disabled = true
+	
+	if menu_state != menu_state:
+		match menu_state:
+			MenuState.TOPLEVEL:
+				var tween = create_tween()
+				tween.tween_property($BackGroundTexture,"modulate",Color(1.0,1.0,1.0),0.4).from_current()
+				$BackGroundTexture.texture= GlobalData.itemDatabase.pick_random().texture
+			MenuState.PLAYERWORLDSELECT:
+				var tween = create_tween()
+				tween.tween_property($BackGroundTexture,"modulate",Color(0.227, 0.227, 0.227, 1.0),0.4).from_current()
+				$BackGroundTexture.texture= GlobalData.itemDatabase.pick_random().texture
+			MenuState.OPTIONS:
+				var tween = create_tween()
+				tween.tween_property($BackGroundTexture,"modulate",Color(0.081, 0.081, 0.081, 1.0),0.4).from_current()
+				$BackGroundTexture.texture= load("res://images/item_textures/crafting_table.png")

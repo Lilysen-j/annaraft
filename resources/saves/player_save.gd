@@ -40,8 +40,9 @@ class_name PlayerSave
 ## WHERE YOU START IN THE INVENTORY
 @export var inventory_start:int = 0
 
-
-func _create_an_functioonal_inventory() -> void:
+func _init() -> void:
+	create_an_functioonal_inventory()
+func create_an_functioonal_inventory() -> void:
 	inventory.resize(inventory_size)
 	for i in inventory.size():
 		var slot:ItemStorage = ItemStorage.new()

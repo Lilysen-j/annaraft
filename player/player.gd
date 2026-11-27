@@ -87,6 +87,8 @@ func _process(delta: float) -> void:
 	else:
 		velocity.x = move_toward(velocity.x,0,delta * SPEED * 10)
 		velocity.z = move_toward(velocity.z,0,delta * SPEED * 10)
+
+
 	move_and_slide()
 
 func _input(event: InputEvent) -> void:
@@ -153,6 +155,9 @@ func _input(event: InputEvent) -> void:
 			rotation.y -= event.relative.x / sensitivity
 			camera.rotation.x -= event.relative.y / sensitivity
 			camera.rotation.x = clamp(camera.rotation.x,deg_to_rad(-90),deg_to_rad(90))
+			
+	if firstPerson == true:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func is_menu_or_inventory_closed() -> void:
 	firstPerson = true

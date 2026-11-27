@@ -3,8 +3,6 @@ var world_file_path:String = "user://worlds/"
 var player_file_path:String = "user://players/"
 signal given_data_of_player
 signal given_data_of_world
-signal sended_data_of_player(ps:PlayerSave)
-signal sended_data_of_world(ws:WorldSave)
 
 @warning_ignore("unused_signal")
 signal loaded_player_into_world(ps:PlayerSave)
@@ -12,17 +10,13 @@ signal loaded_player_into_world(ps:PlayerSave)
 signal loaded_world_onto_world(ws:WorldSave)
 var current_player:PlayerSave
 var current_world:WorldSave
-func _ready() -> void:
-	sended_data_of_player.connect(inworld_based_save_player)
-	sended_data_of_world.connect(inworld_based_save_world)
+
 
 ## file that saves player
 ## lean file saving to user://
 ## arguments should be PlayerSave, the resource type. not any other things
 ## NOTE this is for the world not the mainmenu, use mainmenu_based_save_player instead!! 
 func inworld_based_save_player(arguments: Array = [])-> void:
-	given_data_of_player.emit()
-	await given_data_of_player
 	print("cycle of  save")
 	if arguments[0] is PlayerSave :
 		if DirAccess.dir_exists_absolute(player_file_path ):
@@ -41,8 +35,6 @@ func inworld_based_save_player(arguments: Array = [])-> void:
 ## probably makes a bloated file
 ## arguments should be WorldSave, the resource type. not any other things
 func inworld_based_save_world(arguments: Array = [])-> void:
-	given_data_of_world.emit()
-	await given_data_of_world
 	print("cycle of world save")
 	if arguments[0] is WorldSave:
 		if DirAccess.dir_exists_absolute(world_file_path):

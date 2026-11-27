@@ -194,7 +194,7 @@ func give_world_save_data() -> void:
 		itemsInWorld.append(_a.data)
 	world_save.items_spawned_array = itemsInWorld 
 	world_save.world = world
-	GlobalSave.sended_data_of_world.emit(world_save)
+	GlobalSave.sended_data_of_world.emit([world_save])
 
 
 func load_world_save_data(world_save:WorldSave) -> void:
